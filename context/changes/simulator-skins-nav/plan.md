@@ -239,30 +239,30 @@ Use IDs 200–209 to avoid collision with existing game key IDs (18–22, 100–
 
 #### Automated
 
-- [x] 1.1 Type tokens stripped from ak-47.html
-- [x] 1.2 simulator.js injected in ak-47.html
-- [x] 1.3 isLoggedIn: true in ak-47.html
-- [x] 1.4 No CDN icon/flag SVG refs in ak-47.html
+- [x] 1.1 Type tokens stripped from ak-47.html — 10ad323
+- [x] 1.2 simulator.js injected in ak-47.html — 10ad323
+- [x] 1.3 isLoggedIn: true in ak-47.html — 10ad323
+- [x] 1.4 No CDN icon/flag SVG refs in ak-47.html — 10ad323
 
 #### Manual
 
-- [x] 1.5 AK-47 case page opens with balance header
-- [x] 1.6 OPEN button triggers spin and balance deducts
+- [x] 1.5 AK-47 case page opens with balance header — 10ad323
+- [x] 1.6 OPEN button triggers spin and balance deducts — 10ad323
 
 ### Phase 2: Patch hub pages
 
 #### Automated
 
-- [ ] 2.1 simulator.js injected in Skins.html
-- [ ] 2.2 simulator.js injected in Gold.html
-- [ ] 2.3 simulator.js injected in Daily_free.html
-- [ ] 2.4 Type tokens stripped from Skins.html
+- [x] 2.1 simulator.js injected in Skins.html
+- [x] 2.2 simulator.js injected in Gold.html
+- [x] 2.3 simulator.js injected in Daily_free.html
+- [x] 2.4 Type tokens stripped from Skins.html
 
 #### Manual
 
-- [ ] 2.5 Balance header visible on Skins.html
-- [ ] 2.6 No JS errors on Gold.html
-- [ ] 2.7 Balance persists across page navigation
+- [x] 2.5 Balance header visible on Skins.html
+- [x] 2.6 No JS errors on Gold.html
+- [x] 2.7 Balance persists across page navigation
 
 ### Phase 3: Complete skins index + nav images
 
