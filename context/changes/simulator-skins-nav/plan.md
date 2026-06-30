@@ -253,27 +253,27 @@ Use IDs 200–209 to avoid collision with existing game key IDs (18–22, 100–
 
 #### Automated
 
-- [x] 2.1 simulator.js injected in Skins.html
-- [x] 2.2 simulator.js injected in Gold.html
-- [x] 2.3 simulator.js injected in Daily_free.html
-- [x] 2.4 Type tokens stripped from Skins.html
+- [x] 2.1 simulator.js injected in Skins.html — 8ef2604
+- [x] 2.2 simulator.js injected in Gold.html — 8ef2604
+- [x] 2.3 simulator.js injected in Daily_free.html — 8ef2604
+- [x] 2.4 Type tokens stripped from Skins.html — 8ef2604
 
 #### Manual
 
-- [x] 2.5 Balance header visible on Skins.html
-- [x] 2.6 No JS errors on Gold.html
-- [x] 2.7 Balance persists across page navigation
+- [x] 2.5 Balance header visible on Skins.html — 8ef2604
+- [x] 2.6 No JS errors on Gold.html — 8ef2604
+- [x] 2.7 Balance persists across page navigation — 8ef2604
 
 ### Phase 3: Complete skins index + nav images
 
 #### Automated
 
-- [ ] 3.1 Skins.html has 87 local skins/category/ links
+- [x] 3.1 Skins.html has 87 local skins/category/ links
 - [ ] 3.2 nav-games.jpg reachable at /keydrop/web/KD/static/images/
-- [ ] 3.3 No CDN nav image URLs in Game.html
+- [x] 3.3 No CDN nav image URLs in Game.html
 
 #### Manual
 
-- [ ] 3.4 All 87 skins cases visible in Skins.html grid
+- [x] 3.4 All 87 skins cases visible in Skins.html grid
 - [ ] 3.5 Nav section buttons show background images
-- [ ] 3.6 10 previously-missing skins cases open correctly
+- [x] 3.6 10 previously-missing skins cases open correctly
