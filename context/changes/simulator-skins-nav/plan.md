@@ -268,12 +268,12 @@ Use IDs 200–209 to avoid collision with existing game key IDs (18–22, 100–
 
 #### Automated
 
-- [x] 3.1 Skins.html has 87 local skins/category/ links
+- [x] 3.1 Skins.html has 87 local skins/category/ links — aa8a89a
 - [ ] 3.2 nav-games.jpg reachable at /keydrop/web/KD/static/images/
-- [x] 3.3 No CDN nav image URLs in Game.html
+- [x] 3.3 No CDN nav image URLs in Game.html — aa8a89a
 
 #### Manual
 
-- [x] 3.4 All 87 skins cases visible in Skins.html grid
+- [x] 3.4 All 87 skins cases visible in Skins.html grid — aa8a89a
 - [ ] 3.5 Nav section buttons show background images
-- [x] 3.6 10 previously-missing skins cases open correctly
+- [x] 3.6 10 previously-missing skins cases open correctly — aa8a89a
