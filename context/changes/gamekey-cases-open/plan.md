@@ -92,7 +92,7 @@ Remove Rocket Loader type mangling so the pages' scripts execute.
 - Spot-check three more of the 13 pages
 - Browser console shows no errors originating from the page's own scripts
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: Runs unattended — `npm run verify` is the gate. Report, do not pause. If a success criterion cannot be met, stop and say why rather than weakening the criterion.
 
 ---
 

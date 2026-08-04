@@ -107,7 +107,7 @@ Make the upgrader page load with real data: the player's skins, their balance, a
 - The "Use balance" slider contributes to the chance
 - Target items render, using placeholder cards where artwork is missing
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: Runs unattended — `npm run verify` is the gate. Report, do not pause. If a success criterion cannot be met, stop and say why rather than weakening the criterion.
 
 ---
 
@@ -156,7 +156,7 @@ Resolve an upgrade: validate, compute, roll, and settle.
 - A win visibly adds the target to the inventory; a loss visibly removes the stake
 - The upgrader feels equivalent to the real site
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: **Pause here.** This phase can destroy player property and settles on a probability. Confirm the win-rate result personally before accepting it — a wrong `kdp` passes every structural check.
 
 ---
 

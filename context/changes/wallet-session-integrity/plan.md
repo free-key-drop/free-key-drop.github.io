@@ -112,7 +112,7 @@ Refuse openings the balance cannot cover, atomically and legibly.
 - Topping up via the admin panel re-enables the control
 - A refusal never looks like the "Something went wrong" failure
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: Runs unattended — `npm run verify` is the gate. Report, do not pause. If a success criterion cannot be met, stop and say why rather than weakening the criterion.
 
 ---
 
@@ -159,7 +159,7 @@ Replace the floating balance box with an element built into the header's layout.
 - Value formatting matches the two-decimal convention used elsewhere
 - Nothing about the header suggests a logged-out state
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: **Pause here.** The header element is *constructed*, not restored — the archive was scraped logged out, so there is no reference markup to compare against and no automated check can judge whether it looks right.
 
 ---
 

@@ -76,7 +76,7 @@ Record every award durably at the point it is created.
 - Open, sell, reload — the opening is still in the record
 - Multi-roll openings group sensibly
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: Runs unattended — `npm run verify` is the gate. Report, do not pause. If a success criterion cannot be met, stop and say why rather than weakening the criterion.
 
 ---
 
@@ -124,7 +124,7 @@ Display the log and the aggregates derived from it.
 - Observed rarity converges toward advertised probabilities over many openings
 - The panel stays responsive with a large history
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: Runs unattended — `npm run verify` is the gate. Report, do not pause. If a success criterion cannot be met, stop and say why rather than weakening the criterion.
 
 ---
 

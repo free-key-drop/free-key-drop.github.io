@@ -107,7 +107,7 @@ The page is not linked from anywhere in the mirror.
 - After a top-up, reloading a case page shows the new balance
 - The panel is usable without any keydrop styling knowledge
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: Runs unattended — `npm run verify` is the gate. Report, do not pause. If a success criterion cannot be met, stop and say why rather than weakening the criterion.
 
 ---
 
@@ -151,7 +151,7 @@ Add the reset control and make an open game tab observe panel writes live.
 - Reset returns the balance to `0`, and opening a case is then refused once `wallet-session-integrity` lands
 - Two open game tabs do not fight over the value
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: Runs unattended — `npm run verify` is the gate. Report, do not pause. If a success criterion cannot be met, stop and say why rather than weakening the criterion.
 
 ---
 

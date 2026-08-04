@@ -117,7 +117,7 @@ Route intercepted requests using the endpoint table each page declares, across b
 - Selling a won item credits its price; sell-all credits the sum (see Phase 2)
 - Spot-check three additional skins pages beyond the fixture
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: Runs unattended — `npm run verify` is the gate. Report, do not pause. If a success criterion cannot be met, stop and say why rather than weakening the criterion.
 
 ---
 
@@ -152,7 +152,7 @@ Fix the never-assigned `_lastWon` so sell and sell-all operate on the items actu
 - Open, then sell all — balance visibly returns by the correct amount
 - Open 5, sell one, sell rest — no double-credit and no missing credit
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: Runs unattended — `npm run verify` is the gate. Report, do not pause. If a success criterion cannot be met, stop and say why rather than weakening the criterion.
 
 ---
 

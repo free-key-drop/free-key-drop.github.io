@@ -96,7 +96,7 @@ Answer the promo-code endpoints locally and show the gold balance.
 - Submitting a code gives immediate, sensible feedback
 - The gold figure matches the header
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: Runs unattended — `npm run verify` is the gate. Report, do not pause. If a success criterion cannot be met, stop and say why rather than weakening the criterion.
 
 ---
 

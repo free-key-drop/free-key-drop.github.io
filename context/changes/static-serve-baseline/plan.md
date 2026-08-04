@@ -153,7 +153,7 @@ Collapse the 4-stage Node build into a single image that serves `public/` with t
 
 - A case page loaded from the container behaves identically to local dev, including opening a case
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: **Pause here.** This change deletes the React scaffold and reworks the container, and it runs *before* the harness exists — nothing can verify it but you. This is the only unguarded change in the project.
 
 ---
 

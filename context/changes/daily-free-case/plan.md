@@ -100,7 +100,7 @@ Add a gold balance with persistence, display, and admin control.
 - Gold is visible in the header alongside points on a case page and the daily page
 - Admin panel gold controls behave like the points controls
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: Runs unattended — `npm run verify` is the gate. Report, do not pause. If a success criterion cannot be met, stop and say why rather than weakening the criterion.
 
 ---
 
@@ -155,7 +155,7 @@ Make the free case spin and award gold.
 - The win modal shows the gold amount sensibly
 - The header gold value updates immediately after the award
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: Runs unattended — `npm run verify` is the gate. Report, do not pause. If a success criterion cannot be met, stop and say why rather than weakening the criterion.
 
 ---
 

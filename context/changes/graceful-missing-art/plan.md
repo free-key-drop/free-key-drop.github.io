@@ -109,7 +109,7 @@ Make item data available to the image error handler and render a card that refle
 - Item names are legible and not clipped at the sizes actually used
 - Opening a case and winning an item with missing art still produces a meaningful reveal
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: Runs unattended — `npm run verify` is the gate. Report, do not pause. If a success criterion cannot be met, stop and say why rather than weakening the criterion.
 
 ---
 

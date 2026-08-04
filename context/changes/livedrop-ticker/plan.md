@@ -101,7 +101,7 @@ Replace the dead socket with a local source of synthetic drops, and quiet the st
 - The ticker behaves consistently on a case page, a hub page, and the upgrader page
 - No console noise from failed socket connections
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: Runs unattended — `npm run verify` is the gate. Report, do not pause. If a success criterion cannot be met, stop and say why rather than weakening the criterion.
 
 ---
 

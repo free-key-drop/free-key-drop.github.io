@@ -103,7 +103,7 @@ Record every award durably and make the sell paths operate on that record.
 - Open several cases across both page types, reload, and confirm nothing is lost
 - Sell from the post-opening modal on a skins page and confirm the item disappears from holdings
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: Runs unattended — `npm run verify` is the gate. Report, do not pause. If a success criterion cannot be met, stop and say why rather than weakening the criterion.
 
 ---
 
@@ -141,7 +141,7 @@ A page listing what the player owns, with per-item sell.
 - Selling updates the displayed total immediately
 - The page is usable with a large inventory (hundreds of items)
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: Runs unattended — `npm run verify` is the gate. Report, do not pause. If a success criterion cannot be met, stop and say why rather than weakening the criterion.
 
 ---
 

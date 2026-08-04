@@ -123,7 +123,7 @@ The endpoint-coverage check is the load-bearing one; it must compare *declared* 
 - Reading the output makes it obvious which change owns each failure
 - The endpoint check would catch a hypothetical third endpoint added to a new page
 
-**Implementation Note**: Pause for human confirmation after automated verification passes. Do not "fix" failing checks — failures here are the correct result.
+**Implementation Note**: **Pause here.** Nothing verifies the verifier — this is the one change with no automated backstop, so every phase of it stops for you. Do not "fix" failing checks; failures here are the correct result.
 
 ---
 
@@ -183,7 +183,7 @@ Plus one known-red case: with `kd_balance` seeded below the case price, the open
 - A deliberately broken `simulator.js` (e.g. reverting the balance write) causes a clear, attributable test failure
 - Total `npm run verify` runtime is short enough to run on every implement without waiting
 
-**Implementation Note**: Pause for human confirmation after automated verification passes.
+**Implementation Note**: **Pause here.** Confirm the two fixtures fail and pass for the reasons stated, not by coincidence — a browser test that passes for the wrong reason is worse than none.
 
 ---
 
@@ -263,7 +263,7 @@ Add the ownership/pending mechanism, a shared wallet-arithmetic helper, and two 
 - An implementer picking up S-04 or S-08 can read the spec file and know what "done" means without reading this plan
 - The win-rate check's seed or tolerance is stated in the spec, not left implicit
 
-**Implementation Note**: Pause for human confirmation after automated verification passes. These specs are written against the plans for S-04 and S-08, not against running code — expect the owning slice to correct selectors and paths, but **not** the asserted arithmetic. A slice that changes a tier-3 assertion to make itself pass must say so explicitly.
+**Implementation Note**: **Pause here.** These specs are written against the plans for S-04 and S-08, not against running code — expect the owning slice to correct selectors and paths, but **not** the asserted arithmetic. A slice that changes a tier-3 assertion to make itself pass must say so explicitly.
 
 ---
 

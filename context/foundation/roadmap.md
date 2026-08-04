@@ -15,6 +15,22 @@ top_blocker: capacity
 > **v2 (2026-08-04):** expanded after a second recon pass. The upgrader moved out of Non-Goals, inventory was discovered missing entirely, and the four secondary pages were brought into scope.
 > Slices are listed in **dependency order**. Roadmap IDs are stable labels, not a sequence — `S-07` intentionally precedes `S-06` because history depends on inventory.
 
+## Status contract
+
+**`context/changes/<id>/change.md` `status:` is the single source of truth.** The Status column below is a convenience mirror of it; when the two disagree, `change.md` wins and the table is wrong.
+
+This is machine-read, not bookkeeping: `verification-harness` (F-02) resolves each acceptance spec's owning change through this field to decide whether the spec is pending or blocking. **A slice finished without flipping its `status:` to `implemented` leaves its own gate permanently disarmed** — the specs written to catch its bugs silently never run.
+
+| Value | Meaning |
+| --- | --- |
+| `planned` | Has a `plan.md`. Not started. |
+| `implemented` | Built, `npm run verify` green, plan `## Progress` boxes ticked with shas. Acceptance specs are now **blocking**. |
+| `archived` | Moved under `context/archive/` by `/10x-archive`; appended to §Done below. |
+
+Every `change.md` carries `change_id`, `title`, `status`, `created`, `updated`, `archived_at`. Keep the field names exact — they are parsed.
+
+**Execution order for unattended runs:** F-01 → F-02 → S-01 → S-02 → **S-04** → S-03 → S-05 → S-07 → S-08 → S-06 → S-09 → S-10 → S-11 → S-12. This promotes S-04 ahead of S-03, a deviation from the parallelism below: S-03's and S-07's manual acceptance steps both exercise the admin panel ("top up", "reset"), so building it first makes them checkable instead of blocked.
+
 ## Vision recap
 
 Keydrop's case opening and upgrader cost real money — there is no practice mode. This project turns a full local archive of the site into a free-play simulator: the real pages, the real spin animation, the real sounds, the real drop probabilities, driven by a virtual wallet the owner controls from a hidden admin panel. Nothing ever contacts keydrop's servers or real currency.
@@ -31,20 +47,20 @@ The archive already contains everything needed. The work is not to build a case 
 
 | ID   | Change ID                  | Outcome (user can …)                                            | Prerequisites    | PRD refs                                      | Status   |
 | ---- | -------------------------- | ---------------------------------------------------------------- | ---------------- | --------------------------------------------- | -------- |
-| F-01 | `static-serve-baseline`    | (foundation) mirror serves standalone; React scaffold removed     | —                | §Non-Functional Reqs, §Architecture Decisions  | ready    |
+| F-01 | `static-serve-baseline`    | (foundation) mirror serves standalone; React scaffold removed     | —                | §Non-Functional Reqs, §Architecture Decisions  | planned  |
 | F-02 | `verification-harness`     | (foundation) `npm run verify` proves a case opens, in a browser   | F-01             | §Success Criteria, §Guardrails                 | planned  |
 | S-01 | `skins-cases-open`         | open any of the 87 CS:GO cases — spin, sound, reveal, deduction   | F-01, F-02       | US-01, FR-002, FR-003, FR-004, FR-007          | planned  |
 | S-02 | `gamekey-cases-open`       | open any of the 14 game-key cases — same full flow                | F-01, F-02       | US-01, FR-002, FR-003, FR-004, FR-007          | planned  |
 | S-03 | `wallet-session-integrity` | always see the balance, and be blocked from unaffordable cases    | S-01, S-02       | US-01, FR-001, FR-005, FR-006, FR-007, FR-008  | planned  |
 | S-04 | `hidden-admin-panel`       | set, top up, and reset the virtual balance from a secret URL      | F-01             | FR-009, FR-010, FR-011, FR-013                 | planned  |
 | S-05 | `graceful-missing-art`     | see a styled, named card instead of a broken image                | F-01             | FR-004, §Guardrails                            | planned  |
-| S-07 | `inventory`                | keep, view, and sell the skins won from cases                     | S-01, S-02       | FR-014, FR-015, FR-016                         | proposed |
-| S-06 | `opening-history-stats`    | review past openings and stats in the admin panel                 | S-03, S-04, S-07 | FR-012                                         | proposed |
-| S-08 | `upgrader`                 | stake owned skins on an upgrade and win or lose them              | S-07             | FR-017, FR-018, FR-019                         | proposed |
-| S-09 | `livedrop-ticker`          | see a live-drop ticker with plausible local drops                 | F-01             | FR-021                                         | proposed |
-| S-10 | `daily-free-case`          | open the daily free case and receive gold                         | S-03             | FR-020, FR-022                                 | proposed |
-| S-11 | `gold-area`                | use the gold area page without dead calls                         | S-10             | FR-023                                         | proposed |
-| S-12 | `skin-changer`             | use the skin changer against a simulated API                      | S-07             | FR-024                                         | proposed |
+| S-07 | `inventory`                | keep, view, and sell the skins won from cases                     | S-01, S-02       | FR-014, FR-015, FR-016                         | planned  |
+| S-06 | `opening-history-stats`    | review past openings and stats in the admin panel                 | S-03, S-04, S-07 | FR-012                                         | planned  |
+| S-08 | `upgrader`                 | stake owned skins on an upgrade and win or lose them              | S-07             | FR-017, FR-018, FR-019                         | planned  |
+| S-09 | `livedrop-ticker`          | see a live-drop ticker with plausible local drops                 | F-01             | FR-021                                         | planned  |
+| S-10 | `daily-free-case`          | open the daily free case and receive gold                         | S-03             | FR-020, FR-022                                 | planned  |
+| S-11 | `gold-area`                | use the gold area page without dead calls                         | S-10             | FR-023                                         | planned  |
+| S-12 | `skin-changer`             | use the skin changer against a simulated API                      | S-07             | FR-024                                         | planned  |
 
 ## Streams
 
@@ -84,7 +100,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Everything is unverifiable until the site serves predictably. Main risk is that `package.json` and `Dockerfile` both assume the React build and must be reworked together.
-- **Status:** ready
+- **Status:** planned
 
 ### F-02: Verification harness
 
@@ -172,7 +188,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Unknowns:**
   - Should inventory be capped, and what happens at the cap? — Owner: builder. Block: no.
 - **Risk:** The substrate three later slices depend on, so its shape matters more than its size — S-06, S-08, and S-12 all read from it. Sequenced right after the opening fixes because the recording point is the open handler those slices rewrite. Deliberately a vertical slice (persist + view + sell) rather than a bare persistence foundation, so it delivers something usable on its own.
-- **Status:** proposed
+- **Status:** planned
 
 ### S-06: Opening history and stats
 
@@ -185,7 +201,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Unknowns:**
   - Record every roll individually, or aggregate per opening for multi-roll? — Owner: builder. Block: no.
 - **Risk:** Explicitly nice-to-have; the simulator is fully usable without it, so it is the safest thing to drop if the window tightens.
-- **Status:** proposed
+- **Status:** planned
 
 ### S-08: Upgrader
 
@@ -198,7 +214,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Unknowns:** —
   > The chance formula was recovered verbatim from the bundle on 2026-08-04: `chance = min((stake × (1 − kdp)) / targetValue, maxChance)`, where `stake` is the summed price of staked skins plus any staked balance. Nothing about the mechanic is left to guess.
 - **Risk:** The largest new feature, and the one whose scope was previously misjudged — it was parked as needing bots and a server, and needs neither. The client bundle, all parameters, and the exact chance formula ship in the archive; the work is interception plus sourcing an `upgradeSkins` catalogue from the 2635 known items.
-- **Status:** proposed
+- **Status:** planned
 
 ### S-09: Live-drop ticker
 
@@ -210,7 +226,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Purely cosmetic but visible on every page — the ticker currently shows frozen seed rows and attempts a socket connection to a dead host (222 references across `en/`). Highly parallel: needs only F-01.
-- **Status:** proposed
+- **Status:** planned
 
 ### S-10: Daily free case
 
@@ -223,7 +239,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Unknowns:**
   - The 22 items carry **no `pfPercent`** — weights were server-side. What distribution should the gold awards use? Owner: builder. Block: no.
 - **Risk:** Introduces a **second currency** the wallet does not model; gold must be tracked and displayed alongside points, which is why it depends on the balance work in S-03. Its item images (`/web/assets/daily-case/`) are missing entirely, so it relies on S-05's placeholder treatment to look right.
-- **Status:** proposed
+- **Status:** planned
 
 ### S-11: Gold area
 
@@ -235,7 +251,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** The thinnest slice in the set — the page carries only promo-code endpoints tied to real accounts, so there is little authentic behaviour to replicate. Scope is deliberately limited to correct rendering, the gold balance, and a local promo-code response.
-- **Status:** proposed
+- **Status:** planned
 
 ### S-12: Skin changer
 
@@ -249,26 +265,28 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
   - Exact response field names for the two item endpoints — partially inferred (`title`, `subtitle`, `price`, `inventoryUsdRate`, `withdrawUsdRate`). Owner: builder. Block: no.
   > **Unblocked 2026-08-04.** The contract was recovered from the bundle: five API paths, same-origin `/token` auth, and the swap constraint `withdrawValue ≤ inventoryValue × topMultiplier`. The mechanic is a **deterministic swap, not a gamble** — there is no probability model to infer.
 - **Risk:** Still the most reconstructive slice — the page does not load its own bundle, so it must be wired in first. Its asynchronous order lifecycle (`createOrder` → poll `orderStatus/{id}`) is the only non-synchronous flow in the project. Sequenced last, and remains the first candidate to drop on scope pressure.
-- **Status:** proposed
+- **Status:** planned
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID                  | Suggested issue title                                          | Ready for `/10x-plan` | Notes                                  |
+All 14 items have a `plan.md`. Nothing here needs planning — paste the command.
+
+| Roadmap ID | Change ID                  | Suggested issue title                                          | Plan on disk | Notes                                  |
 | ---------- | -------------------------- | -------------------------------------------------------------- | --------------------- | -------------------------------------- |
-| F-01       | `static-serve-baseline`    | Serve the keydrop mirror standalone; drop React scaffold        | planned               | `/10x-implement static-serve-baseline` |
-| F-02       | `verification-harness`     | Add `npm run verify`: page audit + browser open-a-case test     | planned               | Needs F-01                             |
-| S-01       | `skins-cases-open`         | Fix case opening on all 87 CS:GO skin pages                     | planned               | North star                             |
-| S-02       | `gamekey-cases-open`       | Fix case opening on the 14 game-key pages                       | planned               | Parallel with S-01                     |
-| S-03       | `wallet-session-integrity` | Enforce affordability, render balance in the real header        | planned               | Needs S-01, S-02                       |
-| S-04       | `hidden-admin-panel`       | Add hidden admin page for balance set / top-up / reset          | planned               | Parallel with gameplay track           |
-| S-05       | `graceful-missing-art`     | Replace missing artwork with styled rarity-coloured cards       | planned               | Parallel with everything               |
-| S-07       | `inventory`                | Keep, view, and sell won skins                                  | yes                   | Substrate for S-06, S-08, S-12         |
-| S-06       | `opening-history-stats`    | Record opening history and show stats in the admin panel        | no                    | Needs S-07                             |
-| S-08       | `upgrader`                 | Simulate the upgrader against the house                         | yes                   | Contract fully specified in archive    |
-| S-09       | `livedrop-ticker`          | Drive the live-drop ticker from local data; stub the socket     | yes                   | Needs only F-01                        |
-| S-10       | `daily-free-case`          | Open the daily free case; add gold currency                     | yes                   | Introduces a second currency           |
-| S-11       | `gold-area`                | Make the gold area render and respond locally                   | no                    | Needs S-10                             |
-| S-12       | `skin-changer`             | Simulate the skin-changer swap against a local API              | yes                   | Contract recovered from the bundle      |
+| F-01       | `static-serve-baseline`    | Serve the keydrop mirror standalone; drop React scaffold        | yes                  | `/10x-implement static-serve-baseline` |
+| F-02       | `verification-harness`     | Add `npm run verify`: page audit + browser open-a-case test     | yes                  | Needs F-01                             |
+| S-01       | `skins-cases-open`         | Fix case opening on all 87 CS:GO skin pages                     | yes                  | North star                             |
+| S-02       | `gamekey-cases-open`       | Fix case opening on the 14 game-key pages                       | yes                  | Parallel with S-01                     |
+| S-03       | `wallet-session-integrity` | Enforce affordability, render balance in the real header        | yes                  | Needs S-01, S-02                       |
+| S-04       | `hidden-admin-panel`       | Add hidden admin page for balance set / top-up / reset          | yes                  | Parallel with gameplay track           |
+| S-05       | `graceful-missing-art`     | Replace missing artwork with styled rarity-coloured cards       | yes                  | Parallel with everything               |
+| S-07       | `inventory`                | Keep, view, and sell won skins                                  | yes                  | Substrate for S-06, S-08, S-12         |
+| S-06       | `opening-history-stats`    | Record opening history and show stats in the admin panel        | yes                  | Needs S-07                             |
+| S-08       | `upgrader`                 | Simulate the upgrader against the house                         | yes                  | Contract fully specified in archive    |
+| S-09       | `livedrop-ticker`          | Drive the live-drop ticker from local data; stub the socket     | yes                  | Needs only F-01                        |
+| S-10       | `daily-free-case`          | Open the daily free case; add gold currency                     | yes                  | Introduces a second currency           |
+| S-11       | `gold-area`                | Make the gold area render and respond locally                   | yes                  | Needs S-10                             |
+| S-12       | `skin-changer`             | Simulate the skin-changer swap against a local API              | yes                  | Contract recovered from the bundle      |
 
 ## Open Roadmap Questions
 
@@ -286,4 +304,8 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 
 ## Done
 
-(Empty. `/10x-archive` appends here and flips the matching item's Status to `done`.)
+`/10x-archive` appends here and flips the matching item's Status to `archived`.
+
+| Change ID | Shipped | Note |
+| --- | --- | --- |
+| `simulator-skins-nav` | 2026-06-30 | Pre-roadmap, no roadmap ID. Marked `implemented` while 100 of 101 case pages were still broken — its criteria were `grep -c` against one file. Not archived: F-02 and S-01 both build directly on it, and D2 is its unfixed residue. Archive once S-01 is green. |
