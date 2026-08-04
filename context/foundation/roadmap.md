@@ -29,7 +29,7 @@ This is machine-read, not bookkeeping: `verification-harness` (F-02) resolves ea
 
 Every `change.md` carries `change_id`, `title`, `status`, `created`, `updated`, `archived_at`. Keep the field names exact — they are parsed.
 
-**Execution order for unattended runs:** F-01 → F-02 → S-01 → S-02 → **S-04** → S-03 → S-05 → S-07 → S-08 → S-06 → S-09 → S-10 → S-11 → S-12. This promotes S-04 ahead of S-03, a deviation from the parallelism below: S-03's and S-07's manual acceptance steps both exercise the admin panel ("top up", "reset"), so building it first makes them checkable instead of blocked.
+**Execution order for unattended runs:** F-01 → F-02 → **F-03** → S-01 → S-02 → **S-04** → S-03 → S-05 → S-07 → S-08 → S-06 → S-09 → S-10 → S-11 → S-12. This promotes S-04 ahead of S-03, a deviation from the parallelism below: S-03's and S-07's manual acceptance steps both exercise the admin panel ("top up", "reset"), so building it first makes them checkable instead of blocked.
 
 ## Vision recap
 
@@ -49,6 +49,7 @@ The archive already contains everything needed. The work is not to build a case 
 | ---- | -------------------------- | ---------------------------------------------------------------- | ---------------- | --------------------------------------------- | -------- |
 | F-01 | `static-serve-baseline`    | (foundation) mirror serves standalone; React scaffold removed     | —                | §Non-Functional Reqs, §Architecture Decisions  | planned  |
 | F-02 | `verification-harness`     | (foundation) `npm run verify` proves a case opens, in a browser   | F-01             | §Success Criteria, §Guardrails                 | planned  |
+| F-03 | `offline-asset-integrity`  | (foundation) pages render offline — fonts, asset bases, sounds    | F-01             | §Non-Functional Reqs, §Guardrails              | planned  |
 | S-01 | `skins-cases-open`         | open any of the 87 CS:GO cases — spin, sound, reveal, deduction   | F-01, F-02       | US-01, FR-002, FR-003, FR-004, FR-007          | planned  |
 | S-02 | `gamekey-cases-open`       | open any of the 14 game-key cases — same full flow                | F-01, F-02       | US-01, FR-002, FR-003, FR-004, FR-007          | planned  |
 | S-03 | `wallet-session-integrity` | always see the balance, and be blocked from unaffordable cases    | S-01, S-02       | US-01, FR-001, FR-005, FR-006, FR-007, FR-008  | planned  |
@@ -68,7 +69,7 @@ Navigation aid — groups items that share a Prerequisites chain. Canonical orde
 
 | Stream | Theme                   | Chain                                       | Note                                                                                     |
 | ------ | ----------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| A      | Serving & proof         | `F-01` → `F-02`                             | Front-loaded because `capacity` is the blocker — this is what lets `/10x-implement` self-check. |
+| A      | Serving & proof         | `F-01` → `F-02` → `F-03`                    | Front-loaded because `capacity` is the blocker — this is what lets `/10x-implement` self-check. `F-03` runs here so every later slice is built against correct typography and assets. |
 | B      | Case opening            | `F-02` → (`S-01` ∥ `S-02`) → `S-03`         | The north star track. S-01 and S-02 have different root causes and touch disjoint files.  |
 | C      | Ownership & progression | `S-07` → (`S-06` ∥ `S-08` ∥ `S-12`)         | Joins Stream B at `S-02`. Inventory is the substrate all three of these need.             |
 | D      | Owner controls          | `S-04`                                      | Starts as soon as F-01 lands; feeds `S-06` in Stream C.                                   |
@@ -104,7 +105,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 
 ### F-02: Verification harness
 
-- **Outcome:** (foundation) `npm run verify` runs a structural audit across all `en/` pages, a browser test that actually opens a case, and a settlement tier carrying the wallet-arithmetic specs for S-04 and S-08, so an unattended `/10x-implement` run can prove its own work.
+- **Outcome:** (foundation) `npm run verify` runs a structural audit across all `en/` pages, a browser test that actually opens a case, a settlement tier carrying the wallet-arithmetic specs for S-04 and S-08, and a fidelity tier asserting the spin, the sounds, and a clean offline network log — so an unattended `/10x-implement` run can prove its own work.
 - **Change ID:** `verification-harness`
 - **PRD refs:** PRD §Success Criteria (Primary + Guardrails), §Architecture & Verification Decisions
 - **Unlocks:** every slice — all success criteria here are browser behaviours. Directly reduces the `capacity` blocker. Also holds S-04's and S-08's acceptance specs (added 2026-08-04), so neither of the two money-risk slices grades its own work.
@@ -113,6 +114,20 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Sequenced before any gameplay fix because `main_goal` is quality and no human will hand-check 101 pages. Must be **red on arrival**; a green harness on this tree is a broken harness.
+- **Status:** planned
+
+### F-03: Offline asset integrity
+
+- **Outcome:** (foundation) the mirror renders as keydrop with the network unplugged — real typography, working chrome, audible sound, and zero failed requests.
+- **Change ID:** `offline-asset-integrity`
+- **PRD refs:** PRD §Non-Functional Requirements, §Success Criteria Guardrails
+- **Unlocks:** every later slice is then built and reviewed against correct typography and assets, rather than against a fallback-font approximation that quietly becomes the reference.
+- **Prerequisites:** F-01
+- **Parallel with:** S-01, S-02, S-04, S-05, S-09
+- **Blockers:** —
+- **Unknowns:**
+  - Does the case bundle's `.webm`-then-`.mp3` source list actually fall back, or do the spin sounds silently fail? — Owner: builder. Block: no; Phase 3 settles it empirically.
+- **Risk:** Every other slice verifies *state*; none verifies that the page still looks and sounds like keydrop. Measured 2026-08-04: all 10 `@font-face` rules load from `fonts.gstatic.com` with no local copy, so **every page currently renders in the wrong typeface offline** — the most visible possible break, and one that gets normalised the longer it goes unfixed. Sequenced immediately after the harness so its result is protected by F-02 Tier 4 from the moment it lands.
 - **Status:** planned
 
 ## Slices
@@ -275,6 +290,7 @@ All 14 items have a `plan.md`. Nothing here needs planning — paste the command
 | ---------- | -------------------------- | -------------------------------------------------------------- | --------------------- | -------------------------------------- |
 | F-01       | `static-serve-baseline`    | Serve the keydrop mirror standalone; drop React scaffold        | yes                  | `/10x-implement static-serve-baseline` |
 | F-02       | `verification-harness`     | Add `npm run verify`: page audit + browser open-a-case test     | yes                  | Needs F-01                             |
+| F-03       | `offline-asset-integrity`  | Bundle webfonts, localize asset bases, verify sounds            | yes                  | Needs F-01; verified by F-02 Tier 4    |
 | S-01       | `skins-cases-open`         | Fix case opening on all 87 CS:GO skin pages                     | yes                  | North star                             |
 | S-02       | `gamekey-cases-open`       | Fix case opening on the 14 game-key pages                       | yes                  | Parallel with S-01                     |
 | S-03       | `wallet-session-integrity` | Enforce affordability, render balance in the real header        | yes                  | Needs S-01, S-02                       |

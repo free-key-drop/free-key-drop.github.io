@@ -69,6 +69,14 @@ Before finishing any change:
 - `change.md` `status:` is updated
 - No edits landed outside `en/`
 
+## Fidelity is a requirement, not a nice-to-have
+
+The point of this project is that the simulator *feels* like keydrop — the spin, the sounds, the typography. That is easy to lose because nothing about it shows up in a state assertion.
+
+Measured 2026-08-04: the two webfonts (Cairo, Catamaran) load from `fonts.gstatic.com` and have **no local copy**, so every page currently renders in a fallback typeface offline. `window.__url.images` still points at the dead live CDN on all 111 `en/` pages. `offline-asset-integrity` (F-03) fixes both; `verification-harness` Tier 4 keeps them fixed.
+
+Never assert an animation with a fixed sleep — it passes on a broken animation given a long enough wait.
+
 ## Missing assets are permanent
 
 196 of 785 skin icons and 152 of 158 game covers are absent, and the origin CDN is dead. Game-key pages are ~96% placeholder. This is not a bug to fix by re-fetching — `graceful-missing-art` (S-05) handles it with styled, rarity-coloured, named cards. Never add a remote image URL as a fallback.

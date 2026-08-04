@@ -2,9 +2,9 @@
 
 ## Overview
 
-Introduce `npm run verify` — a three-tier check that proves the simulator actually works, so an unattended `/10x-implement` run can validate its own output. This is roadmap **F-02**, and it is the direct mitigation for how the previous change shipped: marked `implemented` while 100 of 101 case pages were broken, because its success criteria were `grep -c` against a single file.
+Introduce `npm run verify` — a four-tier check that proves the simulator actually works, so an unattended `/10x-implement` run can validate its own output. This is roadmap **F-02**, and it is the direct mitigation for how the previous change shipped: marked `implemented` while 100 of 101 case pages were broken, because its success criteria were `grep -c` against a single file.
 
-Tiers 1 and 2 cover what exists today. Tier 3 covers the two slices whose correctness risk is arithmetic rather than visual — `hidden-admin-panel` (S-04) and `upgrader` (S-08) — by shipping their assertions here, ahead of the features, so neither slice can be self-graded by the change that builds it.
+Tiers 1 and 2 cover what exists today. Tier 3 covers the two slices whose correctness risk is arithmetic rather than visual — `hidden-admin-panel` (S-04) and `upgrader` (S-08) — by shipping their assertions here, ahead of the features, so neither slice can be self-graded by the change that builds it. Tier 4 covers the property nothing else in the project asserts at all: that the spin animates, the sounds play, and the page stays silent on the network.
 
 ## Current State Analysis
 
@@ -21,7 +21,7 @@ Favourable properties for testing: all wallet state lives in `localStorage` (`kd
 
 ## Desired End State
 
-`npm run verify` runs a structural audit over `en/`, a browser test that opens a real case, and a settlement tier covering the wallet-arithmetic slices, then exits non-zero if any *unowned* check fails. Running it on the current tree **correctly reports D1 and D2 as failures**. After `gamekey-cases-open` and `skins-cases-open` land, it passes — the tier-3 specs stay pending against their owning changes until those slices are built, and flip to blocking the moment they are.
+`npm run verify` runs a structural audit over `en/`, a browser test that opens a real case, a settlement tier covering the wallet-arithmetic slices, and a fidelity tier covering the spin, the sounds, and network cleanliness — then exits non-zero if any *unowned* check fails. Running it on the current tree **correctly reports D1 and D2 as failures**. After `gamekey-cases-open` and `skins-cases-open` land, it passes — the tier-3 specs stay pending against their owning changes until those slices are built, and flip to blocking the moment they are.
 
 ### Key Discoveries:
 
@@ -41,18 +41,22 @@ Favourable properties for testing: all wallet state lives in `localStorage` (`kd
 - Not adding a case-drop distribution test. (Tier 3 *does* carry a win-rate check for the upgrader, because there the probability **is** the mechanic and a wrong `kdp` is otherwise undetectable.)
 - Not building the admin panel or the upgrader — S-04 and S-08 own the features. Tier 3 owns only their assertions.
 - Not writing tier-3 assertions for slices whose risk is visual or structural — `graceful-missing-art`, `livedrop-ticker`, `gold-area` stay on manual acceptance.
+- Not fixing any asset, font, or CDN reference — `offline-asset-integrity` (F-03) owns that. Tier 4 only asserts the result.
+- Not screenshot or pixel diffing. The real site is gone, so there is no reference image; tier 4 asserts behaviour and network cleanliness, which are checkable, rather than appearance, which is not.
 - Not auditing the non-English locale folders.
 - Not adding CI — local `npm run verify` only.
 
 ## Implementation Approach
 
-Three tiers behind one command.
+Four tiers behind one command.
 
 **Tier 1 — structural audit** asserts *invariants*, not snapshots. The critical one is a cross-file check: every distinct endpoint value declared anywhere in `en/` must be matched by the interceptor in `simulator.js`. That converts D2's defect class — a runtime-only failure — into something greppable, which is the single highest-value thing this harness does.
 
 **Tier 2 — browser test** covers the two page types that genuinely differ (game-key and CS:GO skins). Within a type, pages differ only in data. Assertions are invariant-based: an item was revealed, and the balance fell by exactly `price × count`.
 
 **Tier 3 — settlement tier** covers the two slices where a wrong answer is silent money: the admin panel (a *second* writer to `kd_balance`, so rounding must match `simulator.js` at the seam) and the upgrader (consumes staked property and settles on a probability). These assertions are written here rather than inside S-04 and S-08 because a change that ships its own acceptance test grades itself — exactly the failure this harness exists to prevent.
+
+**Tier 4 — fidelity tier** asserts what no state check can see: the spin animation reaches a settled end state, the three sounds load and fire, the revealed item matches the item the response carried, and an offline opening produces zero failed requests. It is the only tier with no oracle — the real site cannot be diffed against — so it asserts *behaviour and cleanliness*, never appearance.
 
 **Pending vs. failing.** Tier 3 targets features that do not exist yet, so a plain run would be a wall of meaningless red. Every spec declares its owning change; the runner resolves each owner's status and reports a spec against an unbuilt feature as `PENDING (owned by <change-id>)`, excluded from the exit code. Once the owning change is `implemented`, the same spec becomes blocking with no edit to the spec itself. This also fixes an existing hole: without it, the Phase 2 affordability test would keep `verify` permanently non-zero and useless as a gate.
 
@@ -267,6 +271,64 @@ Add the ownership/pending mechanism, a shared wallet-arithmetic helper, and two 
 
 ---
 
+## Phase 4: Fidelity tier — the spin, the sound, and a clean network log
+
+### Overview
+
+Assert the things a state check cannot see: that the animation runs, the sounds fire, the reveal shows what the API returned, and the page is silent on the network.
+
+### Changes Required:
+
+#### 1. Fidelity spec — owner `skins-cases-open`
+
+**File**: fidelity spec (new)
+
+**Intent**: Prove the opening is an *experience*, not just a correct ledger entry.
+
+**Contract**: Against the tier-2 fixtures, through a real opening:
+
+- the spin animation starts, runs, and reaches a settled end state — asserted on the animation's own completion signal or a stable end-state property, **never** a fixed sleep, which would pass on a broken animation given a long enough wait
+- the revealed item is the item the intercepted response returned — the strongest single fidelity assertion available, because it catches the whole display path diverging from the data path
+- all three sounds (`loser-start`, `loser-tick`, `loser-end`) load successfully and playback is triggered
+- total elapsed time from trigger to settle falls inside a recorded plausible range — a spin that resolves in 50 ms is as wrong as one that never resolves
+
+#### 2. Response-timing realism
+
+**File**: fidelity spec, `public/keydrop/simulator.js`
+
+**Intent**: Establish whether an instantaneous synthetic response breaks an animation written against a network round-trip.
+
+**Contract**: The interceptor currently resolves immediately; the real API did not. Determine empirically whether the case bundle's timeline tolerates a zero-latency response. If it does, assert that and record the finding. If it does not, the fix is a small deliberate delay in the interceptor — and the spec pins the behaviour so it cannot silently regress.
+
+#### 3. Offline cleanliness — owner `offline-asset-integrity`
+
+**File**: fidelity spec
+
+**Intent**: Keep the offline guarantee true after F-03 makes it true once.
+
+**Contract**: With the network unavailable, a full case opening produces **zero** failed requests to `key-drop.com`, `cdn.key-drop.com`, `image.key-drop.com`, or `fonts.gstatic.com`, and no console error attributable to a missing asset. Analytics and the `key-drop.io` socket are excluded by name until `livedrop-ticker` (S-09) stubs them — excluded explicitly, one host at a time, never by broadly ignoring network failures. Also asserts no `@font-face` in `css.css` references a remote host, which is the cheap static half of the same guarantee.
+
+### Success Criteria:
+
+#### Automated Verification:
+
+- On the current tree, the animation and sound specs report `PENDING (owned by skins-cases-open)`
+- The cleanliness spec reports `PENDING (owned by offline-asset-integrity)`
+- No fidelity spec uses a fixed sleep as its completion signal
+- The revealed-item assertion fails if the reveal is forced to display a different item than the response carried
+- The host exclusion list is enumerated explicitly, not a blanket network-error suppression
+- Tier 4 does not push total `npm run verify` runtime beyond the stated budget
+
+#### Manual Verification:
+
+- Watching a spin while the tier-4 specs run, the assertions describe what is actually on screen
+- The recorded plausible timing range came from observing a real opening, not from a guess
+- The timing-realism finding is written down either way, so it is not re-investigated later
+
+**Implementation Note**: **Pause here.** Fidelity is the one property with no oracle in this project — the real site is gone and cannot be diffed against. Watch a spin yourself and confirm the assertions match it before accepting this phase.
+
+---
+
 ## Testing Strategy
 
 This change *is* the testing strategy for the project. Its own correctness is verified by the inversion above: the harness must report exactly the defects known to exist, must pass the checks known to be satisfied, and must report the not-yet-built as pending rather than broken. A harness that is green on this tree is broken; a harness that is red forever is ignored.
@@ -353,3 +415,20 @@ None — this change adds files and scripts only. It modifies no product code an
 - [ ] 3.9 Pending and failing are impossible to confuse in the summary
 - [ ] 3.10 An S-04 / S-08 implementer can read the spec and know what done means
 - [ ] 3.11 The win-rate check states its seed or tolerance explicitly
+
+### Phase 4: Fidelity tier
+
+#### Automated
+
+- [ ] 4.1 Animation and sound specs report `PENDING (owned by skins-cases-open)`
+- [ ] 4.2 Cleanliness spec reports `PENDING (owned by offline-asset-integrity)`
+- [ ] 4.3 No fidelity spec uses a fixed sleep as a completion signal
+- [ ] 4.4 Revealed-item assertion fails when the reveal is forced to diverge from the response
+- [ ] 4.5 Host exclusions are enumerated explicitly, not blanket-suppressed
+- [ ] 4.6 Tier 4 keeps total `npm run verify` inside the runtime budget
+
+#### Manual
+
+- [ ] 4.7 Assertions match what is actually on screen during a real spin
+- [ ] 4.8 The plausible timing range came from observation, not a guess
+- [ ] 4.9 The timing-realism finding is recorded either way
