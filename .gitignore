@@ -1,1 +1,8 @@
 .DS_Store
+
+# from react-router
+.env
+/node_modules/
+# React Router
+/.react-router/
+/build/

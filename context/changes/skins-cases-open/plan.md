@@ -1,0 +1,222 @@
+# CS:GO Skin Cases Open Implementation Plan
+
+## Overview
+
+Make all 87 CS:GO skin case pages actually open a case. This is roadmap **S-01**, the north star — it covers the bulk of the archive and satisfies the PRD's Primary success criterion. The root cause is confirmed and narrow, but the fix must address the *class* of defect rather than the instance, or it will recur on the next page type.
+
+**PRD requirements covered:** FR-002 (browse the full case list), FR-003 (open with the real animation and sound), FR-004 (see the won skin as the real site shows it), FR-007 (balance decreases by the correct price), US-01.
+
+## Current State Analysis
+
+All 87 skins pages are structurally patched correctly — de-mangled scripts, `simulator.js` injected, `isLoggedIn: true`, localised sounds and icons. They still fail.
+
+`simulator.js:144` intercepts the open call by matching the literal path `/game/cases/open`. Skins pages declare a different endpoint:
+
+```
+open: 'https://key-drop.com/en/skins/open'
+```
+
+That URL does not match, so the request falls through to `_origFetch` (line 186), hits a dead domain, and rejects. The page's own handler renders a generic "Something went wrong" toast — with **nothing in the console**, which is why the defect survived review.
+
+Reproduced in-browser: probing `endpoints.open` on `ak-47.html` returned `TypeError: Failed to fetch`, while the same probe on `brass.html` returned `status 200` with a correct weighted draw.
+
+## Desired End State
+
+Opening a case works identically on both page types. Interception is driven by the endpoint table each page declares, so a page with a previously-unseen endpoint is handled correctly without a code change. Selling and sell-all credit the correct amounts.
+
+Verified by: `verification-harness`'s endpoint invariant passing, and its `ak-47.html` browser test going from red to green.
+
+### Key Discoveries:
+
+- `simulator.js:144` — `/\/game\/cases\/open/` is the defect; it is a URL literal, not a contract.
+- Exactly two distinct `open` values exist across `en/` (14 × `/en/game/cases/open`, 87 × `/en/skins/open`); `balance`, `sell`, and `sellAll` are consistent across all 101 pages.
+- `balance` is declared **twice** per page — once absolute (`https://key-drop.com/en/balance`) and once relative (`/balance`). Both must resolve.
+- `sell` is declared as a template containing `{id}` — it needs prefix matching, not equality.
+- `/en/skins/open` and `/en/skins/Control/sell/{id}` share a `/skins/` prefix, so any loosened pattern like `/\/skins\//` would swallow sell calls into the open handler.
+- `simulator.js:112-128` already traps `__case` assignment via `Object.defineProperty`, so the endpoint table is available *before* the bundle issues any request.
+- `maxRollsLength` is `5` on skins pages vs `1` on game-key pages; the open handler already loops `count` and deducts per iteration (lines 153-158).
+- **Latent bug:** `simulator.js:178` reads `window.__case._lastWon`, which is **never assigned anywhere** — verified single occurrence. Sell-all therefore always credits zero. Invisible today because openings fail; it surfaces the moment they work.
+- `XMLHttpRequest` is unpatched — verified in-page (`xhrPatched: false`). Only `fetch` and `$.ajaxPrefilter` are covered.
+
+## What We're NOT Doing
+
+- Not touching the 13 mangled game-key pages — that is `gamekey-cases-open` (S-02), a different root cause in different files.
+- Not implementing the affordability gate or the balance header — that is `wallet-session-integrity` (S-03).
+- Not changing artwork or placeholder behaviour — that is `graceful-missing-art` (S-05).
+- Not modifying any page HTML; this change is confined to `simulator.js`.
+- Not implementing the upgrader or skin-changer interactive features.
+
+## Implementation Approach
+
+Replace URL-literal matching with **contract-driven interception**: read the endpoint table out of `__case` when it is assigned, and route requests by comparing against those declared values. Each page hands the simulator its own endpoints, so this is correct for any page — including ones nobody has inspected — and it makes "we forgot a URL" structurally impossible rather than merely fixed.
+
+Extend the same routing to `XMLHttpRequest` so no request path can escape to the network.
+
+Then fix the award-recording gap so sell and sell-all operate on what was actually won.
+
+## Critical Implementation Details
+
+**Match by declared endpoint, not by loosened pattern.** The obvious shortcut — broadening the open regex to cover `/skins/` — silently captures `/skins/Control/sell/{id}` and `/skins/Control/sell_all`, turning every sell into an opening. Routing must be specific: compare the request URL against the page's declared `open` value, and match `sell` by its prefix up to the `{id}` placeholder.
+
+**URL forms vary.** Endpoints appear as absolute URLs, and `balance` also appears relative. Requests may be issued in either form. Normalise both sides — compare by pathname — rather than string-equality on the raw value.
+
+**Ordering matters.** `sell` and `sellAll` share a prefix (`/skins/Control/sell`), so `sell_all` must be tested before the `sell/{id}` prefix match or sell-all will be routed to the single-item seller.
+
+**Preserve the existing `balance` self-exclusion** (line 136 skips URLs containing `simulator`) when rewriting the routing.
+
+---
+
+## Phase 1: Contract-driven interception
+
+### Overview
+
+Route intercepted requests using the endpoint table each page declares, across both `fetch` and `XMLHttpRequest`.
+
+### Changes Required:
+
+#### 1. Capture the endpoint table
+
+**File**: `public/keydrop/simulator.js`
+
+**Intent**: Retain each page's declared endpoints when `__case` is assigned, so routing can be driven by them instead of by hardcoded URLs.
+
+**Contract**: The existing `__case` setter (lines 112-128) additionally records `endpoints`. Routing must tolerate a missing or partial table by falling back to the current literal patterns, so a page that declares nothing still behaves as it does today.
+
+#### 2. Endpoint-driven request routing
+
+**File**: `public/keydrop/simulator.js`
+
+**Intent**: Replace the four literal URL tests in the `fetch` override with routing that resolves a request to one of `balance | open | sell | sellAll` using the declared table.
+
+**Contract**: Resolution compares request pathname against declared endpoint pathnames. `sellAll` is tested before `sell`; `sell` matches by the prefix preceding `{id}` and extracts the trailing id. `balance` retains its `simulator` self-exclusion. Unresolved requests fall through to the original `fetch` exactly as today. The existing handler bodies (weighted draw, balance write, response shape) are unchanged — only the routing that selects them.
+
+#### 3. `XMLHttpRequest` coverage
+
+**File**: `public/keydrop/simulator.js`
+
+**Intent**: Apply the same routing to XHR so no code path can reach the network.
+
+**Contract**: `XMLHttpRequest.prototype.open`/`send` are wrapped so a request resolving to a known endpoint is answered locally with the same JSON payloads the `fetch` path returns, including status, `responseText`, and readyState progression sufficient for jQuery and native consumers. Unresolved requests pass through untouched.
+
+### Success Criteria:
+
+#### Automated Verification:
+
+- `npm run verify` endpoint-coverage invariant passes — every endpoint declared in `en/` is matched
+- Browser test on `en/skins/category/ak-47.html` opens a case successfully
+- Browser test on `en/category/brass.html` still opens a case (no regression)
+- Balance after a single opening equals seeded balance minus the case price, exactly
+- Multi-roll: opening with count 5 on a skins page deducts exactly `price × 5`
+- No request to `key-drop.com` or `key-drop.io` is issued during an opening
+- `xhrPatched` is true when probed in-page
+
+#### Manual Verification:
+
+- Opening a CS:GO case plays the spin, fires the reveal sound, and shows the won skin
+- The 1/2/3/4/5 roll buttons all work on a skins page
+- Selling a won item credits its price; sell-all credits the sum (see Phase 2)
+- Spot-check three additional skins pages beyond the fixture
+
+**Implementation Note**: Pause for human confirmation after automated verification passes.
+
+---
+
+## Phase 2: Record awarded items
+
+### Overview
+
+Fix the never-assigned `_lastWon` so sell and sell-all operate on the items actually awarded.
+
+### Changes Required:
+
+#### 1. Award recording
+
+**File**: `public/keydrop/simulator.js`
+
+**Intent**: Record what an opening awarded so the sell handlers can price it, closing a bug that would otherwise ship the moment openings start working.
+
+**Contract**: The open handler records the awarded items (the same array returned in the response, carrying `loser_id`) where the sell-all handler reads them. Sell-all credits the sum of those items' prices and clears the record. Single-item sell resolves by `loser_id` against the recorded awards, not only against `__case.items` — a multi-roll can award the same catalogue item more than once, and each instance must be sellable independently.
+
+### Success Criteria:
+
+#### Automated Verification:
+
+- After a single opening, sell-all credits exactly the won item's price
+- After a 5-roll opening, sell-all credits exactly the sum of the 5 awarded prices
+- Selling one item from a 5-roll credits only that item, and the remaining four stay sellable
+- Balance arithmetic across open-then-sell-all round-trips shows no rounding drift
+- `grep -c '_lastWon' public/keydrop/simulator.js` shows both a write and a read
+
+#### Manual Verification:
+
+- Open, then sell all — balance visibly returns by the correct amount
+- Open 5, sell one, sell rest — no double-credit and no missing credit
+
+**Implementation Note**: Pause for human confirmation after automated verification passes.
+
+---
+
+## Testing Strategy
+
+Verification is delegated to `verification-harness` (F-02). This change flips two of its checks from red to green: the endpoint-coverage invariant and the `ak-47.html` browser test.
+
+### Manual Testing Steps:
+
+1. Open `en/skins/category/ak-47.html`, open one case — confirm spin, sound, reveal, and exact deduction.
+2. Repeat with count 5 — confirm `price × 5` deducted and five items revealed.
+3. Sell all — confirm the exact sum is credited.
+4. Open `en/category/brass.html` — confirm no regression on the game-key path.
+5. Watch the network panel during an opening — confirm no request leaves for keydrop domains.
+
+## Performance Considerations
+
+Routing now performs a small table lookup per intercepted request instead of four regex tests — negligible either way. The PRD requires no perceptible lag versus the real site; interception is synchronous and local, so the animation remains the only timing factor.
+
+## Migration Notes
+
+No migration. `localStorage` keys and their semantics are unchanged. The change is confined to `simulator.js`, so reverting is a single-file revert.
+
+## References
+
+- Related research: `context/changes/skins-cases-open/research.md`
+- Prerequisites: `context/changes/static-serve-baseline/plan.md`, `context/changes/verification-harness/plan.md`
+- Defect evidence: `context/foundation/archive-recon.md` §D2
+- The assumption that failed: `context/changes/simulator-skins-nav/plan.md` §Implementation Approach
+- Known-good comparison page: `public/keydrop/en/category/brass.html`
+
+## Progress
+
+> Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles.
+
+### Phase 1: Contract-driven interception
+
+#### Automated
+
+- [ ] 1.1 Endpoint-coverage invariant passes in `npm run verify`
+- [ ] 1.2 `ak-47.html` browser test opens a case successfully
+- [ ] 1.3 `brass.html` browser test still passes
+- [ ] 1.4 Single opening deducts exactly the case price
+- [ ] 1.5 Count-5 opening deducts exactly `price × 5`
+- [ ] 1.6 No requests issued to keydrop domains during an opening
+- [ ] 1.7 `xhrPatched` probes true in-page
+
+#### Manual
+
+- [ ] 1.8 Spin, reveal sound, and won skin all present on a CS:GO case
+- [ ] 1.9 All five roll-count buttons work
+- [ ] 1.10 Three additional skins pages spot-checked
+
+### Phase 2: Record awarded items
+
+#### Automated
+
+- [ ] 2.1 Sell-all after a single opening credits that item's price
+- [ ] 2.2 Sell-all after a 5-roll credits the sum of all five
+- [ ] 2.3 Selling one of five credits only that item; the rest stay sellable
+- [ ] 2.4 Open/sell-all round-trips show no rounding drift
+- [ ] 2.5 `_lastWon` has both a write and a read
+
+#### Manual
+
+- [ ] 2.6 Open then sell-all returns the correct balance
+- [ ] 2.7 Open 5, sell one, sell rest — no double or missing credit
