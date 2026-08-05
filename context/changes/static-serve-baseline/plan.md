@@ -211,11 +211,11 @@ Removing the bundler eliminates dev-server startup and transform cost entirely; 
 
 #### Automated
 
-- [x] 2.1 `docker build` succeeds
-- [x] 2.2 Container serves `/keydrop/simulator.js` with 200
-- [x] 2.3 Container serves a case page verbatim with 200
-- [x] 2.4 No stale build/React references in `Dockerfile`
+- [x] 2.1 `docker build` succeeds — 2160abd
+- [x] 2.2 Container serves `/keydrop/simulator.js` with 200 — 2160abd
+- [x] 2.3 Container serves a case page verbatim with 200 — 2160abd
+- [x] 2.4 No stale build/React references in `Dockerfile` — 2160abd
 
 #### Manual
 
-- [x] 2.5 Case page from the container behaves identically to local dev
+- [x] 2.5 Case page from the container behaves identically to local dev — 2160abd
