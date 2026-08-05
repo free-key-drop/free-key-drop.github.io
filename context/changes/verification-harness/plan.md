@@ -385,36 +385,36 @@ None — this change adds files and scripts only. It modifies no product code an
 
 #### Automated
 
-- [x] 2.1 `brass.html` case-opening test passes
-- [x] 2.2 `ak-47.html` test fails with the D2 symptom, not a harness error
-- [x] 2.3 Balance decreases by exactly the case price on `brass.html`
-- [x] 2.4 Affordability test fails, reported as owned by `wallet-session-integrity`
-- [x] 2.5 Tests pass with no network access to keydrop domains
-- [x] 2.6 `npm run verify` exits non-zero overall
+- [x] 2.1 `brass.html` case-opening test passes — 33126fc
+- [x] 2.2 `ak-47.html` test fails with the D2 symptom, not a harness error — 33126fc
+- [x] 2.3 Balance decreases by exactly the case price on `brass.html` — 33126fc
+- [x] 2.4 Affordability test fails, reported as owned by `wallet-session-integrity` — 33126fc
+- [x] 2.5 Tests pass with no network access to keydrop domains — 33126fc
+- [x] 2.6 `npm run verify` exits non-zero overall — 33126fc
 
 #### Manual
 
-- [x] 2.7 A deliberately broken `simulator.js` produces an attributable failure
-- [x] 2.8 Total runtime is short enough to run on every implement
+- [x] 2.7 A deliberately broken `simulator.js` produces an attributable failure — 33126fc
+- [x] 2.8 Total runtime is short enough to run on every implement — 33126fc
 
 ### Phase 3: Settlement tier — admin panel and upgrader
 
 #### Automated
 
-- [ ] 3.1 All Phase 3 specs report `PENDING` with their owning change id named
-- [ ] 3.2 Pending specs do not affect the exit code — D1/D2 remain the only failures
-- [ ] 3.3 Affordability test reports `PENDING (owned by wallet-session-integrity)`, not a failure
-- [ ] 3.4 Flipping an owner to `implemented` arms its specs and they fail against the absent feature
-- [ ] 3.5 An undeclared-owner spec runs as blocking; an unresolvable owner fails the harness
-- [ ] 3.6 Wallet helper agrees with `simulator.js` across negatives and third-decimal inputs
-- [ ] 3.7 Admin-panel specs cover set, add, drift, clamp, non-numeric, reset-to-zero, `kd_next_loser_id`, storage propagation, and the two-writer seam
-- [ ] 3.8 Upgrader specs cover the chance table, parameter precedence, win/loss settlement, balance staking, all three refusals, win rate, and no-value-creation
+- [x] 3.1 All Phase 3 specs report `PENDING` with their owning change id named
+- [x] 3.2 Pending specs do not affect the exit code — D1/D2 remain the only failures
+- [x] 3.3 Affordability test reports `PENDING (owned by wallet-session-integrity)`, not a failure
+- [x] 3.4 Flipping an owner to `implemented` arms its specs and they fail against the absent feature
+- [x] 3.5 An undeclared-owner spec runs as blocking; an unresolvable owner fails the harness
+- [x] 3.6 Wallet helper agrees with `simulator.js` across negatives and third-decimal inputs
+- [x] 3.7 Admin-panel specs cover set, add, drift, clamp, non-numeric, reset-to-zero, `kd_next_loser_id`, storage propagation, and the two-writer seam
+- [x] 3.8 Upgrader specs cover the chance table, parameter precedence, win/loss settlement, balance staking, all three refusals, win rate, and no-value-creation
 
 #### Manual
 
-- [ ] 3.9 Pending and failing are impossible to confuse in the summary
-- [ ] 3.10 An S-04 / S-08 implementer can read the spec and know what done means
-- [ ] 3.11 The win-rate check states its seed or tolerance explicitly
+- [x] 3.9 Pending and failing are impossible to confuse in the summary
+- [x] 3.10 An S-04 / S-08 implementer can read the spec and know what done means
+- [x] 3.11 The win-rate check states its seed or tolerance explicitly
 
 ### Phase 4: Fidelity tier
 

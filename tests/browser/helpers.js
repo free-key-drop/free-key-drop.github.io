@@ -1,17 +1,5 @@
-// Shared helpers for the Tier 2 (and later Tier 3) browser specs.
-//
-// `kd_next_loser_id` is stateful across runs (research.md), so every spec
-// must seed/clear wallet state itself rather than relying on page reloads.
-
-export async function seedWallet(page, { balance = 100, clearLoserId = true } = {}) {
-  await page.addInitScript(
-    ({ balance, clearLoserId }) => {
-      localStorage.setItem('kd_balance', String(balance));
-      if (clearLoserId) localStorage.removeItem('kd_next_loser_id');
-    },
-    { balance, clearLoserId }
-  );
-}
+// Case-opening-interception-specific helpers for the Tier 2 browser specs.
+// Wallet state (balance/loser-id) lives in ./wallet.js, shared with Tier 3.
 
 // simulator.js resolves its synthetic API calls via `new Response(...)`
 // rather than a real network round-trip, so the only reliable way to
@@ -41,23 +29,6 @@ export async function getCapturedResponses(page) {
 
 export function findRevealedItemResponse(responses) {
   return responses.find((r) => r && r.status === true && Array.isArray(r.data) && r.data.length > 0) || null;
-}
-
-export async function getBalance(page) {
-  const v = await page.evaluate(() => localStorage.getItem('kd_balance'));
-  return v === null ? null : parseFloat(v);
-}
-
-export async function getLoserId(page) {
-  const v = await page.evaluate(() => localStorage.getItem('kd_next_loser_id'));
-  return v === null ? null : parseInt(v, 10);
-}
-
-// Applies simulator.js's exact round-then-clamp rule (simulator.js:12-18),
-// so assertions agree with the simulator instead of restating its math.
-export function expectedBalance(val) {
-  const rounded = Math.round(val * 100) / 100;
-  return rounded < 0 ? 0 : rounded;
 }
 
 // Scoped to the case-opening endpoints specifically (not a blanket

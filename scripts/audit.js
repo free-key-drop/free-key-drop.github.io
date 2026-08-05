@@ -24,11 +24,11 @@ function listHtmlFiles(dir) {
     .map((f) => path.join(dir, f));
 }
 
-function listAllEnFiles(dir) {
+function listAllHtmlFilesRecursive(dir) {
   let out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) out = out.concat(listAllEnFiles(full));
+    if (entry.isDirectory()) out = out.concat(listAllHtmlFilesRecursive(full));
     else if (/\.html?$/.test(entry.name)) out.push(full);
   }
   return out;
@@ -46,7 +46,15 @@ const CASE_PAGES = [
   ...listHtmlFiles(path.join(EN_DIR, 'category')),
   ...listHtmlFiles(path.join(EN_DIR, 'skins', 'category')),
 ];
-const ALL_EN_PAGES = listAllEnFiles(EN_DIR);
+const ALL_EN_PAGES = listAllHtmlFilesRecursive(EN_DIR);
+// The one check scoped to the whole mirror, not just en/: the admin panel
+// (hidden-admin-panel, S-04) carries no auth, so its only protection is
+// obscurity — a link from *any* locale, patched or not, defeats that.
+const MIRROR_DIR = path.join(ROOT, 'public', 'keydrop');
+const ADMIN_PANEL_FILENAME = 'kd-admin-7f3a91.html';
+const ALL_MIRROR_PAGES = listAllHtmlFilesRecursive(MIRROR_DIR).filter(
+  (f) => path.basename(f) !== ADMIN_PANEL_FILENAME
+);
 
 const checks = [];
 function check(name, hint, fn) {
@@ -163,6 +171,24 @@ check('legit-script-type-survives', null, () => {
       ? `${missing.length} case page(s) lost their one legitimate type="text/javascript" script`
       : 'the one legitimate type="text/javascript" script survives on every case page',
     details: missing,
+  };
+});
+
+// Runs today, not gated behind hidden-admin-panel's ownership: the panel
+// carries no auth (prd.md §Access Control), so a stray link anywhere in
+// the mirror — including the unpatched locale folders — would defeat its
+// only protection. Scoped to the whole mirror deliberately (every other
+// check here is en/-only).
+check('no-admin-panel-links', null, () => {
+  const linking = ALL_MIRROR_PAGES.filter((f) =>
+    fs.readFileSync(f, 'utf8').includes(ADMIN_PANEL_FILENAME)
+  ).map(rel);
+  return {
+    pass: linking.length === 0,
+    summary: linking.length
+      ? `${linking.length} page(s) under public/keydrop/ link to the admin panel path`
+      : `no page under public/keydrop/ links to the admin panel path (${ADMIN_PANEL_FILENAME})`,
+    details: linking,
   };
 });
 
