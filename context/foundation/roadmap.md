@@ -29,7 +29,7 @@ This is machine-read, not bookkeeping: `verification-harness` (F-02) resolves ea
 
 Every `change.md` carries `change_id`, `title`, `status`, `created`, `updated`, `archived_at`. Keep the field names exact — they are parsed.
 
-**Execution order for unattended runs:** F-01 → F-02 → **F-03** → S-01 → S-02 → **S-04** → S-03 → S-05 → S-07 → S-08 → S-06 → S-09 → S-10 → S-11 → S-12. This promotes S-04 ahead of S-03, a deviation from the parallelism below: S-03's and S-07's manual acceptance steps both exercise the admin panel ("top up", "reset"), so building it first makes them checkable instead of blocked.
+**Execution order for unattended runs:** F-01 → F-02 → **F-03** → S-01 → S-02 → **S-04** → S-03 → S-05 → **S-13** → S-07 → S-08 → S-06 → S-09 → S-10 → S-11 → S-12. This promotes S-04 ahead of S-03, a deviation from the parallelism below: S-03's and S-07's manual acceptance steps both exercise the admin panel ("top up", "reset"), so building it first makes them checkable instead of blocked.
 
 ## Vision recap
 
@@ -62,6 +62,7 @@ The archive already contains everything needed. The work is not to build a case 
 | S-10 | `daily-free-case`          | open the daily free case and receive gold                         | S-03             | FR-020, FR-022                                 | planned  |
 | S-11 | `gold-area`                | use the gold area page without dead calls                         | S-10             | FR-023                                         | planned  |
 | S-12 | `skin-changer`             | use the skin changer against a simulated API                      | S-07             | FR-024                                         | planned  |
+| S-13 | `image-recovery`           | see real skin and game artwork instead of placeholders            | S-05             | FR-004, §Guardrails                            | planned  |
 
 ## Streams
 
@@ -73,7 +74,7 @@ Navigation aid — groups items that share a Prerequisites chain. Canonical orde
 | B      | Case opening            | `F-02` → (`S-01` ∥ `S-02`) → `S-03`         | The north star track. S-01 and S-02 have different root causes and touch disjoint files.  |
 | C      | Ownership & progression | `S-07` → (`S-06` ∥ `S-08` ∥ `S-12`)         | Joins Stream B at `S-02`. Inventory is the substrate all three of these need.             |
 | D      | Owner controls          | `S-04`                                      | Starts as soon as F-01 lands; feeds `S-06` in Stream C.                                   |
-| E      | Site fidelity           | `S-05` ∥ `S-09` ∥ (`S-10` → `S-11`)         | Cosmetic and secondary-page work; `S-10` joins Stream B at `S-03`.                        |
+| E      | Site fidelity           | (`S-05` → `S-13`) ∥ `S-09` ∥ (`S-10` → `S-11`) | Cosmetic and secondary-page work; `S-10` joins Stream B at `S-03`. `S-13` shrinks what `S-05` has to cover. |
 
 ## Baseline
 
@@ -282,6 +283,19 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Risk:** Still the most reconstructive slice — the page does not load its own bundle, so it must be wired in first. Its asynchronous order lifecycle (`createOrder` → poll `orderStatus/{id}`) is the only non-synchronous flow in the project. Sequenced last, and remains the first candidate to drop on scope pressure.
 - **Status:** planned
 
+### S-13: Image recovery
+
+- **Outcome:** User sees real skin and game artwork where it could be recovered, and a styled placeholder only where it genuinely could not.
+- **Change ID:** `image-recovery`
+- **PRD refs:** FR-004, PRD §Success Criteria Guardrails
+- **Prerequisites:** S-05
+- **Parallel with:** S-06, S-07, S-08, S-09, S-12
+- **Blockers:** —
+- **Unknowns:**
+  - What hit rate do the public routes actually achieve? — Owner: builder. Block: no; Phase 1's manifest makes it measurable before any fetching starts.
+- **Risk:** Reverses a parked decision, so the burden is on this slice to prove the premise. The real danger is not failure but **silent wrongness** — a lookup that returns a plausible-looking wrong skin is invisible forever and corrupts exactly the fidelity this project exists to reproduce. Hence content verification before writing, provenance per file, and a human sample check. Also the only slice besides F-03 that touches the network, so it must not weaken the offline guarantee.
+- **Status:** planned
+
 ## Backlog Handoff
 
 All 14 items have a `plan.md`. Nothing here needs planning — paste the command.
@@ -303,6 +317,7 @@ All 14 items have a `plan.md`. Nothing here needs planning — paste the command
 | S-10       | `daily-free-case`          | Open the daily free case; add gold currency                     | yes                  | Introduces a second currency           |
 | S-11       | `gold-area`                | Make the gold area render and respond locally                   | yes                  | Needs S-10                             |
 | S-12       | `skin-changer`             | Simulate the skin-changer swap against a local API              | yes                  | Contract recovered from the bundle      |
+| S-13       | `image-recovery`           | Recover missing artwork from Steam and the Wayback Machine      | yes                  | Needs S-05 as fallback                 |
 
 ## Open Roadmap Questions
 
@@ -315,7 +330,7 @@ All 14 items have a `plan.md`. Nothing here needs planning — paste the command
 - **Real money or payment integration** — Why parked: PRD §Non-Goals — permanently out of scope; virtual currency only is the entire premise.
 - **Public hosting of the simulator** — Why parked: decided 2026-08-04, local-only.
 - **Patching the 13 non-English locale folders** — Why parked: English is the only target; ~1300 duplicate pages stay on disk but are excluded from all patching and audits.
-- **Recovering the 601 missing images from any source** — Why parked: the origin CDN is verifiably dead. S-05 handles the consequence with styled placeholders.
+- ~~**Recovering the 601 missing images from any source**~~ **UNPARKED 2026-08-05 as S-13.** The origin CDN is dead, but that was never the only address. Every missing image is identified by name in the drop tables — `fullTitle` is the Steam market hash name for skins and the retail title for game keys — and both resolve against public sources. Measured gap is 198 icons + 152 covers; the parked figure of 601 does not reconcile and S-13 Phase 1 settles it. S-05 remains the fallback for the residue, which will be non-empty.
 - **Observability / logging** — Why parked: no PRD requirement calls for it; a single-user local simulator gains nothing.
 
 ## Done

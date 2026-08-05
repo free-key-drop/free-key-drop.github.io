@@ -79,4 +79,11 @@ Never assert an animation with a fixed sleep — it passes on a broken animation
 
 ## Missing assets are permanent
 
-196 of 785 skin icons and 152 of 158 game covers are absent, and the origin CDN is dead. Game-key pages are ~96% placeholder. This is not a bug to fix by re-fetching — `graceful-missing-art` (S-05) handles it with styled, rarity-coloured, named cards. Never add a remote image URL as a fallback.
+Measured 2026-08-05: **198** of 1743 distinct skin icons and **152** of 158 game covers are absent, and the origin CDN is dead.
+
+Two changes address this from opposite ends, and both are needed:
+
+- `graceful-missing-art` (S-05) renders styled, rarity-coloured, named cards wherever art is missing. This is the permanent fallback.
+- `image-recovery` (S-13) refetches what public sources still have, keyed on each item's `fullTitle` — the Steam market hash name for skins, the retail title for game keys.
+
+**Never add a remote image URL as a runtime fallback.** S-13 fetches once, offline, into the mirror; the running simulator still makes zero network requests.
