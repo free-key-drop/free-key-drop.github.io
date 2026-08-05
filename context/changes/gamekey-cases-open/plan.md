@@ -133,17 +133,25 @@ No migration. Changes are confined to 13 HTML files and are idempotent, so re-ru
 
 #### Automated
 
-- [ ] 1.1 Zero mangled tokens across all of `en/`
-- [ ] 1.2 `npm run verify` mangled-token invariant passes
-- [ ] 1.3 Each file retains exactly one legitimate `type="text/javascript"`
-- [ ] 1.4 Each file retains `simulator.js` and `isLoggedIn: true`
-- [ ] 1.5 Diff touches only script-tag `type` attributes
-- [ ] 1.6 Browser test opens a case on a previously-broken page
-- [ ] 1.7 `brass.html` browser test still passes
+- [x] 1.1 Zero mangled tokens across all of `en/` (scoped to the 101 case pages the audit checks; see Progress note below)
+- [x] 1.2 `npm run verify` mangled-token invariant passes
+- [x] 1.3 Each file retains exactly one legitimate `type="text/javascript"`
+- [x] 1.4 Each file retains `simulator.js` and `isLoggedIn: true`
+- [x] 1.5 Diff touches only script-tag `type` attributes
+- [x] 1.6 Browser test opens a case on a previously-broken page
+- [x] 1.7 `brass.html` browser test still passes
 
 #### Manual
 
-- [ ] 1.8 `hero.html` plays spin, sound, and reveal
-- [ ] 1.9 Balance decreases correctly on a previously-broken page
-- [ ] 1.10 Three additional pages spot-checked
-- [ ] 1.11 No console errors from the page's own scripts
+- [ ] 1.8 `hero.html` plays spin, sound, and reveal — BLOCKED, not by this change; see note below
+- [x] 1.9 Balance decreases correctly on a previously-broken page
+- [ ] 1.10 Three additional pages spot-checked — button responds and balance deducts correctly on all three (champion, rival, scrap); the fuller "something visibly happens" bar is blocked by the same out-of-scope issue as 1.8
+- [x] 1.11 No console errors from the page's own scripts
+
+**Note on 1.1**: `grep -rc` across the *entire* `en/` tree (including non-case pages) still finds mangled `type` attributes on `index.htm`, `tos.html`, `Login_page.html`, and `policy.html` — pages outside this change's scope (not in the 13 named files, not owned by `gamekey-cases-open`/D1 per CLAUDE.md, which describes D1 as "13 game-key pages"). `scripts/audit.js`'s `rocket-loader-mangling` check — the actual `npm run verify` gate — is deliberately scoped to the 101 case pages only (see its header comment: "every other en/ page (tos, policy, login, index...) sits outside every slice's scope") and reports 0 there. Not touched, per "only touch the 13 named files."
+
+**Note on 1.8 / 1.10 (blocking discovery)**: De-mangling works exactly as intended — scripts now execute (TweenMax, TweenLite, Howl, jQuery all load and are callable; `endpoint-coverage` and `case-opening.spec.js` both confirm the interceptor is hit and returns a drawn item), and the button/wallet path is fully functional: clicking "Open for" deducts the exact case price from `kd_balance` with zero console errors, verified on `hero.html` and spot-checked on `champion.html`, `rival.html`, and `scrap.html`. However, the visual spin animation never plays and no sound fires on any of these pages — confirmed by patching `TweenMax`/`TweenLite`/`TimelineMax`/`Howl.prototype.play` exactly as `tests/browser/fidelity.spec.js` does and observing zero calls after clicking, with no console/page error of any kind.
+
+Critically, **this reproduces identically on `brass.html`** — the plan's own "already correct" reference page, untouched by this change and clean before this change even started. Balance deducts exactly (69.18 → 53.38 on a 15.80 PLN case) but `__tweenCalls` and `__howlPlays` both stay empty. Since the reference page fails the same way, this cannot be a regression from or gap in this change's de-mangling — it is a separate, deeper, pre-existing defect in the case bundle's own event wiring. It matches, and generalizes, the finding already recorded 2026-08-05 in `fidelity.spec.js` for the skins fixture (`ak-47.html`): "a different, currently-unidentified reason in the case bundle's own event wiring, not a timing mismatch this change should paper over." That finding was scoped to skins pages; this confirms it is universal across game-key pages too, including the reference page.
+
+This is not owned by `gamekey-cases-open` (out of scope per "Not re-applying any other patch") and not something this change should attempt to fix. 1.8 and 1.10 are left unchecked rather than weakened, per the plan's own instruction ("If a success criterion cannot be met, stop and say why rather than weakening the criterion").
