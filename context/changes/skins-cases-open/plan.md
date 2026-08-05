@@ -210,16 +210,16 @@ No migration. `localStorage` keys and their semantics are unchanged. The change 
 
 #### Automated
 
-- [x] 2.1 Sell-all after a single opening credits that item's price — dc441fa
-- [x] 2.2 Sell-all after a 5-roll credits the sum of all five — dc441fa
-- [x] 2.3 Selling one of five credits only that item; the rest stay sellable — dc441fa
-- [x] 2.4 Open/sell-all round-trips show no rounding drift — dc441fa
+- [x] 2.1 Sell-all after a single opening credits that item's price — dc441fa, 72ed954
+- [x] 2.2 Sell-all after a 5-roll credits the sum of all five — dc441fa, 72ed954
+- [x] 2.3 Selling one of five credits only that item; the rest stay sellable — dc441fa, 72ed954
+- [x] 2.4 Open/sell-all round-trips show no rounding drift — dc441fa, 72ed954
 - [x] 2.5 N/A as literally worded — see plan deviation note below. Storage is a fresh module-scoped `__pendingAwards` array (per the plan's own "design freedom" clause), not `window.__case._lastWon`, so a literal `grep -c '_lastWon'` no longer applies; the intent (award state has a real write and a real read) is satisfied by `__pendingAwards`. — dc441fa
 
 #### Manual
 
-- [x] 2.6 Open then sell-all returns the correct balance — dc441fa
-- [x] 2.7 Open 5, sell one, sell rest — no double or missing credit — dc441fa
+- [x] 2.6 Open then sell-all returns the correct balance — dc441fa, 72ed954
+- [x] 2.7 Open 5, sell one, sell rest — no double or missing credit — dc441fa, 72ed954
 
 **Plan deviation — discovered during verification, fixed same session:** on all 87 skins-page catalogues, `__case.items[]` entries carry no top-level `.price` field; the real per-drop price lives nested in `item.pf[].price` (one entry per wear-condition variant, whose `.odds` sum to the item's own `pfPercent`). `handleSell`/`handleSellAll` read `item.price`, so on skins pages every sell/sell-all credited exactly $0 — even though the award-tracking mechanism this phase built (record-on-open, remove-on-sell, sum-and-clear-on-sell-all, no double credit) was already provably correct, verified with real nonzero credits on `brass.html` (game-key items carry a top-level `.price` and have no `pf`).
 
