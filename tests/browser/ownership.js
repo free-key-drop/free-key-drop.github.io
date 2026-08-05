@@ -29,11 +29,17 @@ export function resolveOwnerStatus(changeId) {
   return match[1];
 }
 
+// A change is "shipped" once its feature work landed — `implemented` — and
+// stays shipped through `impl_reviewed` (implemented, then reviewed; never
+// a regression back to not-done). Anything else (planned, plan_reviewed,
+// implementing) is still pending.
+const SHIPPED_STATUSES = ['implemented', 'impl_reviewed'];
+
 // Call as the first line of a test body: `pendingUnless(test, 'change-id')`.
-// Skips (not fails) the test while its owner isn't implemented yet, which
-// keeps it out of the exit code; once the owner flips to `implemented` the
-// same spec runs for real and its failures become blocking.
+// Skips (not fails) the test while its owner isn't shipped yet, which keeps
+// it out of the exit code; once the owner reaches a shipped status the same
+// spec runs for real and its failures become blocking.
 export function pendingUnless(test, changeId) {
   const status = resolveOwnerStatus(changeId);
-  test.skip(status !== 'implemented', `PENDING (owned by ${changeId}, status: ${status})`);
+  test.skip(!SHIPPED_STATUSES.includes(status), `PENDING (owned by ${changeId}, status: ${status})`);
 }
