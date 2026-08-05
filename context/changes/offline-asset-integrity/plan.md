@@ -234,15 +234,15 @@ Bundling 10 font files adds a few hundred KB to a 391 MB mirror — irrelevant o
 
 #### Automated
 
-- [ ] 1.1 Zero `fonts.gstatic.com` references remain in `css.css`
-- [ ] 1.2 All 10 `@font-face` rules survive with original family/weight pairs
-- [ ] 1.3 Every local font path in `css.css` resolves on disk
-- [ ] 1.4 Offline cold-cache load issues no request to `fonts.gstatic.com`
+- [x] 1.1 Zero `fonts.gstatic.com` references remain in `css.css`
+- [x] 1.2 All 10 `@font-face` rules survive with original family/weight pairs
+- [x] 1.3 Every local font path in `css.css` resolves on disk
+- [x] 1.4 Offline cold-cache load issues no request to `fonts.gstatic.com`
 
 #### Manual
 
-- [ ] 1.5 Offline page is visually indistinguishable from online
-- [ ] 1.6 Both families render at their declared weights
+- [x] 1.5 Offline page is visually indistinguishable from online
+- [x] 1.6 Both families render at their declared weights
 
 ### Phase 2: Localize the remaining asset bases
 
