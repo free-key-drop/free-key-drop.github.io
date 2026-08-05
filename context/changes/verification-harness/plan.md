@@ -369,33 +369,33 @@ None — this change adds files and scripts only. It modifies no product code an
 
 #### Automated
 
-- [x] 1.1 `npm run verify` exits non-zero on the current tree
-- [x] 1.2 Mangled-token failure reported with page count 13
-- [x] 1.3 Endpoint-coverage failure identifies `/en/skins/open` as unmatched
-- [x] 1.4 Simulator-injection and session-flag checks pass
-- [x] 1.5 De-mangling one page reduces the reported count by exactly 1
-- [x] 1.6 No failures reported from non-English locale folders
+- [x] 1.1 `npm run verify` exits non-zero on the current tree — c345c31
+- [x] 1.2 Mangled-token failure reported with page count 13 — c345c31
+- [x] 1.3 Endpoint-coverage failure identifies `/en/skins/open` as unmatched — c345c31
+- [x] 1.4 Simulator-injection and session-flag checks pass — c345c31
+- [x] 1.5 De-mangling one page reduces the reported count by exactly 1 — c345c31
+- [x] 1.6 No failures reported from non-English locale folders — c345c31
 
 #### Manual
 
-- [x] 1.7 Output makes it obvious which change owns each failure
-- [x] 1.8 Endpoint check would catch a hypothetical new endpoint
+- [x] 1.7 Output makes it obvious which change owns each failure — c345c31
+- [x] 1.8 Endpoint check would catch a hypothetical new endpoint — c345c31
 
 ### Phase 2: Browser tier
 
 #### Automated
 
-- [ ] 2.1 `brass.html` case-opening test passes
-- [ ] 2.2 `ak-47.html` test fails with the D2 symptom, not a harness error
-- [ ] 2.3 Balance decreases by exactly the case price on `brass.html`
-- [ ] 2.4 Affordability test fails, reported as owned by `wallet-session-integrity`
-- [ ] 2.5 Tests pass with no network access to keydrop domains
-- [ ] 2.6 `npm run verify` exits non-zero overall
+- [x] 2.1 `brass.html` case-opening test passes
+- [x] 2.2 `ak-47.html` test fails with the D2 symptom, not a harness error
+- [x] 2.3 Balance decreases by exactly the case price on `brass.html`
+- [x] 2.4 Affordability test fails, reported as owned by `wallet-session-integrity`
+- [x] 2.5 Tests pass with no network access to keydrop domains
+- [x] 2.6 `npm run verify` exits non-zero overall
 
 #### Manual
 
-- [ ] 2.7 A deliberately broken `simulator.js` produces an attributable failure
-- [ ] 2.8 Total runtime is short enough to run on every implement
+- [x] 2.7 A deliberately broken `simulator.js` produces an attributable failure
+- [x] 2.8 Total runtime is short enough to run on every implement
 
 ### Phase 3: Settlement tier — admin panel and upgrader
 

@@ -5,9 +5,14 @@
   "scripts": {
     "dev": "http-server public -p 3000 -c-1",
     "start": "http-server public -p 8080 -c-1",
-    "verify": "node scripts/audit.js"
+    "verify:audit": "node scripts/audit.js",
+    "verify:browser": "playwright test",
+    "verify": "npm run verify:audit && npm run verify:browser"
   },
   "dependencies": {
     "http-server": "^14.1.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.1"
   }
 }

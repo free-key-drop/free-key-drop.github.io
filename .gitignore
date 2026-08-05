@@ -6,3 +6,9 @@
 # React Router
 /.react-router/
 /build/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
