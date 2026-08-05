@@ -35,15 +35,19 @@
     });
   }
 
-  function weightedDraw(items) {
+  function weightedDrawBy(items, key) {
     var total = 0;
-    for (var i = 0; i < items.length; i++) total += items[i].pfPercent;
+    for (var i = 0; i < items.length; i++) total += items[i][key];
     var rand = Math.random() * total;
     for (var j = 0; j < items.length; j++) {
-      rand -= items[j].pfPercent;
+      rand -= items[j][key];
       if (rand <= 0) return items[j];
     }
     return items[items.length - 1];
+  }
+
+  function weightedDraw(items) {
+    return weightedDrawBy(items, 'pfPercent');
   }
 
   // ── Image URL localisation ──────────────────────────────────────────────────
@@ -384,6 +388,17 @@
       var won = weightedDraw(items);
       var lid = nextLoserId();
       var awarded = Object.assign({}, won, { loser_id: lid, id_loser: lid });
+      // Skins catalogue items carry no top-level `price` — the real
+      // per-drop price lives per wear-condition variant in `pf[]` (each
+      // variant's `odds` sum to the item's own `pfPercent`). Game-key
+      // items have no `pf` array and already carry a top-level `price`,
+      // so they fall through this untouched. Without this, every drawn
+      // skins item prices at `undefined` and sell/sell-all credit $0.
+      if (Array.isArray(won.pf) && won.pf.length) {
+        var variant = weightedDrawBy(won.pf, 'odds');
+        awarded.price = variant.price;
+        if (variant.rarity) awarded.rarity = variant.rarity;
+      }
       wonItems.push(awarded);
       __pendingAwards.push(awarded);
       setBalance(getBalance() - price);
