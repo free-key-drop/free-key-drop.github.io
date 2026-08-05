@@ -1,7 +1,7 @@
 ---
 change_id: gamekey-cases-open
 title: Fix case opening on the 14 game-key pages
-status: implementing
+status: implemented
 created: 2026-08-04
 updated: 2026-08-05
 archived_at: null

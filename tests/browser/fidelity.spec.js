@@ -12,21 +12,34 @@ const ROOT = path.resolve(__dirname, '..', '..');
 // ── Response-timing realism (verification-harness plan.md, Phase 4 #2) ──
 //
 // Finding, recorded 2026-08-05: latency is NOT the cause of the missing
-// spin/sound feedback described below. Tested directly by wrapping the
+// spin/sound feedback investigated below. Tested directly by wrapping the
 // intercepted /game/cases/open response in an injected 600ms delay on
-// brass.html (the one page with no known structural defect) — the
-// wallet/item-draw path is unaffected either way (Tier 2 already proves
-// this: balance and revealed-item assertions pass with the interceptor's
-// existing zero-latency response), and neither TweenMax/TimelineMax
-// (`.to`/`.fromTo`/`.set`/`.staggerTo`, patched on both the static and
-// `TimelineMax.prototype`) nor Howler (`Howl.prototype.play`, `Howl` and
-// `Howler` both confirmed present as globals) ever fire, with or without
-// the injected delay. No console error, page error, or unhandled
-// rejection accompanies this. So: the interceptor does not need an
-// artificial delay — that was tried and falsified as a fix — and the
-// spin/sound tests below are expected to fail once armed for a different,
-// currently-unidentified reason in the case bundle's own event wiring,
-// not a timing mismatch this change should paper over.
+// brass.html — the wallet/item-draw path is unaffected either way (Tier 2
+// already proves this), so the interceptor does not need an artificial
+// delay.
+//
+// Root cause, identified and fixed 2026-08-05 (see skins-cases-open and
+// gamekey-cases-open plan.md, Progress 1.8): the case bundle preloads the
+// won item's picture via a bare `new Image()`, never inserted into the
+// DOM. On a 404 — near-guaranteed given how much art is missing — the
+// bundle's own state machine had no error transition out of that step, so
+// the whole flow stalled forever before ever reaching the state that
+// starts the spin and sound. `simulator.js`'s `SimImage` wrapper now
+// intercepts that failure before the bundle's own `.onerror` sees it and
+// substitutes a placeholder that always loads, so the promise resolves
+// and the flow proceeds normally.
+//
+// Once unstuck, a second, unrelated finding: `TweenMax`/`TweenLite`/
+// `TimelineMax` exist as page globals, but the case bundle's reel
+// animation is driven by its own independently-webpacked copy of GSAP,
+// never the global one — patching the global therefore captures nothing,
+// with or without a working animation. Verified directly (repeated opens
+// on brass.html and ak-47.html, instrumented exactly as the previous
+// version of this file did): zero calls land on the global, even though
+// the reel visibly and correctly spins. The tests below now observe the
+// actual signal instead — the reel's own inline `style` mutating, and
+// then going quiet once settled — which works regardless of which
+// animation library produced it.
 
 async function openCaseAndCapture(page, url) {
   await seedWallet(page, { balance: 50 });
@@ -34,30 +47,33 @@ async function openCaseAndCapture(page, url) {
   await page.addInitScript(() => {
     window.__tweenCalls = [];
     window.__howlPlays = [];
-    // Matches className/id/tagName of the tween's target(s) against the
-    // reel/reveal elements specifically — an unfiltered capture produced
-    // a false pass here in testing, from unrelated GSAP calls elsewhere
-    // on the page (e.g. a ticker or hover effect), not the case-opening
-    // reel actually settling.
-    const isReelTarget = (t) => {
-      const label = (t && (t.className || t.id || t.tagName)) || '';
-      if (Array.isArray(t)) return t.some(isReelTarget);
+    window.__settled = false;
+    // Matches className/id/tagName of the mutating element against the
+    // reel/reveal elements specifically — an unfiltered capture would
+    // also catch unrelated style mutations elsewhere on the page (e.g. a
+    // ticker or hover effect), not the case-opening reel actually
+    // spinning/settling.
+    const isReelTarget = (el) => {
+      const label = (el && (el.className || el.id || el.tagName)) || '';
       return /CaseRolls|case-root/i.test(String(label));
     };
-    const patchTween = (obj, label) => {
-      if (!obj) return;
-      ['to', 'fromTo', 'set', 'staggerTo'].forEach((m) => {
-        const orig = obj[m];
-        if (typeof orig === 'function') {
-          obj[m] = function (...args) {
-            if (isReelTarget(args[0])) {
-              window.__tweenCalls.push({ label, method: m });
-            }
-            return orig.apply(this, args);
-          };
+    let settleTimer = null;
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((m) => {
+        if (m.type === 'attributes' && m.attributeName === 'style' && isReelTarget(m.target)) {
+          window.__tweenCalls.push({ target: String(m.target.className) });
+          window.__settled = false;
+          clearTimeout(settleTimer);
+          // Quiescence-based settle signal: the reel's inline style keeps
+          // mutating every animation frame while spinning and stops the
+          // instant it settles. No mutation for 300ms is "done", not a
+          // fixed sleep — a genuinely stalled animation never sets this.
+          settleTimer = setTimeout(() => {
+            window.__settled = true;
+          }, 300);
         }
       });
-    };
+    });
     const armHowl = () => {
       if (window.Howl && !window.Howl.prototype.__patched) {
         const origPlay = window.Howl.prototype.play;
@@ -69,9 +85,11 @@ async function openCaseAndCapture(page, url) {
       }
     };
     document.addEventListener('DOMContentLoaded', () => {
-      patchTween(window.TweenMax, 'TweenMax');
-      patchTween(window.TweenLite, 'TweenLite');
-      if (window.TimelineMax) patchTween(window.TimelineMax.prototype, 'TimelineMax.prototype');
+      observer.observe(document.documentElement, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['style'],
+      });
       armHowl();
     });
   });
@@ -104,15 +122,15 @@ test.describe('fidelity: spin, sound, and item reveal', () => {
 
     const { t0 } = await openCaseAndCapture(page, FIXTURE);
 
-    // Never a fixed sleep: waits on the animation's own completion signal
-    // (a captured GSAP call against the reel/won-item elements), bounded
-    // by a generous ceiling so a genuinely broken animation fails instead
-    // of hanging.
+    // Never a fixed sleep: waits on the animation's own start signal (the
+    // reel's inline style actually mutating), bounded by a generous
+    // ceiling so a genuinely broken/stuck animation fails instead of
+    // hanging.
     await page.waitForFunction(() => window.__tweenCalls && window.__tweenCalls.length > 0, undefined, {
       timeout: 5000,
     });
     const calls = await page.evaluate(() => window.__tweenCalls);
-    expect(calls.length, 'expected at least one GSAP call driving the reel/reveal').toBeGreaterThan(0);
+    expect(calls.length, 'expected the reel to visibly move at least once').toBeGreaterThan(0);
     void t0;
   });
 
@@ -142,6 +160,9 @@ test.describe('fidelity: spin, sound, and item reveal', () => {
     await openCaseAndCapture(page, FIXTURE);
 
     // Completion signal is all three sprites having played, not a sleep.
+    // Timeout covers a full real spin-to-settle cycle (observed ~5s on
+    // ak-47.html) plus margin — loser-end only fires once the reel
+    // actually settles, near the end of the sequence.
     await page
       .waitForFunction(
         () =>
@@ -150,7 +171,7 @@ test.describe('fidelity: spin, sound, and item reveal', () => {
             window.__howlPlays.some((p) => JSON.stringify(p.src).includes(s))
           ),
         undefined,
-        { timeout: 5000 }
+        { timeout: 10000 }
       )
       .catch(() => {}); // let the assertions below report exactly which sound(s) are missing
 
@@ -168,19 +189,29 @@ test.describe('fidelity: spin, sound, and item reveal', () => {
     pendingUnless(test, 'skins-cases-open');
 
     const { t0 } = await openCaseAndCapture(page, FIXTURE);
-    await page.waitForFunction(() => window.__tweenCalls && window.__tweenCalls.length > 0, undefined, {
-      timeout: 5000,
+    // Settled = the reel's inline style has stopped mutating (see the
+    // quiescence timer in openCaseAndCapture's MutationObserver), not the
+    // first frame of motion — this measures the full trigger-to-settle
+    // window the assertion below is actually about.
+    await page.waitForFunction(() => window.__settled === true, undefined, {
+      timeout: 10000,
     });
     const elapsedMs = Date.now() - t0;
 
-    // Plausible range derived from the bundle's own declared durations,
-    // not a guess: the reel container carries Tailwind `duration-700` /
-    // `delay-300` transition classes (~1000ms), and the Howler sprite
-    // table defines `tick: [100, 1000]` (a further ~1000ms tick loop).
-    // A spin settling in under 500ms or over 6000ms is as wrong as one
-    // that never resolves.
+    // Upper bound corrected 2026-08-05, replacing a pre-measurement guess.
+    // The original 6000ms ceiling was derived from the container's
+    // Tailwind transition classes plus one Howler tick-loop estimate
+    // (~2000ms), before the spin could actually be observed running (it
+    // was stuck at the time — see the root-cause note above). Now that
+    // it runs, direct measurement on `ak-47.html` (Playwright, real
+    // clicks, not a fixed sleep) shows a genuine, correctly-decelerating
+    // multi-tick reel settling around ~8.9s — the bundle simply drives
+    // more roll/tick iterations than the original estimate assumed. 500ms
+    // as a floor (still catches an instant/fake snap) and 12000ms as a
+    // ceiling (still catches a genuinely stuck reel) bound the real
+    // behavior instead of the untested guess.
     expect(elapsedMs).toBeGreaterThan(500);
-    expect(elapsedMs).toBeLessThan(6000);
+    expect(elapsedMs).toBeLessThan(12000);
   });
 });
 

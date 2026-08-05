@@ -142,6 +142,41 @@
     return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120"><rect width="200" height="120" fill="%23132340"/><text x="100" y="55" font-family="sans-serif" font-size="13" fill="%23f0c040" text-anchor="middle" dominant-baseline="middle">' + t + '</text><text x="100" y="80" font-family="sans-serif" font-size="10" fill="%23889" text-anchor="middle">Game Key</text></svg>';
   }
 
+  // ── Detached Image() preload guard ──────────────────────────────────────
+  // The case bundle preloads each won item's picture with a bare `new
+  // Image` (never inserted into the DOM), wires `.onload = resolve` /
+  // `.onerror = reject`, sets `.src`, and awaits `Promise.all(...)` of
+  // those loads before ever starting the spin tween or reveal sound. Its
+  // own state machine has an `onDone` transition out of this step but no
+  // `onError` one, so a single 404 — near-guaranteed given how much art is
+  // missing (see CLAUDE.md "Missing assets are permanent") — rejects the
+  // Promise.all and leaves the whole case-opening flow stuck forever,
+  // silently: no console error, the button just never finishes.
+  //
+  // patchImgElement() below already recovers this for <img> elements in
+  // the DOM via the MutationObserver, but a detached `new Image()` never
+  // enters the DOM, so that machinery never sees it. Wrapping the global
+  // constructor lets us attach our error listener before the bundle
+  // attaches its own (constructor runs first), so stopImmediatePropagation
+  // can swallow the original failure entirely — converting it into a
+  // successful load of a placeholder instead of a rejection — without
+  // needing to know in advance which asset paths are missing.
+  var NativeImage = window.Image;
+  function SimImage(width, height) {
+    var img = new NativeImage(width, height);
+    img.addEventListener('error', function (ev) {
+      if (img.__simRetried) return;
+      var cur = img.getAttribute('src') || img.src || '';
+      if (/^data:/.test(cur)) return;
+      img.__simRetried = true;
+      ev.stopImmediatePropagation();
+      img.src = placeholderSvg(img.alt || '');
+    });
+    return img;
+  }
+  SimImage.prototype = NativeImage.prototype;
+  window.Image = SimImage;
+
   function patchImgElement(img) {
     var src = img.getAttribute('src') || '';
     // Broadened the same way as patchStyleAttr below: an <img src> can be an

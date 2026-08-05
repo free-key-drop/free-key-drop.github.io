@@ -1,7 +1,7 @@
 ---
 change_id: skins-cases-open
 title: Fix case opening on all 87 CS:GO skin pages
-status: implementing
+status: implemented
 created: 2026-08-04
 updated: 2026-08-05
 archived_at: null

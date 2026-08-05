@@ -50,8 +50,8 @@ The archive already contains everything needed. The work is not to build a case 
 | F-01 | `static-serve-baseline`    | (foundation) mirror serves standalone; React scaffold removed     | —                | §Non-Functional Reqs, §Architecture Decisions  | implemented |
 | F-02 | `verification-harness`     | (foundation) `npm run verify` proves a case opens, in a browser   | F-01             | §Success Criteria, §Guardrails                 | implemented |
 | F-03 | `offline-asset-integrity`  | (foundation) pages render offline — fonts, asset bases, sounds    | F-01             | §Non-Functional Reqs, §Guardrails              | implemented |
-| S-01 | `skins-cases-open`         | open any of the 87 CS:GO cases — spin, sound, reveal, deduction   | F-01, F-02       | US-01, FR-002, FR-003, FR-004, FR-007          | planned  |
-| S-02 | `gamekey-cases-open`       | open any of the 14 game-key cases — same full flow                | F-01, F-02       | US-01, FR-002, FR-003, FR-004, FR-007          | planned  |
+| S-01 | `skins-cases-open`         | open any of the 87 CS:GO cases — spin, sound, reveal, deduction   | F-01, F-02       | US-01, FR-002, FR-003, FR-004, FR-007          | implemented  |
+| S-02 | `gamekey-cases-open`       | open any of the 14 game-key cases — same full flow                | F-01, F-02       | US-01, FR-002, FR-003, FR-004, FR-007          | implemented  |
 | S-03 | `wallet-session-integrity` | always see the balance, and be blocked from unaffordable cases    | S-01, S-02       | US-01, FR-001, FR-005, FR-006, FR-007, FR-008  | planned  |
 | S-04 | `hidden-admin-panel`       | set, top up, and reset the virtual balance from a secret URL      | F-01             | FR-009, FR-010, FR-011, FR-013                 | planned  |
 | S-05 | `graceful-missing-art`     | see a styled, named card instead of a broken image                | F-01             | FR-004, §Guardrails                            | planned  |
@@ -143,7 +143,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** The north star. Root cause is narrow — the interceptor matches one hardcoded URL — but the fix must generalise across every endpoint or the same class of bug returns.
-- **Status:** planned
+- **Status:** implemented
 
 ### S-02: Every game-key case opens
 
@@ -155,7 +155,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Genuinely parallel with S-01 — different cause, disjoint files. The trap already bit once: tokens vary per page, so the fix must use a generic pattern.
-- **Status:** planned
+- **Status:** implemented
 
 ### S-03: Wallet and session integrity
 
