@@ -210,15 +210,15 @@ No migration. `localStorage` keys and their semantics are unchanged. The change 
 
 #### Automated
 
-- [x] 2.1 Sell-all after a single opening credits that item's price
-- [x] 2.2 Sell-all after a 5-roll credits the sum of all five
-- [x] 2.3 Selling one of five credits only that item; the rest stay sellable
-- [x] 2.4 Open/sell-all round-trips show no rounding drift
-- [x] 2.5 N/A as literally worded — see plan deviation note below. Storage is a fresh module-scoped `__pendingAwards` array (per the plan's own "design freedom" clause), not `window.__case._lastWon`, so a literal `grep -c '_lastWon'` no longer applies; the intent (award state has a real write and a real read) is satisfied by `__pendingAwards`.
+- [x] 2.1 Sell-all after a single opening credits that item's price — dc441fa
+- [x] 2.2 Sell-all after a 5-roll credits the sum of all five — dc441fa
+- [x] 2.3 Selling one of five credits only that item; the rest stay sellable — dc441fa
+- [x] 2.4 Open/sell-all round-trips show no rounding drift — dc441fa
+- [x] 2.5 N/A as literally worded — see plan deviation note below. Storage is a fresh module-scoped `__pendingAwards` array (per the plan's own "design freedom" clause), not `window.__case._lastWon`, so a literal `grep -c '_lastWon'` no longer applies; the intent (award state has a real write and a real read) is satisfied by `__pendingAwards`. — dc441fa
 
 #### Manual
 
-- [x] 2.6 Open then sell-all returns the correct balance
-- [x] 2.7 Open 5, sell one, sell rest — no double or missing credit
+- [x] 2.6 Open then sell-all returns the correct balance — dc441fa
+- [x] 2.7 Open 5, sell one, sell rest — no double or missing credit — dc441fa
 
 **Plan deviation — discovered during verification, not caused by this phase's changes:** on all 87 skins-page catalogues, `__case.items[]` entries carry no top-level `.price` field; the real per-drop price lives nested in `item.pf[].price` (one entry per wear-condition variant, whose `.odds` sum to the item's own `pfPercent`). `handleSell`/`handleSellAll` (both before and after this phase) read `item.price`, so on skins pages every sell/sell-all credits exactly $0 today, even though the award-tracking mechanism this phase built (record-on-open, remove-on-sell, sum-and-clear-on-sell-all, no double credit) is proven correct — verified with real nonzero credits on `brass.html` (game-key items do carry a top-level `.price`) and confirmed live in the browser UI's own balance display. This is a pre-existing data-shape gap inherited from Phase 1's `weightedDraw`/`handleOpen` (which returns the raw catalogue item unchanged for skins pages), not something Phase 2 introduced or is scoped to fix — resolving it would mean adding a second, wear-condition-level weighted draw within `item.pf`, a nontrivial change to Phase 1's already-shipped drawing logic. Reported explicitly rather than silently reinterpreting 2.1–2.4/2.6–2.7 to only mean "the mechanism is internally consistent" — recommend tracking as a new defect for a future change.
