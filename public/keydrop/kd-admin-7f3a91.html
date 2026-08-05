@@ -97,7 +97,7 @@
     var trimmed = raw.trim();
     if (trimmed === '') return NaN;
     var n = Number(trimmed);
-    return isNaN(n) ? NaN : n;
+    return isFinite(n) ? n : NaN;
   }
 
   document.querySelector('[data-admin="add-btn"]').addEventListener('click', function () {
