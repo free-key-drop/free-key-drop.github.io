@@ -193,18 +193,18 @@ No migration. Existing wallet values are read as-is; the panel introduces no new
 
 #### Automated
 
-- [ ] 1.1 Panel path serves 200 with no external resource references
-- [ ] 1.2 Set writes exactly the supplied value
-- [ ] 1.3 Add produces `previous + amount` rounded to 2 decimals
-- [ ] 1.4 Repeated fractional additions stay exact
-- [ ] 1.5 Negative set clamps to `0`
-- [ ] 1.6 Non-numeric input leaves the balance unchanged
-- [ ] 1.7 No mirrored page links to the panel path
+- [x] 1.1 Panel path serves 200 with no external resource references
+- [x] 1.2 Set writes exactly the supplied value
+- [x] 1.3 Add produces `previous + amount` rounded to 2 decimals
+- [x] 1.4 Repeated fractional additions stay exact
+- [x] 1.5 Negative set clamps to `0`
+- [x] 1.6 Non-numeric input leaves the balance unchanged
+- [x] 1.7 No mirrored page links to the panel path
 
 #### Manual
 
-- [ ] 1.8 Panel shows the balance the game last left
-- [ ] 1.9 Top-up is reflected on a reloaded case page
+- [x] 1.8 Panel shows the balance the game last left
+- [x] 1.9 Top-up is reflected on a reloaded case page
 
 ### Phase 2: Reset and cross-tab propagation
 

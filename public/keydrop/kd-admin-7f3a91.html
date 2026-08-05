@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Keydrop Simulator — Wallet Admin</title>
+<style>
+  body {
+    font-family: -apple-system, system-ui, sans-serif;
+    background: #0f1626;
+    color: #e8ecf5;
+    max-width: 420px;
+    margin: 48px auto;
+    padding: 0 16px;
+  }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  p.hint { color: #8a93a8; font-size: 13px; margin-top: 0; }
+  .balance { font-size: 40px; font-weight: 700; color: #f0c040; margin: 24px 0; }
+  .balance .unit { font-size: 16px; color: #8a93a8; margin-left: 8px; }
+  fieldset { border: 1px solid #2a3450; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  legend { padding: 0 6px; color: #8a93a8; font-size: 13px; }
+  input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #2a3450;
+    background: #131b30;
+    color: #e8ecf5;
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+  button {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: none;
+    background: #f0c040;
+    color: #0f1626;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .msg { min-height: 18px; font-size: 13px; color: #e05252; margin-top: 4px; }
+</style>
+</head>
+<body>
+<header style="display:none"></header>
+
+<h1>Keydrop Simulator — Wallet Admin</h1>
+<p class="hint">No login. This page is only as hidden as its URL.</p>
+
+<div class="balance"><span data-admin="balance">0.00</span><span class="unit">PLN</span></div>
+
+<fieldset>
+  <legend>Add to balance</legend>
+  <input type="text" inputmode="decimal" placeholder="Amount to add, e.g. 50" data-admin="add-input">
+  <button type="button" data-admin="add-btn">Add</button>
+  <div class="msg" data-admin="add-msg"></div>
+</fieldset>
+
+<fieldset>
+  <legend>Set balance</legend>
+  <input type="text" inputmode="decimal" placeholder="New balance, e.g. 100" data-admin="set-input">
+  <button type="button" data-admin="set-btn">Set</button>
+  <div class="msg" data-admin="set-msg"></div>
+</fieldset>
+
+<script src="/keydrop/simulator.js"></script>
+<script>
+(function () {
+  function wallet() { return window.__simWallet; }
+
+  function render() {
+    document.querySelector('[data-admin="balance"]').textContent = wallet().getBalance().toFixed(2);
+  }
+
+  // Rejects empty/whitespace and anything Number() can't parse as a finite
+  // amount, without writing to the wallet.
+  function parseAmount(raw) {
+    if (typeof raw !== 'string') return NaN;
+    var trimmed = raw.trim();
+    if (trimmed === '') return NaN;
+    var n = Number(trimmed);
+    return isNaN(n) ? NaN : n;
+  }
+
+  document.querySelector('[data-admin="add-btn"]').addEventListener('click', function () {
+    var input = document.querySelector('[data-admin="add-input"]');
+    var msg = document.querySelector('[data-admin="add-msg"]');
+    var amount = parseAmount(input.value);
+    if (isNaN(amount)) {
+      msg.textContent = 'Enter a number.';
+      return;
+    }
+    msg.textContent = '';
+    wallet().setBalance(wallet().getBalance() + amount);
+    render();
+    input.value = '';
+  });
+
+  document.querySelector('[data-admin="set-btn"]').addEventListener('click', function () {
+    var input = document.querySelector('[data-admin="set-input"]');
+    var msg = document.querySelector('[data-admin="set-msg"]');
+    var amount = parseAmount(input.value);
+    if (isNaN(amount)) {
+      msg.textContent = 'Enter a number.';
+      return;
+    }
+    msg.textContent = '';
+    wallet().setBalance(amount);
+    render();
+    input.value = '';
+  });
+
+  document.addEventListener('DOMContentLoaded', render);
+})();
+</script>
+</body>
+</html>

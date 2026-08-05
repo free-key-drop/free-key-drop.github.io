@@ -35,6 +35,18 @@
     });
   }
 
+  // Exposed so a second writer (the admin panel, hidden-admin-panel/S-04)
+  // can reuse the exact rounding-then-clamp rule instead of restating it —
+  // two independent copies is how rounding drift enters the wallet.
+  window.__simWallet = {
+    BALANCE_KEY: BALANCE_KEY,
+    STARTING_BALANCE: STARTING_BALANCE,
+    LOSER_ID_KEY: LOSER_ID_KEY,
+    getBalance: getBalance,
+    setBalance: setBalance,
+    refreshBalanceUI: refreshBalanceUI
+  };
+
   function weightedDrawBy(items, key) {
     var total = 0;
     for (var i = 0; i < items.length; i++) total += items[i][key];

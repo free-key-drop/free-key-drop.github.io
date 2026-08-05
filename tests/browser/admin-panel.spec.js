@@ -135,7 +135,11 @@ test.describe('hidden admin panel', () => {
   test('a value written by the panel, then spent by a case opening, is exact end to end', async ({ page }) => {
     pendingUnless(test, 'hidden-admin-panel');
 
-    await seedWallet(page, { balance: 0 });
+    // No seedWallet here: it registers via page.addInitScript, which
+    // re-fires on every navigation after registration — including the
+    // second goto() below — and would silently zero the panel's write
+    // before brass.html ever loads. A fresh Playwright context already
+    // starts with no kd_balance key, which is all this test needs.
     await gotoPanel(page);
     await setBalanceViaPanel(page, 100);
 
