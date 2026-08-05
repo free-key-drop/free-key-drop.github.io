@@ -234,31 +234,31 @@ Bundling 10 font files adds a few hundred KB to a 391 MB mirror — irrelevant o
 
 #### Automated
 
-- [x] 1.1 Zero `fonts.gstatic.com` references remain in `css.css`
-- [x] 1.2 All 10 `@font-face` rules survive with original family/weight pairs
-- [x] 1.3 Every local font path in `css.css` resolves on disk
-- [x] 1.4 Offline cold-cache load issues no request to `fonts.gstatic.com`
+- [x] 1.1 Zero `fonts.gstatic.com` references remain in `css.css` — 34d2e39
+- [x] 1.2 All 10 `@font-face` rules survive with original family/weight pairs — 34d2e39
+- [x] 1.3 Every local font path in `css.css` resolves on disk — 34d2e39
+- [x] 1.4 Offline cold-cache load issues no request to `fonts.gstatic.com` — 34d2e39
 
 #### Manual
 
-- [x] 1.5 Offline page is visually indistinguishable from online
-- [x] 1.6 Both families render at their declared weights
+- [x] 1.5 Offline page is visually indistinguishable from online — 34d2e39
+- [x] 1.6 Both families render at their declared weights — 34d2e39
 
 ### Phase 2: Localize the remaining asset bases
 
 #### Automated
 
-- [ ] 2.1 All 111 pages declare a local `images` base
-- [ ] 2.2 All four `__url` keys still present on every page
-- [ ] 2.3 87 `uploads/skins` files resolve; only the 4 absent ones miss
-- [ ] 2.4 `icons.svg#fragment` rewrites locally with the fragment intact
-- [ ] 2.5 Zero requests to keydrop hosts on an offline case page
-- [ ] 2.6 Existing `csgo_icons` / `games` item-art rewrites still work
+- [x] 2.1 All 111 pages declare a local `images` base
+- [x] 2.2 All four `__url` keys still present on every page
+- [x] 2.3 87 `uploads/skins` files resolve; only the 4 absent ones miss
+- [x] 2.4 `icons.svg#fragment` rewrites locally with the fragment intact
+- [x] 2.5 Zero requests to keydrop hosts on an offline case page
+- [x] 2.6 Existing `csgo_icons` / `games` item-art rewrites still work
 
 #### Manual
 
-- [ ] 2.7 Sprite icons render in header and nav
-- [ ] 2.8 Previously-loading thumbnails still load
+- [x] 2.7 Sprite icons render in header and nav
+- [x] 2.8 Previously-loading thumbnails still load
 
 ### Phase 3: Absent assets and sound verification
 

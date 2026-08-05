@@ -58,6 +58,16 @@
     // image.key-drop.com/games/item/DATE/filename → /keydrop/images/games/filename
     var game = url.match(/\/games\/item\/[^/]+\/([^/?#]+)$/);
     if (game) return '/keydrop/images/games/' + game[1];
+    // key-drop.com/uploads/skins/<name> → /keydrop/uploads/skins/<name>
+    var upload = url.match(/\/uploads\/skins\/([^?#]+)/);
+    if (upload) return '/keydrop/uploads/skins/' + upload[1];
+    // key-drop.com/web/KD/static/icons.svg[?version][#fragment] → local file,
+    // fragment preserved (the sprite id, e.g. "...icons.svg?33#gift" → "...icons.svg#gift").
+    // Query string is dropped (the local file needs no cache-busting param); the
+    // fragment is not — dropping it points every <use> at the sprite's first
+    // symbol instead of the one requested.
+    var icons = url.match(/\/web\/KD\/static\/icons\.svg(?:\?[^#]*)?(#.*)?$/);
+    if (icons) return '/keydrop/web/KD/static/icons.svg' + (icons[1] || '');
     return url;
   }
 
@@ -89,22 +99,48 @@
     document.querySelectorAll('img').forEach(patchImgElement);
   }
 
+  // The livedrop ticker (#livedrop-root) renders its "best drops" cards as
+  // <a style="--bg: url('https://key-drop.com/uploads/skins/...')"> — a CSS
+  // custom property, not an <img src>. That reference is only reachable
+  // through this attribute, so the uploads/skins mapping in localImageUrl()
+  // needs this hook to ever run against it; without it, every ticker card
+  // still requests the dead host on page load, before any case is opened.
+  var STYLE_URL_RE = /url\((['"]?)((?:https?:)?\/\/[^'")]*key-drop\.com[^'")]*)\1\)/g;
+
+  function patchStyleAttr(el) {
+    var style = el.getAttribute && el.getAttribute('style');
+    if (!style || !/key-drop\.com/.test(style)) return;
+    var rewritten = style.replace(STYLE_URL_RE, function (whole, quote, url) {
+      return 'url(' + quote + localImageUrl(url) + quote + ')';
+    });
+    if (rewritten !== style) el.setAttribute('style', rewritten);
+  }
+
+  function patchAllStyles() {
+    document.querySelectorAll('[style]').forEach(patchStyleAttr);
+  }
+
   function startImageObserver() {
     var obs = new MutationObserver(function(mutations) {
       mutations.forEach(function(m) {
         m.addedNodes.forEach(function(node) {
           if (node.nodeType !== 1) return;
           if (node.tagName === 'IMG') patchImgElement(node);
+          patchStyleAttr(node);
           node.querySelectorAll && node.querySelectorAll('img').forEach(patchImgElement);
+          node.querySelectorAll && node.querySelectorAll('[style]').forEach(patchStyleAttr);
         });
-        // Also catch src attribute changes on existing imgs
+        // Also catch src/style attribute changes on existing elements
         if (m.type === 'attributes' && m.target.tagName === 'IMG') {
           patchImgElement(m.target);
+        }
+        if (m.type === 'attributes' && m.attributeName === 'style') {
+          patchStyleAttr(m.target);
         }
       });
     });
     obs.observe(document.documentElement, {
-      childList: true, subtree: true, attributes: true, attributeFilter: ['src']
+      childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'style']
     });
   }
 
@@ -124,6 +160,31 @@
         });
       }
       __caseValue = val;
+    }
+  });
+
+  // Intercept window.__livedrop assignment the same way: the ticker renders
+  // each bestDrops row as an <a style="--bg: url('...')"> card, and a CSS
+  // custom property's url() is resolved/fetched the instant the element is
+  // in the DOM with that style — a MutationObserver patch always arrives one
+  // tick too late and produces a second (local) request rather than
+  // preventing the first (remote) one. Rewriting the source data before the
+  // ticker ever builds the string is the only way to avoid the live request
+  // firing at all.
+  var __livedropValue = null;
+  Object.defineProperty(window, '__livedrop', {
+    configurable: true,
+    get: function () { return __livedropValue; },
+    set: function (val) {
+      if (val && Array.isArray(val.bestDrops)) {
+        val.bestDrops = val.bestDrops.map(function (row) {
+          return Object.assign({}, row, {
+            Case_image: localImageUrl(row.Case_image),
+            Product_image: localImageUrl(row.Product_image),
+          });
+        });
+      }
+      __livedropValue = val;
     }
   });
 
@@ -230,5 +291,6 @@
     swapHeaderToLoggedIn();
     refreshBalanceUI();
     patchAllImages(); // sweep any imgs the observer missed
+    patchAllStyles(); // sweep any style="--bg: url(...)" the observer missed
   });
 })();
