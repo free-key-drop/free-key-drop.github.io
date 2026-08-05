@@ -69,6 +69,14 @@ Before finishing any change:
 - `change.md` `status:` is updated
 - No edits landed outside `en/`
 
+## Working with Claude — automation preferences
+
+The user is not a developer and does not want to be pulled into developer-level checkpoints. These overrides apply project-wide, including inside `/10x-implement`, `/10x-archive`, and any other skill that would otherwise pause for the behaviors below:
+
+- **Commit message approval**: never pause with `AskUserQuestion` to approve a proposed/recommended commit message. Always take the recommended option and commit directly.
+- **Manual verification steps** ("click X and check the console for errors", "confirm no 404s", "verify the DOM updated"): perform these yourself using the Claude in Chrome browser tools — navigate, click, read the console/network, screenshot — instead of asking the user to do them. Check off the corresponding Progress items yourself once you've confirmed them this way; do not block on user confirmation for developer-style checks. This overrides `/10x-implement`'s default "pause for human confirmation" / "do not check off manual items until confirmed by the user" behavior for this project.
+- **What still needs the user**: only client-facing judgment calls the user is equipped to make — "does opening this case feel right", "does the upgrader work the way you'd expect as a player." Frame these asks the way you would for someone testing the live site, not the codebase (no console, no selectors, no dev jargon).
+
 ## Fidelity is a requirement, not a nice-to-have
 
 The point of this project is that the simulator *feels* like keydrop — the spin, the sounds, the typography. That is easy to lose because nothing about it shows up in a state assertion.
