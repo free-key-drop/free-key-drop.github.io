@@ -597,6 +597,16 @@
     }
   }
 
+  // Cross-tab propagation (hidden-admin-panel/S-04 Phase 2): the browser
+  // only fires 'storage' in *other* documents than the one that wrote the
+  // key, so this never sees the admin panel's own write — no risk of the
+  // panel reacting to itself. Refresh display only; never call setBalance
+  // here, or two open tabs writing back at each other's events would loop.
+  window.addEventListener('storage', function (ev) {
+    if (ev.key !== BALANCE_KEY) return;
+    refreshBalanceUI();
+  });
+
   // Start observer immediately so inline body <img> tags are caught during parsing.
   // document.body doesn't exist yet so observe the root element.
   startImageObserver();

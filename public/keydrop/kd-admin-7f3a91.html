@@ -42,6 +42,10 @@
     cursor: pointer;
   }
   .msg { min-height: 18px; font-size: 13px; color: #e05252; margin-top: 4px; }
+  button.danger { background: #e05252; color: #fff; }
+  button + button { margin-top: 8px; }
+  .confirm { display: none; margin-top: 12px; }
+  .confirm.open { display: block; }
 </style>
 </head>
 <body>
@@ -50,7 +54,7 @@
 <h1>Keydrop Simulator — Wallet Admin</h1>
 <p class="hint">No login. This page is only as hidden as its URL.</p>
 
-<div class="balance"><span data-admin="balance">0.00</span><span class="unit">PLN</span></div>
+<div class="balance"><span data-admin="balance" data-sim-bal>0.00</span><span class="unit">PLN</span></div>
 
 <fieldset>
   <legend>Add to balance</legend>
@@ -64,6 +68,17 @@
   <input type="text" inputmode="decimal" placeholder="New balance, e.g. 100" data-admin="set-input">
   <button type="button" data-admin="set-btn">Set</button>
   <div class="msg" data-admin="set-msg"></div>
+</fieldset>
+
+<fieldset>
+  <legend>Reset</legend>
+  <p class="hint">Wipes the balance to 0. Cannot be undone.</p>
+  <button type="button" class="danger" data-admin="reset-btn">Reset everything</button>
+  <div class="confirm" data-admin="reset-confirm">
+    <p class="hint">Are you sure? This cannot be undone.</p>
+    <button type="button" class="danger" data-admin="reset-confirm-btn">Yes, reset to 0</button>
+    <button type="button" data-admin="reset-cancel-btn">Cancel</button>
+  </div>
 </fieldset>
 
 <script src="/keydrop/simulator.js"></script>
@@ -111,6 +126,35 @@
     wallet().setBalance(amount);
     render();
     input.value = '';
+  });
+
+  // Reset scope — one place to extend. Each entry writes an explicit value
+  // rather than deleting its key: a missing kd_balance reads back as the
+  // 100 default (simulator.js getBalance), not 0, and a missing
+  // kd_next_loser_id would read back as 1000 anyway but a future key might
+  // not have so forgiving a fallback. opening-history-stats (S-06) adds to
+  // this array, not a new special case elsewhere.
+  var RESET_TARGETS = [
+    { key: wallet().BALANCE_KEY, reset: function () { wallet().setBalance(0); } },
+    { key: wallet().LOSER_ID_KEY, reset: function () { localStorage.setItem(wallet().LOSER_ID_KEY, '1000'); } }
+  ];
+
+  function doReset() {
+    RESET_TARGETS.forEach(function (t) { t.reset(); });
+    render();
+  }
+
+  document.querySelector('[data-admin="reset-btn"]').addEventListener('click', function () {
+    document.querySelector('[data-admin="reset-confirm"]').classList.add('open');
+  });
+
+  document.querySelector('[data-admin="reset-cancel-btn"]').addEventListener('click', function () {
+    document.querySelector('[data-admin="reset-confirm"]').classList.remove('open');
+  });
+
+  document.querySelector('[data-admin="reset-confirm-btn"]').addEventListener('click', function () {
+    doReset();
+    document.querySelector('[data-admin="reset-confirm"]').classList.remove('open');
   });
 
   document.addEventListener('DOMContentLoaded', render);
