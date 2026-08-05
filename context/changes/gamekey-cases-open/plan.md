@@ -133,20 +133,20 @@ No migration. Changes are confined to 13 HTML files and are idempotent, so re-ru
 
 #### Automated
 
-- [x] 1.1 Zero mangled tokens across all of `en/` (scoped to the 101 case pages the audit checks; see Progress note below)
-- [x] 1.2 `npm run verify` mangled-token invariant passes
-- [x] 1.3 Each file retains exactly one legitimate `type="text/javascript"`
-- [x] 1.4 Each file retains `simulator.js` and `isLoggedIn: true`
-- [x] 1.5 Diff touches only script-tag `type` attributes
-- [x] 1.6 Browser test opens a case on a previously-broken page
-- [x] 1.7 `brass.html` browser test still passes
+- [x] 1.1 Zero mangled tokens across all of `en/` (scoped to the 101 case pages the audit checks; see Progress note below) — f75a321
+- [x] 1.2 `npm run verify` mangled-token invariant passes — f75a321
+- [x] 1.3 Each file retains exactly one legitimate `type="text/javascript"` — f75a321
+- [x] 1.4 Each file retains `simulator.js` and `isLoggedIn: true` — f75a321
+- [x] 1.5 Diff touches only script-tag `type` attributes — f75a321
+- [x] 1.6 Browser test opens a case on a previously-broken page — f75a321
+- [x] 1.7 `brass.html` browser test still passes — f75a321
 
 #### Manual
 
 - [ ] 1.8 `hero.html` plays spin, sound, and reveal — BLOCKED, not by this change; see note below
-- [x] 1.9 Balance decreases correctly on a previously-broken page
+- [x] 1.9 Balance decreases correctly on a previously-broken page — f75a321
 - [ ] 1.10 Three additional pages spot-checked — button responds and balance deducts correctly on all three (champion, rival, scrap); the fuller "something visibly happens" bar is blocked by the same out-of-scope issue as 1.8
-- [x] 1.11 No console errors from the page's own scripts
+- [x] 1.11 No console errors from the page's own scripts — f75a321
 
 **Note on 1.1**: `grep -rc` across the *entire* `en/` tree (including non-case pages) still finds mangled `type` attributes on `index.htm`, `tos.html`, `Login_page.html`, and `policy.html` — pages outside this change's scope (not in the 13 named files, not owned by `gamekey-cases-open`/D1 per CLAUDE.md, which describes D1 as "13 game-key pages"). `scripts/audit.js`'s `rocket-loader-mangling` check — the actual `npm run verify` gate — is deliberately scoped to the 101 case pages only (see its header comment: "every other en/ page (tos, policy, login, index...) sits outside every slice's scope") and reports 0 there. Not touched, per "only touch the 13 named files."
 
