@@ -401,34 +401,34 @@ None — this change adds files and scripts only. It modifies no product code an
 
 #### Automated
 
-- [x] 3.1 All Phase 3 specs report `PENDING` with their owning change id named
-- [x] 3.2 Pending specs do not affect the exit code — D1/D2 remain the only failures
-- [x] 3.3 Affordability test reports `PENDING (owned by wallet-session-integrity)`, not a failure
-- [x] 3.4 Flipping an owner to `implemented` arms its specs and they fail against the absent feature
-- [x] 3.5 An undeclared-owner spec runs as blocking; an unresolvable owner fails the harness
-- [x] 3.6 Wallet helper agrees with `simulator.js` across negatives and third-decimal inputs
-- [x] 3.7 Admin-panel specs cover set, add, drift, clamp, non-numeric, reset-to-zero, `kd_next_loser_id`, storage propagation, and the two-writer seam
-- [x] 3.8 Upgrader specs cover the chance table, parameter precedence, win/loss settlement, balance staking, all three refusals, win rate, and no-value-creation
+- [x] 3.1 All Phase 3 specs report `PENDING` with their owning change id named — f77946e
+- [x] 3.2 Pending specs do not affect the exit code — D1/D2 remain the only failures — f77946e
+- [x] 3.3 Affordability test reports `PENDING (owned by wallet-session-integrity)`, not a failure — f77946e
+- [x] 3.4 Flipping an owner to `implemented` arms its specs and they fail against the absent feature — f77946e
+- [x] 3.5 An undeclared-owner spec runs as blocking; an unresolvable owner fails the harness — f77946e
+- [x] 3.6 Wallet helper agrees with `simulator.js` across negatives and third-decimal inputs — f77946e
+- [x] 3.7 Admin-panel specs cover set, add, drift, clamp, non-numeric, reset-to-zero, `kd_next_loser_id`, storage propagation, and the two-writer seam — f77946e
+- [x] 3.8 Upgrader specs cover the chance table, parameter precedence, win/loss settlement, balance staking, all three refusals, win rate, and no-value-creation — f77946e
 
 #### Manual
 
-- [x] 3.9 Pending and failing are impossible to confuse in the summary
-- [x] 3.10 An S-04 / S-08 implementer can read the spec and know what done means
-- [x] 3.11 The win-rate check states its seed or tolerance explicitly
+- [x] 3.9 Pending and failing are impossible to confuse in the summary — f77946e
+- [x] 3.10 An S-04 / S-08 implementer can read the spec and know what done means — f77946e
+- [x] 3.11 The win-rate check states its seed or tolerance explicitly — f77946e
 
 ### Phase 4: Fidelity tier
 
 #### Automated
 
-- [ ] 4.1 Animation and sound specs report `PENDING (owned by skins-cases-open)`
-- [ ] 4.2 Cleanliness spec reports `PENDING (owned by offline-asset-integrity)`
-- [ ] 4.3 No fidelity spec uses a fixed sleep as a completion signal
-- [ ] 4.4 Revealed-item assertion fails when the reveal is forced to diverge from the response
-- [ ] 4.5 Host exclusions are enumerated explicitly, not blanket-suppressed
-- [ ] 4.6 Tier 4 keeps total `npm run verify` inside the runtime budget
+- [x] 4.1 Animation and sound specs report `PENDING (owned by skins-cases-open)`
+- [x] 4.2 Cleanliness spec reports `PENDING (owned by offline-asset-integrity)`
+- [x] 4.3 No fidelity spec uses a fixed sleep as a completion signal
+- [x] 4.4 Revealed-item assertion fails when the reveal is forced to diverge from the response
+- [x] 4.5 Host exclusions are enumerated explicitly, not blanket-suppressed
+- [x] 4.6 Tier 4 keeps total `npm run verify` inside the runtime budget
 
 #### Manual
 
-- [ ] 4.7 Assertions match what is actually on screen during a real spin
-- [ ] 4.8 The plausible timing range came from observation, not a guess
-- [ ] 4.9 The timing-realism finding is recorded either way
+- [x] 4.7 Assertions match what is actually on screen during a real spin
+- [x] 4.8 The plausible timing range came from observation, not a guess
+- [x] 4.9 The timing-realism finding is recorded either way
