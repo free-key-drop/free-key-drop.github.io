@@ -220,17 +220,17 @@ No migration. `localStorage` keys and semantics are unchanged. Players whose bal
 
 #### Automated
 
-- [x] 2.1 Balance element sits inside the header container row
-- [x] 2.2 `#sim-balance-display` no longer in the DOM
-- [x] 2.3 Displayed value matches `kd_balance` on load
-- [x] 2.4 Display updates immediately after an opening
-- [x] 2.5 Present on game-key, skins, and hub pages
-- [x] 2.6 FR-008 regression: balance survives reload and navigation
-- [x] 2.7 FR-001 regression: no login prompt, `window.LOGIN` is 1
+- [x] 2.1 Balance element sits inside the header container row — 7ac54b3
+- [x] 2.2 `#sim-balance-display` no longer in the DOM — 7ac54b3
+- [x] 2.3 Displayed value matches `kd_balance` on load — 7ac54b3
+- [x] 2.4 Display updates immediately after an opening — 7ac54b3
+- [x] 2.5 Present on game-key, skins, and hub pages — 7ac54b3
+- [x] 2.6 FR-008 regression: balance survives reload and navigation — 7ac54b3
+- [x] 2.7 FR-001 regression: no login prompt, `window.LOGIN` is 1 — 7ac54b3
 
 #### Manual
 
-- [x] 2.8 Reads as part of the header with no overlap
-- [x] 2.9 Correct at narrow and wide viewports
-- [x] 2.10 Formatting matches the two-decimal convention
-- [x] 2.11 Nothing suggests a logged-out state
+- [x] 2.8 Reads as part of the header with no overlap — 7ac54b3
+- [x] 2.9 Correct at narrow and wide viewports — 7ac54b3
+- [x] 2.10 Formatting matches the two-decimal convention — 7ac54b3
+- [x] 2.11 Nothing suggests a logged-out state — 7ac54b3
