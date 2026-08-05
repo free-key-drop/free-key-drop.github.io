@@ -143,9 +143,9 @@ No migration. Changes are confined to 13 HTML files and are idempotent, so re-ru
 
 #### Manual
 
-- [x] 1.8 `hero.html` plays spin, sound, and reveal — resolved by the `simulator.js` fix below, verified on `brass.html` (see note)
+- [x] 1.8 `hero.html` plays spin, sound, and reveal — resolved by the `simulator.js` fix below, verified on `brass.html` (see note) — 7758d95
 - [x] 1.9 Balance decreases correctly on a previously-broken page — f75a321
-- [x] 1.10 Three additional pages spot-checked — button responds, balance deducts correctly, and (post-fix) spin/sound complete on all three (champion, rival, scrap)
+- [x] 1.10 Three additional pages spot-checked — button responds, balance deducts correctly, and (post-fix) spin/sound complete on all three (champion, rival, scrap) — 7758d95
 - [x] 1.11 No console errors from the page's own scripts — f75a321
 
 **Note on 1.1**: `grep -rc` across the *entire* `en/` tree (including non-case pages) still finds mangled `type` attributes on `index.htm`, `tos.html`, `Login_page.html`, and `policy.html` — pages outside this change's scope (not in the 13 named files, not owned by `gamekey-cases-open`/D1 per CLAUDE.md, which describes D1 as "13 game-key pages"). `scripts/audit.js`'s `rocket-loader-mangling` check — the actual `npm run verify` gate — is deliberately scoped to the 101 case pages only (see its header comment: "every other en/ page (tos, policy, login, index...) sits outside every slice's scope") and reports 0 there. Not touched, per "only touch the 13 named files."
