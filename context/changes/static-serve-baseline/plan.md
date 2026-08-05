@@ -192,30 +192,30 @@ Removing the bundler eliminates dev-server startup and transform cost entirely; 
 
 #### Automated
 
-- [x] 1.1 Server starts and binds its port via `npm run dev`
-- [x] 1.2 Home redirect resolves to the mirror
-- [x] 1.3 `/keydrop/simulator.js` returns 200
-- [x] 1.4 Case page serves verbatim with status 200, not a redirect
-- [x] 1.5 All 107 patched pages' simulator path resolves
-- [x] 1.6 No React/Vite references remain outside `public/`
-- [x] 1.7 `app/`, `vite.config.ts`, `react-router.config.ts` removed
+- [x] 1.1 Server starts and binds its port via `npm run dev` — 058f3da
+- [x] 1.2 Home redirect resolves to the mirror — 058f3da
+- [x] 1.3 `/keydrop/simulator.js` returns 200 — 058f3da
+- [x] 1.4 Case page serves verbatim with status 200, not a redirect — 058f3da
+- [x] 1.5 All 107 patched pages' simulator path resolves — 058f3da
+- [x] 1.6 No React/Vite references remain outside `public/` — 058f3da
+- [x] 1.7 `app/`, `vite.config.ts`, `react-router.config.ts` removed — 058f3da
 
 #### Manual
 
-- [x] 1.8 `brass.html` loads with full styling and spinner reel
-- [x] 1.9 Opening a case plays the spin, reveals an item, decreases balance
-- [x] 1.10 Navigation from `/` into a case page works
-- [x] 1.11 No `simulator.js` 404 on a skins page or a game-key page
+- [x] 1.8 `brass.html` loads with full styling and spinner reel — 058f3da
+- [x] 1.9 Opening a case plays the spin, reveals an item, decreases balance — 058f3da
+- [x] 1.10 Navigation from `/` into a case page works — 058f3da
+- [x] 1.11 No `simulator.js` 404 on a skins page or a game-key page — 058f3da
 
 ### Phase 2: Rework the container
 
 #### Automated
 
-- [ ] 2.1 `docker build` succeeds
-- [ ] 2.2 Container serves `/keydrop/simulator.js` with 200
-- [ ] 2.3 Container serves a case page verbatim with 200
-- [ ] 2.4 No stale build/React references in `Dockerfile`
+- [x] 2.1 `docker build` succeeds
+- [x] 2.2 Container serves `/keydrop/simulator.js` with 200
+- [x] 2.3 Container serves a case page verbatim with 200
+- [x] 2.4 No stale build/React references in `Dockerfile`
 
 #### Manual
 
-- [ ] 2.5 Case page from the container behaves identically to local dev
+- [x] 2.5 Case page from the container behaves identically to local dev
