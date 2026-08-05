@@ -1,9 +1,9 @@
 ---
 change_id: verification-harness
 title: "Add npm run verify: page audit, browser open-a-case test, and settlement specs"
-status: planned
+status: implementing
 created: 2026-08-04
-updated: 2026-08-04
+updated: 2026-08-05
 archived_at: null
 ---
 

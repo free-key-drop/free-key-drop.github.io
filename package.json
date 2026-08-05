@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "http-server public -p 3000 -c-1",
-    "start": "http-server public -p 8080 -c-1"
+    "start": "http-server public -p 8080 -c-1",
+    "verify": "node scripts/audit.js"
   },
   "dependencies": {
     "http-server": "^14.1.1"

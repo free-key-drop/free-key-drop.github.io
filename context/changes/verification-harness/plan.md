@@ -369,17 +369,17 @@ None — this change adds files and scripts only. It modifies no product code an
 
 #### Automated
 
-- [ ] 1.1 `npm run verify` exits non-zero on the current tree
-- [ ] 1.2 Mangled-token failure reported with page count 13
-- [ ] 1.3 Endpoint-coverage failure identifies `/en/skins/open` as unmatched
-- [ ] 1.4 Simulator-injection and session-flag checks pass
-- [ ] 1.5 De-mangling one page reduces the reported count by exactly 1
-- [ ] 1.6 No failures reported from non-English locale folders
+- [x] 1.1 `npm run verify` exits non-zero on the current tree
+- [x] 1.2 Mangled-token failure reported with page count 13
+- [x] 1.3 Endpoint-coverage failure identifies `/en/skins/open` as unmatched
+- [x] 1.4 Simulator-injection and session-flag checks pass
+- [x] 1.5 De-mangling one page reduces the reported count by exactly 1
+- [x] 1.6 No failures reported from non-English locale folders
 
 #### Manual
 
-- [ ] 1.7 Output makes it obvious which change owns each failure
-- [ ] 1.8 Endpoint check would catch a hypothetical new endpoint
+- [x] 1.7 Output makes it obvious which change owns each failure
+- [x] 1.8 Endpoint check would catch a hypothetical new endpoint
 
 ### Phase 2: Browser tier
 
