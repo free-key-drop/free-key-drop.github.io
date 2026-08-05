@@ -264,13 +264,13 @@ Bundling 10 font files adds a few hundred KB to a 391 MB mirror — irrelevant o
 
 #### Automated
 
-- [x] 3.1 Zero failed requests to any keydrop or Google host, offline, through a full opening
-- [x] 3.2 No absent-asset reference resolves to an external URL
-- [x] 3.3 All three sound files load in a real browser
-- [x] 3.4 No console error attributable to a missing asset
+- [x] 3.1 Zero failed requests to any keydrop or Google host, offline, through a full opening — 024858a
+- [x] 3.2 No absent-asset reference resolves to an external URL — 024858a
+- [x] 3.3 All three sound files load in a real browser — 024858a
+- [x] 3.4 No console error attributable to a missing asset — 024858a
 
 #### Manual
 
-- [x] 3.5 Case-opening screen has a deliberate background in place of `loser-bg.jpg`
-- [x] 3.6 Placeholder fills read as intentional
-- [x] 3.7 Start, tick, and reveal sounds are all audible
+- [x] 3.5 Case-opening screen has a deliberate background in place of `loser-bg.jpg` — 024858a
+- [x] 3.6 Placeholder fills read as intentional — 024858a
+- [x] 3.7 Start, tick, and reveal sounds are all audible — 024858a

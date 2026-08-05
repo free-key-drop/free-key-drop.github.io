@@ -1,7 +1,7 @@
 ---
 change_id: offline-asset-integrity
 title: Make the mirror render correctly with no network — fonts, asset bases, sounds
-status: implementing
+status: implemented
 created: 2026-08-04
 updated: 2026-08-05
 archived_at: null
