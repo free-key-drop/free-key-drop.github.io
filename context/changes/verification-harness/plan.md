@@ -420,15 +420,15 @@ None — this change adds files and scripts only. It modifies no product code an
 
 #### Automated
 
-- [x] 4.1 Animation and sound specs report `PENDING (owned by skins-cases-open)`
-- [x] 4.2 Cleanliness spec reports `PENDING (owned by offline-asset-integrity)`
-- [x] 4.3 No fidelity spec uses a fixed sleep as a completion signal
-- [x] 4.4 Revealed-item assertion fails when the reveal is forced to diverge from the response
-- [x] 4.5 Host exclusions are enumerated explicitly, not blanket-suppressed
-- [x] 4.6 Tier 4 keeps total `npm run verify` inside the runtime budget
+- [x] 4.1 Animation and sound specs report `PENDING (owned by skins-cases-open)` — e641754
+- [x] 4.2 Cleanliness spec reports `PENDING (owned by offline-asset-integrity)` — e641754
+- [x] 4.3 No fidelity spec uses a fixed sleep as a completion signal — e641754
+- [x] 4.4 Revealed-item assertion fails when the reveal is forced to diverge from the response — e641754
+- [x] 4.5 Host exclusions are enumerated explicitly, not blanket-suppressed — e641754
+- [x] 4.6 Tier 4 keeps total `npm run verify` inside the runtime budget — e641754
 
 #### Manual
 
-- [x] 4.7 Assertions match what is actually on screen during a real spin
-- [x] 4.8 The plausible timing range came from observation, not a guess
-- [x] 4.9 The timing-realism finding is recorded either way
+- [x] 4.7 Assertions match what is actually on screen during a real spin — e641754
+- [x] 4.8 The plausible timing range came from observation, not a guess — e641754
+- [x] 4.9 The timing-realism finding is recorded either way — e641754
