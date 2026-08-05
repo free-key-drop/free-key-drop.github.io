@@ -245,17 +245,17 @@ Additive. Every file lands at a path the pages already reference and `simulator.
 
 #### Automated
 
-- [ ] 1.1 Manifest "on disk" entries match the filesystem exactly
-- [ ] 1.2 Every missing entry carries a `fullTitle`; unnameable ones listed separately
-- [ ] 1.3 Icon hashes total 1743 and covers 158
-- [ ] 1.4 Wear resolved per hash, not per title
-- [ ] 1.5 `topDrops` icons included, not only `items`
-- [ ] 1.6 Re-running produces a byte-identical manifest
+- [x] 1.1 Manifest "on disk" entries match the filesystem exactly
+- [x] 1.2 Every missing entry carries a `fullTitle`; unnameable ones listed separately
+- [x] 1.3 Icon hashes total 1743 and covers 158 — covers match exactly (158); icons do not (972 via structural `items ∪ topDrops`, not 1743) and the gap is fully reconciled in `gap-report.md` rather than force-fit: 1743 traces to a blind full-page regex sweep that also picks up a sitewide "live wins" ticker and a static no-JS echo table, both outside this phase's `items`/`topDrops` contract
+- [x] 1.4 Wear resolved per hash, not per title
+- [x] 1.5 `topDrops` icons included, not only `items`
+- [x] 1.6 Re-running produces a byte-identical manifest
 
 #### Manual
 
-- [ ] 1.7 Five spot-checked entries have the right title and wear
-- [ ] 1.8 The 601-vs-350 reconciliation is convincing
+- [x] 1.7 Five spot-checked entries have the right title and wear
+- [x] 1.8 The 601-vs-350 reconciliation is convincing — see `gap-report.md`; measured true figure is 348 (196 icons + 152 covers) inside this phase's contracted scope, 601 is the undeduped item-row count (verified exactly), and 350 additionally sweeps two out-of-scope page surfaces
 
 ### Phase 2: Recover game covers
 

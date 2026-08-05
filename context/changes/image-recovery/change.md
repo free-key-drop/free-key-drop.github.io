@@ -1,7 +1,7 @@
 ---
 change_id: image-recovery
 title: Recover missing item artwork from public sources instead of accepting placeholders
-status: planned
+status: implementing
 created: 2026-08-05
 updated: 2026-08-05
 archived_at: null
