@@ -48,7 +48,7 @@ The archive already contains everything needed. The work is not to build a case 
 | ID   | Change ID                  | Outcome (user can …)                                            | Prerequisites    | PRD refs                                      | Status   |
 | ---- | -------------------------- | ---------------------------------------------------------------- | ---------------- | --------------------------------------------- | -------- |
 | F-01 | `static-serve-baseline`    | (foundation) mirror serves standalone; React scaffold removed     | —                | §Non-Functional Reqs, §Architecture Decisions  | implemented |
-| F-02 | `verification-harness`     | (foundation) `npm run verify` proves a case opens, in a browser   | F-01             | §Success Criteria, §Guardrails                 | planned  |
+| F-02 | `verification-harness`     | (foundation) `npm run verify` proves a case opens, in a browser   | F-01             | §Success Criteria, §Guardrails                 | implemented |
 | F-03 | `offline-asset-integrity`  | (foundation) pages render offline — fonts, asset bases, sounds    | F-01             | §Non-Functional Reqs, §Guardrails              | planned  |
 | S-01 | `skins-cases-open`         | open any of the 87 CS:GO cases — spin, sound, reveal, deduction   | F-01, F-02       | US-01, FR-002, FR-003, FR-004, FR-007          | planned  |
 | S-02 | `gamekey-cases-open`       | open any of the 14 game-key cases — same full flow                | F-01, F-02       | US-01, FR-002, FR-003, FR-004, FR-007          | planned  |
@@ -115,7 +115,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Sequenced before any gameplay fix because `main_goal` is quality and no human will hand-check 101 pages. Must be **red on arrival**; a green harness on this tree is a broken harness.
-- **Status:** planned
+- **Status:** implemented
 
 ### F-03: Offline asset integrity
 
