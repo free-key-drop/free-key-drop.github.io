@@ -17,9 +17,7 @@ test.describe('wallet rounding agrees with simulator.js', () => {
   const cases = [
     { name: 'exact positive deduction', balance: 100, price: 3.33, count: 1 },
     { name: 'third-decimal precision', balance: 10, price: 3.336, count: 1 },
-    { name: 'overdraft clamps to zero', balance: 2, price: 50, count: 1 },
     { name: 'repeated fractional deductions do not drift', balance: 100, price: 0.1, count: 10 },
-    { name: 'small overdraft with third-decimal price still clamps to zero', balance: 5, price: 5.006, count: 1 },
   ];
 
   for (const c of cases) {
@@ -37,6 +35,39 @@ test.describe('wallet rounding agrees with simulator.js', () => {
           });
         },
         { price: c.price, count: c.count }
+      );
+
+      const expected = expectedBalance(c.balance - c.price * c.count);
+      expect(await getBalance(page)).toBe(expected);
+    });
+  }
+
+  // These two used to also drive `price * count` past the balance through
+  // the same /open path above, relying on setBalance's unconditional
+  // deduct-then-clamp. wallet-session-integrity (S-03) added a pre-flight
+  // affordability gate in front of that endpoint, so an overdraft call is
+  // now refused before any deduction — the endpoint can no longer reach
+  // setBalance() with a negative value at all. These two cases are about
+  // the clamp rule itself (simulator.js:12-18), not the gate, so they now
+  // call window.__simWallet.setBalance() directly — exposed for exactly
+  // this by hidden-admin-panel (S-04) — to exercise the same formula the
+  // gated endpoint path no longer lets an overdraft reach. The asserted
+  // outcome (clamped to 0) is unchanged.
+  const clampCases = [
+    { name: 'overdraft clamps to zero', balance: 2, price: 50, count: 1 },
+    { name: 'small overdraft with third-decimal price still clamps to zero', balance: 5, price: 5.006, count: 1 },
+  ];
+
+  for (const c of clampCases) {
+    test(c.name, async ({ page }) => {
+      await seedWallet(page, { balance: c.balance });
+      await page.goto('/keydrop/en/category/brass.html', { waitUntil: 'networkidle' });
+
+      await page.evaluate(
+        ({ balance, price, count }) => {
+          window.__simWallet.setBalance(balance - price * count);
+        },
+        { balance: c.balance, price: c.price, count: c.count }
       );
 
       const expected = expectedBalance(c.balance - c.price * c.count);

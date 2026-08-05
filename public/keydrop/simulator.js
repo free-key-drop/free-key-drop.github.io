@@ -430,6 +430,29 @@
     var caseData = window.__case || {};
     var items = caseData.items || [];
     var price = parseFloat(caseData.price) || 0;
+
+    // FR-005 affordability gate: refuse the whole opening atomically,
+    // before any draw or balance write, if the total cost exceeds the
+    // balance. Checked once against price × count (not per-iteration), so
+    // a multi-roll skins case can't award some items and refuse the rest.
+    //
+    // A real click can't reach this refusal: the compiled case bundle runs
+    // its own XState checkBalance step (services.checkBalance, driven by
+    // the /balance endpoint above) before ANIMATION_START is ever
+    // reachable, and swaps the button into a disabled "Add funds to open"
+    // link once balance < price × rollsLength — confirmed by loading
+    // brass.html with a seeded low balance. This gate exists as a
+    // backstop for a caller that hits the endpoint directly.
+    //
+    // `status: true` (not `false`) is deliberate: the bundle's winItems
+    // service does `e.status ? e : Promise.reject(e)`, and a rejected
+    // promise fires the generic "Something went wrong" showError toast —
+    // which would make a legitimate refusal indistinguishable from a real
+    // failure (the exact D2 symptom). `data: []` means nothing is awarded.
+    if (price * count > getBalance()) {
+      return { status: 200, body: { status: true, data: [], refused: true } };
+    }
+
     var wonItems = [];
     for (var k = 0; k < count; k++) {
       var won = weightedDraw(items);
@@ -597,6 +620,21 @@
     }
   }
 
+  // The case bundle exposes its XState interpreter globally (see the
+  // useEffect that sets window.__caseService) purely as a side effect of
+  // its own devtools wiring — not a documented API — but it's the only way
+  // to make the "Open for" button re-evaluate affordability without a
+  // reload. Its checkingBalance step only re-runs on a SET_ROLLS_LENGTH
+  // event, so re-sending the current rollsLength forces a fresh /balance
+  // compare against the possibly-changed balance. Absent on pages with no
+  // case-open UI (hub pages), where this is a no-op.
+  function nudgeCaseMachine() {
+    var svc = window.__caseService;
+    var ctx = svc && svc.state && svc.state.context;
+    if (!ctx) return;
+    svc.send({ type: 'SET_ROLLS_LENGTH', rollsLength: ctx.rollsLength || 1 });
+  }
+
   // Cross-tab propagation (hidden-admin-panel/S-04 Phase 2): the browser
   // only fires 'storage' in *other* documents than the one that wrote the
   // key, so this never sees the admin panel's own write — no risk of the
@@ -605,6 +643,7 @@
   window.addEventListener('storage', function (ev) {
     if (ev.key !== BALANCE_KEY) return;
     refreshBalanceUI();
+    nudgeCaseMachine();
   });
 
   // Start observer immediately so inline body <img> tags are caught during parsing.

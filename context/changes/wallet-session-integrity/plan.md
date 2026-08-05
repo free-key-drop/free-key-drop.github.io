@@ -201,20 +201,20 @@ No migration. `localStorage` keys and semantics are unchanged. Players whose bal
 
 #### Automated
 
-- [ ] 1.1 Insufficient balance awards nothing and leaves `kd_balance` unchanged
-- [ ] 1.2 Five-roll refused while single roll succeeds at the same balance
-- [ ] 1.3 Refused opening does not increment `kd_next_loser_id`
-- [ ] 1.4 Refusal does not trigger the page's generic error toast
-- [ ] 1.5 Sufficient balance still deducts exactly `price × count`
-- [ ] 1.6 Balance never stores a negative value
-- [ ] 1.7 Harness affordability test goes green
+- [x] 1.1 Insufficient balance awards nothing and leaves `kd_balance` unchanged
+- [x] 1.2 Five-roll refused while single roll succeeds at the same balance
+- [x] 1.3 Refused opening does not increment `kd_next_loser_id`
+- [x] 1.4 Refusal does not trigger the page's generic error toast
+- [x] 1.5 Sufficient balance still deducts exactly `price × count`
+- [x] 1.6 Balance never stores a negative value
+- [x] 1.7 Harness affordability test goes green
 
 #### Manual
 
-- [ ] 1.8 Open control visibly unavailable with a clear reason
-- [ ] 1.9 Lowering roll count re-enables opening when affordable
-- [ ] 1.10 Admin top-up re-enables the control
-- [ ] 1.11 Refusal never resembles an error state
+- [x] 1.8 Open control visibly unavailable with a clear reason
+- [x] 1.9 Lowering roll count re-enables opening when affordable
+- [x] 1.10 Admin top-up re-enables the control
+- [x] 1.11 Refusal never resembles an error state
 
 ### Phase 2: Balance in the real header
 
