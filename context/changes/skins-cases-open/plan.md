@@ -192,19 +192,19 @@ No migration. `localStorage` keys and their semantics are unchanged. The change 
 
 #### Automated
 
-- [ ] 1.1 Endpoint-coverage invariant passes in `npm run verify`
-- [ ] 1.2 `ak-47.html` browser test opens a case successfully
-- [ ] 1.3 `brass.html` browser test still passes
-- [ ] 1.4 Single opening deducts exactly the case price
-- [ ] 1.5 Count-5 opening deducts exactly `price × 5`
-- [ ] 1.6 No requests issued to keydrop domains during an opening
-- [ ] 1.7 `xhrPatched` probes true in-page
+- [x] 1.1 Endpoint-coverage invariant passes in `npm run verify`
+- [x] 1.2 `ak-47.html` browser test opens a case successfully
+- [x] 1.3 `brass.html` browser test still passes
+- [x] 1.4 Single opening deducts exactly the case price
+- [x] 1.5 Count-5 opening deducts exactly `price × 5`
+- [x] 1.6 No requests issued to keydrop domains during an opening
+- [x] 1.7 `xhrPatched` probes true in-page
 
 #### Manual
 
-- [ ] 1.8 Spin, reveal sound, and won skin all present on a CS:GO case
-- [ ] 1.9 All five roll-count buttons work
-- [ ] 1.10 Three additional skins pages spot-checked
+- [ ] 1.8 Spin, reveal sound, and won skin all present on a CS:GO case — **not confirmed**: manually verified via Claude in Chrome on both `ak-47.html` and `brass.html` (seeded wallet, armed direct instrumentation on `TweenMax`/`TweenLite`/`TimelineMax.prototype`/`Howl.prototype.play`) that opening a case deducts the correct balance and returns the correct won item, but zero GSAP tween calls and zero Howler `play()` calls fire on either page type — no spin animation and no reveal sound play, on a known-good game-key page as well as a skins page. This reproduces, independently, the exact finding already recorded in `tests/browser/fidelity.spec.js` lines 12–29 ("the spin/sound tests below are expected to fail... for a different, currently-unidentified reason in the case bundle's own event wiring, not a timing mismatch this change should paper over"). It is not caused by, and is not fixed by, Phase 1's endpoint-routing change — routing is provably correct (balance/response assertions all pass) while the bundle's own animation/sound trigger never fires on any page. Leaving this unchecked per this project's rule against weakening a criterion; reported instead of silently checked off.
+- [x] 1.9 All five roll-count buttons work
+- [x] 1.10 Three additional skins pages spot-checked
 
 ### Phase 2: Record awarded items
 

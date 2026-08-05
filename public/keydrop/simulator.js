@@ -227,6 +227,14 @@
 
   // Intercept window.__case assignment so cover URLs are local before bundle reads them
   var __caseValue = null;
+  // ── Contract-driven endpoint table ──────────────────────────────────────────
+  // Captured off __case.endpoints the instant the page assigns it, so routing
+  // is driven by what each page actually declares rather than by a hardcoded
+  // literal (the root cause of D2: skins pages declare '.../en/skins/open',
+  // which the old literal '/game/cases/open' match never saw). See
+  // resolveEndpoint() below for how this table is consulted.
+  var __endpointsTable = null;
+
   Object.defineProperty(window, '__case', {
     configurable: true,
     get: function () { return __caseValue; },
@@ -240,6 +248,7 @@
           });
         });
       }
+      __endpointsTable = (val && val.endpoints) || null;
       __caseValue = val;
     }
   });
@@ -269,65 +278,200 @@
     }
   });
 
+  // ── Endpoint resolution ─────────────────────────────────────────────────────
+  // Resolves an intercepted request URL to one of balance | open | sell |
+  // sellAll. Two tiers, in order:
+  //
+  //   1. Contract-driven: compare the request's pathname against the
+  //      table each page declared in __case.endpoints (captured above).
+  //      This is what makes routing correct for a page nobody has looked
+  //      at — it never depends on a literal we happened to write down.
+  //   2. Literal fallback: the old hardcoded patterns, broadened just
+  //      enough to cover both known `open` shapes. Required so a page
+  //      that declares a missing/partial table (or none) still behaves
+  //      as it did before this change, per the plan's contract. Also
+  //      what the static endpoint-coverage audit scans for, since it
+  //      never executes this file.
+  //
+  // Ordering inside each tier matters: sellAll is tested before sell,
+  // because both live under the same '/skins/Control/sell' prefix and a
+  // sell_all call must not be swallowed by the single-item matcher.
+
+  function toPathname(u) {
+    if (!u || typeof u !== 'string') return null;
+    try { return new URL(u, location.href).pathname; } catch (e) { return null; }
+  }
+
+  function resolveEndpoint(url) {
+    if (!url) return null;
+    var pathname = toPathname(url);
+    var table = __endpointsTable;
+
+    if (table) {
+      if (table.sellAll) {
+        var sellAllPath = toPathname(table.sellAll);
+        if (sellAllPath && pathname === sellAllPath) return { type: 'sellAll' };
+      }
+      if (table.sell) {
+        var sellPrefix = toPathname(table.sell.split('{id}')[0]);
+        if (sellPrefix && pathname && pathname.indexOf(sellPrefix) === 0) {
+          return { type: 'sell', id: pathname.slice(sellPrefix.length) };
+        }
+      }
+      if (table.open) {
+        var openPath = toPathname(table.open);
+        if (openPath && pathname === openPath) return { type: 'open' };
+      }
+      if (table.balance) {
+        var balPath = toPathname(table.balance);
+        if (balPath && pathname === balPath && !/simulator/.test(url)) return { type: 'balance' };
+      }
+    }
+
+    // Literal fallback. `balance` appears both absolute and relative
+    // ('/balance') across pages, so a plain substring test covers both
+    // forms regardless of what the declared table's pathname parses to.
+    if (/\/balance/.test(url) && !/simulator/.test(url)) return { type: 'balance' };
+    // Matches exactly '.../game/cases/open' and '.../skins/open' — the two
+    // known declared shapes — and deliberately not a bare '/\/skins\//',
+    // which would also swallow '/skins/Control/sell/{id}' and
+    // '/skins/Control/sell_all' into the open handler.
+    if (/\/(game\/cases|skins)\/open/.test(url)) return { type: 'open' };
+    if (/\/skins\/Control\/sell_all/.test(url)) return { type: 'sellAll' };
+    if (/\/skins\/Control\/sell\//.test(url)) {
+      return { type: 'sell', id: url.replace(/.*\/sell\//, '') };
+    }
+    return null;
+  }
+
+  // Shared handlers — invoked by both the fetch and XHR interceptors so the
+  // response shape (weighted draw, balance write, JSON payload) stays a
+  // single source of truth. Each returns a plain object: { status, body }.
+
+  function handleBalance() {
+    var bal = getBalance();
+    return { status: 200, body: { pkt: bal, price: bal, PLN: bal } };
+  }
+
+  function handleOpen(rawBody) {
+    var body = {};
+    try { body = JSON.parse(rawBody || '{}'); } catch (e) {}
+    var count = parseInt(body.count, 10) || 1;
+    var caseData = window.__case || {};
+    var items = caseData.items || [];
+    var price = parseFloat(caseData.price) || 0;
+    var wonItems = [];
+    for (var k = 0; k < count; k++) {
+      var won = weightedDraw(items);
+      var lid = nextLoserId();
+      wonItems.push(Object.assign({}, won, { loser_id: lid, id_loser: lid }));
+      setBalance(getBalance() - price);
+    }
+    return { status: 200, body: { status: true, data: wonItems } };
+  }
+
+  function handleSell(itemId) {
+    var allItems = (window.__case && window.__case.items) || [];
+    var item = allItems.find(function (it) {
+      return String(it.loser_id) === itemId || String(it.id) === itemId;
+    });
+    if (item) setBalance(getBalance() + parseFloat(item.price || 0));
+    return { status: 200, body: { status: true } };
+  }
+
+  function handleSellAll() {
+    var wonNow = (window.__case && window.__case._lastWon) || [];
+    var total = wonNow.reduce(function (s, it) { return s + parseFloat(it.price || 0); }, 0);
+    setBalance(getBalance() + total);
+    return { status: 200, body: { status: true } };
+  }
+
+  function dispatchResolved(resolved, rawBody) {
+    if (resolved.type === 'balance') return handleBalance();
+    if (resolved.type === 'open') return handleOpen(rawBody);
+    if (resolved.type === 'sell') return handleSell(resolved.id);
+    if (resolved.type === 'sellAll') return handleSellAll();
+    return null;
+  }
+
   // ── Fetch interceptor ───────────────────────────────────────────────────────
   var _origFetch = window.fetch ? window.fetch.bind(window) : null;
 
   window.fetch = function (input, init) {
     var url = typeof input === 'string' ? input : (input && input.url) || '';
+    var resolved = resolveEndpoint(url);
 
-    if (/\/balance/.test(url) && !/simulator/.test(url)) {
-      var bal = getBalance();
-      var payload = { pkt: bal, price: bal, PLN: bal };
-      return Promise.resolve(new Response(JSON.stringify(payload), {
-        status: 200, headers: { 'Content-Type': 'application/json' }
-      }));
-    }
-
-    if (/\/game\/cases\/open/.test(url)) {
-      return (function () {
-        var body = {};
-        try { body = JSON.parse((init && init.body) || '{}'); } catch (e) {}
-        var count = parseInt(body.count, 10) || 1;
-        var caseData = window.__case || {};
-        var items = caseData.items || [];
-        var price = parseFloat(caseData.price) || 0;
-        var wonItems = [];
-        for (var k = 0; k < count; k++) {
-          var won = weightedDraw(items);
-          var lid = nextLoserId();
-          wonItems.push(Object.assign({}, won, { loser_id: lid, id_loser: lid }));
-          setBalance(getBalance() - price);
-        }
-        return Promise.resolve(new Response(JSON.stringify({
-          status: true, data: wonItems
-        }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
-      })();
-    }
-
-    if (/\/skins\/Control\/sell\//.test(url)) {
-      var itemId = url.replace(/.*\/sell\//, '');
-      var allItems = (window.__case && window.__case.items) || [];
-      var item = allItems.find(function (it) {
-        return String(it.loser_id) === itemId || String(it.id) === itemId;
-      });
-      if (item) setBalance(getBalance() + parseFloat(item.price || 0));
-      return Promise.resolve(new Response(JSON.stringify({ status: true }), {
-        status: 200, headers: { 'Content-Type': 'application/json' }
-      }));
-    }
-
-    if (/\/skins\/Control\/sell_all/.test(url)) {
-      var wonNow = (window.__case && window.__case._lastWon) || [];
-      var total = wonNow.reduce(function (s, it) { return s + parseFloat(it.price || 0); }, 0);
-      setBalance(getBalance() + total);
-      return Promise.resolve(new Response(JSON.stringify({ status: true }), {
-        status: 200, headers: { 'Content-Type': 'application/json' }
+    if (resolved) {
+      var result = dispatchResolved(resolved, init && init.body);
+      return Promise.resolve(new Response(JSON.stringify(result.body), {
+        status: result.status, headers: { 'Content-Type': 'application/json' }
       }));
     }
 
     if (_origFetch) return _origFetch(input, init);
     return Promise.reject(new Error('fetch not available'));
   };
+
+  // ── XMLHttpRequest interceptor ──────────────────────────────────────────────
+  // Applies the same routing to raw XHR so no request path — fetch, jQuery
+  // ajax, or bare XHR — can escape to the dead network. Requests that don't
+  // resolve to a known endpoint pass through to the real XHR untouched.
+  (function patchXHR() {
+    var NativeXHR = window.XMLHttpRequest;
+    if (!NativeXHR) return;
+    var origOpen = NativeXHR.prototype.open;
+    var origSend = NativeXHR.prototype.send;
+
+    NativeXHR.prototype.open = function (method, url) {
+      this.__simResolved = resolveEndpoint(url);
+      this.__simMethod = method;
+      this.__simUrl = url;
+      if (this.__simResolved) {
+        // Don't establish a real connection for a request we're going to
+        // answer locally in send().
+        return;
+      }
+      return origOpen.apply(this, arguments);
+    };
+
+    NativeXHR.prototype.send = function (body) {
+      var self = this;
+      var resolved = this.__simResolved;
+      if (resolved) {
+        setTimeout(function () {
+          var result = dispatchResolved(resolved, body);
+          var responseText = JSON.stringify(result.body);
+          // readyState/status/response* are getter-only on the native
+          // prototype; shadow them with own properties on the instance so
+          // both jQuery and native consumers reading xhr.status /
+          // xhr.responseText see the synthetic values.
+          Object.defineProperty(self, 'readyState', { value: 4, configurable: true });
+          Object.defineProperty(self, 'status', { value: result.status, configurable: true });
+          Object.defineProperty(self, 'statusText', { value: 'OK', configurable: true });
+          Object.defineProperty(self, 'responseText', { value: responseText, configurable: true });
+          Object.defineProperty(self, 'response', { value: responseText, configurable: true });
+          var evt;
+          try { evt = new Event('readystatechange'); } catch (e) { evt = document.createEvent('Event'); evt.initEvent('readystatechange', false, false); }
+          if (typeof self.onreadystatechange === 'function') self.onreadystatechange(evt);
+          self.dispatchEvent(evt);
+          var loadEvt;
+          try { loadEvt = new Event('load'); } catch (e) { loadEvt = document.createEvent('Event'); loadEvt.initEvent('load', false, false); }
+          if (typeof self.onload === 'function') self.onload(loadEvt);
+          self.dispatchEvent(loadEvt);
+          var loadEndEvt;
+          try { loadEndEvt = new Event('loadend'); } catch (e) { loadEndEvt = document.createEvent('Event'); loadEndEvt.initEvent('loadend', false, false); }
+          if (typeof self.onloadend === 'function') self.onloadend(loadEndEvt);
+          self.dispatchEvent(loadEndEvt);
+        }, 0);
+        return;
+      }
+      return origSend.apply(this, arguments);
+    };
+
+    // Probeable from a browser test/console, per the plan's "xhrPatched"
+    // acceptance check.
+    window.XMLHttpRequest.__simPatched = true;
+  })();
 
   // ── jQuery balance hook ─────────────────────────────────────────────────────
   function hookJqueryAjax() {
