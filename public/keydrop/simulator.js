@@ -348,6 +348,25 @@
   // response shape (weighted draw, balance write, JSON payload) stays a
   // single source of truth. Each returns a plain object: { status, body }.
 
+  // ── Pending awarded items ───────────────────────────────────────────────────
+  // What the most recent opening(s) awarded and haven't been sold yet, so
+  // handleSell/handleSellAll can price them. Populated by handleOpen, drained
+  // (per-item on sell, wholesale on sell-all) by the two sell handlers below.
+  //
+  // Deliberately a plain module-scoped array rather than
+  // `window.__case._lastWon`: grep confirmed `_lastWon` was read once
+  // (old handleSellAll) and never written anywhere in this file, so it was
+  // dead code, not a real store. A fresh variable keeps the same
+  // plain-JS/ES5 style as the rest of the file without resurrecting a
+  // property name that never had a real writer.
+  //
+  // Each entry carries at least `loser_id` and `price`, plus whatever other
+  // catalogue fields `weightedDraw` returned. `loser_id` is assigned fresh
+  // per drawn instance (see nextLoserId()), so two instances of the same
+  // catalogue item from one multi-roll are distinct entries here and can be
+  // sold independently.
+  var __pendingAwards = [];
+
   function handleBalance() {
     var bal = getBalance();
     return { status: 200, body: { pkt: bal, price: bal, PLN: bal } };
@@ -364,25 +383,37 @@
     for (var k = 0; k < count; k++) {
       var won = weightedDraw(items);
       var lid = nextLoserId();
-      wonItems.push(Object.assign({}, won, { loser_id: lid, id_loser: lid }));
+      var awarded = Object.assign({}, won, { loser_id: lid, id_loser: lid });
+      wonItems.push(awarded);
+      __pendingAwards.push(awarded);
       setBalance(getBalance() - price);
     }
     return { status: 200, body: { status: true, data: wonItems } };
   }
 
   function handleSell(itemId) {
-    var allItems = (window.__case && window.__case.items) || [];
-    var item = allItems.find(function (it) {
-      return String(it.loser_id) === itemId || String(it.id) === itemId;
-    });
-    if (item) setBalance(getBalance() + parseFloat(item.price || 0));
+    var idx = -1;
+    for (var i = 0; i < __pendingAwards.length; i++) {
+      var it = __pendingAwards[i];
+      if (String(it.loser_id) === itemId || String(it.id) === itemId) {
+        idx = i;
+        break;
+      }
+    }
+    if (idx !== -1) {
+      var item = __pendingAwards[idx];
+      setBalance(getBalance() + parseFloat(item.price || 0));
+      // Remove so a second sell (or a subsequent sell-all) can't double-credit
+      // this instance or offer a phantom duplicate.
+      __pendingAwards.splice(idx, 1);
+    }
     return { status: 200, body: { status: true } };
   }
 
   function handleSellAll() {
-    var wonNow = (window.__case && window.__case._lastWon) || [];
-    var total = wonNow.reduce(function (s, it) { return s + parseFloat(it.price || 0); }, 0);
+    var total = __pendingAwards.reduce(function (s, it) { return s + parseFloat(it.price || 0); }, 0);
     setBalance(getBalance() + total);
+    __pendingAwards = [];
     return { status: 200, body: { status: true } };
   }
 
