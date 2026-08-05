@@ -47,7 +47,7 @@ The archive already contains everything needed. The work is not to build a case 
 
 | ID   | Change ID                  | Outcome (user can …)                                            | Prerequisites    | PRD refs                                      | Status   |
 | ---- | -------------------------- | ---------------------------------------------------------------- | ---------------- | --------------------------------------------- | -------- |
-| F-01 | `static-serve-baseline`    | (foundation) mirror serves standalone; React scaffold removed     | —                | §Non-Functional Reqs, §Architecture Decisions  | planned  |
+| F-01 | `static-serve-baseline`    | (foundation) mirror serves standalone; React scaffold removed     | —                | §Non-Functional Reqs, §Architecture Decisions  | implemented |
 | F-02 | `verification-harness`     | (foundation) `npm run verify` proves a case opens, in a browser   | F-01             | §Success Criteria, §Guardrails                 | planned  |
 | F-03 | `offline-asset-integrity`  | (foundation) pages render offline — fonts, asset bases, sounds    | F-01             | §Non-Functional Reqs, §Guardrails              | planned  |
 | S-01 | `skins-cases-open`         | open any of the 87 CS:GO cases — spin, sound, reveal, deduction   | F-01, F-02       | US-01, FR-002, FR-003, FR-004, FR-007          | planned  |
@@ -102,7 +102,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Everything is unverifiable until the site serves predictably. Main risk is that `package.json` and `Dockerfile` both assume the React build and must be reworked together.
-- **Status:** planned
+- **Status:** implemented
 
 ### F-02: Verification harness
 
