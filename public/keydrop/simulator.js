@@ -605,19 +605,29 @@
   }
 
   // ── Header swap ─────────────────────────────────────────────────────────────
+  // The balance element is *constructed*, not restored — the archive was
+  // scraped logged out, so no keydrop markup for a logged-in balance chip
+  // exists anywhere in en/ to copy. It's built as a real child of the
+  // header's own `.container.flex` row (specifically the right-aligned
+  // `.ml-auto` group that also holds the now-hidden "LOG IN WITH STEAM"
+  // button) and reuses that row's own utility classes, so it inherits the
+  // header's palette and h-20/md:h-24 sizing at both breakpoints instead of
+  // floating over the page as a detached overlay.
   function swapHeaderToLoggedIn() {
     document.querySelectorAll('[data-micromodal-trigger="confirm-login-modal"]').forEach(function (el) {
       el.style.display = 'none';
     });
-    var bal = getBalance();
-    if (!document.getElementById('sim-balance-display')) {
-      var div = document.createElement('div');
-      div.id = 'sim-balance-display';
-      div.style.cssText = 'display:flex;align-items:center;gap:8px;margin-left:16px;color:#f0c040;font-weight:bold;font-size:14px;font-family:sans-serif;';
-      div.innerHTML = '<span>Balance:</span><span data-sim-bal>' + bal.toFixed(2) + '</span><span>PLN</span>';
-      var header = document.querySelector('header') || document.body;
-      header.appendChild(div);
-    }
+    if (document.getElementById('sim-header-balance')) return;
+    var row = document.querySelector('header .container.flex');
+    var host = (row && row.querySelector('.ml-auto')) || row || document.querySelector('header');
+    if (!host) return;
+    var div = document.createElement('div');
+    div.id = 'sim-header-balance';
+    div.className = 'flex items-center h-full ml-4 font-bold font-display text-gold whitespace-nowrap';
+    div.innerHTML =
+      '<svg class="flex-shrink-0 w-5 h-5 mr-2 fill-current"><use xlink:href="/keydrop/web/KD/static/icons.svg#dollars"></use></svg>' +
+      '<span data-sim-bal>' + getBalance().toFixed(2) + '</span>';
+    host.appendChild(div);
   }
 
   // The case bundle exposes its XState interpreter globally (see the
