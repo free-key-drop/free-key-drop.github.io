@@ -148,18 +148,18 @@ No migration. The change is confined to `simulator.js` and alters only what is d
 
 #### Automated
 
-- [x] 1.1 Missing-icon item renders a placeholder with its real title
-- [x] 1.2 `red` and `gold` items render visibly different placeholders
-- [x] 1.3 No CS:GO skin placeholder contains "Game Key"
-- [x] 1.4 Absent or unrecognised `color` renders a neutral card without throwing
-- [x] 1.5 Non-item image failures still produce a placeholder
-- [x] 1.6 Placeholders issue no network requests
-- [x] 1.7 No error loop on a failing placeholder
-- [x] 1.8 Observer-injected reel images receive placeholders
+- [x] 1.1 Missing-icon item renders a placeholder with its real title — e553276
+- [x] 1.2 `red` and `gold` items render visibly different placeholders — e553276
+- [x] 1.3 No CS:GO skin placeholder contains "Game Key" — e553276
+- [x] 1.4 Absent or unrecognised `color` renders a neutral card without throwing — e553276
+- [x] 1.5 Non-item image failures still produce a placeholder — e553276
+- [x] 1.6 Placeholders issue no network requests — e553276
+- [x] 1.7 No error loop on a failing placeholder — e553276
+- [x] 1.8 Observer-injected reel images receive placeholders — e553276
 
 #### Manual
 
-- [x] 1.9 Game-key page reads as deliberate, not broken
-- [x] 1.10 Rarity colours distinguishable at reel size
-- [x] 1.11 Item names legible and not clipped
-- [x] 1.12 Winning an item with missing art still gives a meaningful reveal
+- [x] 1.9 Game-key page reads as deliberate, not broken — e553276
+- [x] 1.10 Rarity colours distinguishable at reel size — e553276
+- [x] 1.11 Item names legible and not clipped — e553276
+- [x] 1.12 Winning an item with missing art still gives a meaningful reveal — e553276
