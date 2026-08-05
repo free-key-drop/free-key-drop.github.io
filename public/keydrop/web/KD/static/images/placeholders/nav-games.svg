@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240">
+  <!-- Placeholder for nav-games.jpg (permanently absent) — nav-card backdrop. -->
+  <defs>
+    <linearGradient id="gamesGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#31303E"/>
+      <stop offset="100%" stop-color="#111114"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#gamesGrad)"/>
+  <path d="M-20 260 L180 -20" stroke="#4b4a5c" stroke-width="60" opacity="0.14"/>
+  <path d="M60 260 L260 -20" stroke="#4b4a5c" stroke-width="40" opacity="0.10"/>
+</svg>

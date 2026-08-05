@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="170" viewBox="0 0 280 170">
+  <!-- Placeholder for browserItemBg.png — not in the plan's original
+       inventory; found via a bundle-wide scan of static/images references
+       during Phase 3 (web/KD/jsm/commons.*.bundle.js, item-card backdrop). -->
+  <rect width="280" height="170" fill="#19181E"/>
+</svg>

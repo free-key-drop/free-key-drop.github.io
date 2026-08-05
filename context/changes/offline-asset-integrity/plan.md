@@ -248,29 +248,29 @@ Bundling 10 font files adds a few hundred KB to a 391 MB mirror — irrelevant o
 
 #### Automated
 
-- [x] 2.1 All 111 pages declare a local `images` base
-- [x] 2.2 All four `__url` keys still present on every page
-- [x] 2.3 87 `uploads/skins` files resolve; only the 4 absent ones miss
-- [x] 2.4 `icons.svg#fragment` rewrites locally with the fragment intact
-- [x] 2.5 Zero requests to keydrop hosts on an offline case page
-- [x] 2.6 Existing `csgo_icons` / `games` item-art rewrites still work
+- [x] 2.1 All 111 pages declare a local `images` base — 98fae98
+- [x] 2.2 All four `__url` keys still present on every page — 98fae98
+- [x] 2.3 87 `uploads/skins` files resolve; only the 4 absent ones miss — 98fae98
+- [x] 2.4 `icons.svg#fragment` rewrites locally with the fragment intact — 98fae98
+- [x] 2.5 Zero requests to keydrop hosts on an offline case page — 98fae98
+- [x] 2.6 Existing `csgo_icons` / `games` item-art rewrites still work — 98fae98
 
 #### Manual
 
-- [x] 2.7 Sprite icons render in header and nav
-- [x] 2.8 Previously-loading thumbnails still load
+- [x] 2.7 Sprite icons render in header and nav — 98fae98
+- [x] 2.8 Previously-loading thumbnails still load — 98fae98
 
 ### Phase 3: Absent assets and sound verification
 
 #### Automated
 
-- [ ] 3.1 Zero failed requests to any keydrop or Google host, offline, through a full opening
-- [ ] 3.2 No absent-asset reference resolves to an external URL
-- [ ] 3.3 All three sound files load in a real browser
-- [ ] 3.4 No console error attributable to a missing asset
+- [x] 3.1 Zero failed requests to any keydrop or Google host, offline, through a full opening
+- [x] 3.2 No absent-asset reference resolves to an external URL
+- [x] 3.3 All three sound files load in a real browser
+- [x] 3.4 No console error attributable to a missing asset
 
 #### Manual
 
-- [ ] 3.5 Case-opening screen has a deliberate background in place of `loser-bg.jpg`
-- [ ] 3.6 Placeholder fills read as intentional
-- [ ] 3.7 Start, tick, and reveal sounds are all audible
+- [x] 3.5 Case-opening screen has a deliberate background in place of `loser-bg.jpg`
+- [x] 3.6 Placeholder fills read as intentional
+- [x] 3.7 Start, tick, and reveal sounds are all audible

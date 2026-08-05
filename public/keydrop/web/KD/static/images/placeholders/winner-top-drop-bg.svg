@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="445" viewBox="0 0 600 445">
+  <!--
+    Placeholder for winner-top-drop-bg.png — not in the plan's original
+    absent-asset inventory (research.md Finding 3); found during Phase 3
+    browser verification. Constructed at runtime by the case bundle itself
+    (web/KD/jsm/case.*.bundle-1.js, via the same __url.images-based helper
+    used for the other backgrounds) for the "top drop" winner banner shown
+    after a case opens, so it was invisible to a static markup grep. Same
+    palette/treatment as the other backgrounds for consistency.
+  -->
+  <defs>
+    <linearGradient id="winnerGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#282531"/>
+      <stop offset="100%" stop-color="#111114"/>
+    </linearGradient>
+    <radialGradient id="winnerGlow" cx="50%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#DCAE64" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#DCAE64" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="445" fill="url(#winnerGrad)"/>
+  <rect width="600" height="445" fill="url(#winnerGlow)"/>
+</svg>

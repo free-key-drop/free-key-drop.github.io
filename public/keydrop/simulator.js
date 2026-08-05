@@ -50,6 +50,57 @@
   // Rewrite CDN URLs to local paths. Called when window.__case is assigned and
   // again via MutationObserver for any img the bundle injects later.
 
+  // Chrome/background assets that were never captured — the origin CDN is
+  // dead, so these can never resolve to anything real. Route them to a
+  // deliberate local placeholder (see web/KD/static/images/placeholders/)
+  // instead of letting the request fail. Matched by *filename only*, not
+  // full path: the running bundle has been observed requesting some of
+  // these under an alternate locale prefix at runtime (e.g.
+  // ".../pl/web/KD/static/images/loser-bg.jpg") that never appears
+  // anywhere in the raw markup, so a path-anchored regex (like the
+  // uploads/icons ones above) would miss that variant. A filename lookup
+  // catches any prefix.
+  var ABSENT_ASSET_PLACEHOLDERS = {
+    'confirm-login-modal-bg.jpg': '/keydrop/web/KD/static/images/placeholders/confirm-login-modal-bg.svg',
+    'loser-bg.jpg': '/keydrop/web/KD/static/images/placeholders/loser-bg.svg',
+    'nav-games.jpg': '/keydrop/web/KD/static/images/placeholders/nav-games.svg',
+    'nav-gold-area.jpg': '/keydrop/web/KD/static/images/placeholders/nav-gold-area.svg',
+    'nav-skins.jpg': '/keydrop/web/KD/static/images/placeholders/nav-skins.svg',
+    'profile-bg.png': '/keydrop/web/KD/static/images/placeholders/profile-bg.svg',
+    'upgrader-bg.png': '/keydrop/web/KD/static/images/placeholders/upgrader-bg.svg',
+    'pattern.svg': '/keydrop/web/KD/static/images/placeholders/pattern.svg',
+    'upgrader-blue.png': '/keydrop/web/KD/static/images/placeholders/upgrader-blue.svg',
+    'upgrader-pink.png': '/keydrop/web/KD/static/images/placeholders/upgrader-pink.svg',
+    'upgrader-red.png': '/keydrop/web/KD/static/images/placeholders/upgrader-red.svg',
+    'upgrader-violet.png': '/keydrop/web/KD/static/images/placeholders/upgrader-violet.svg',
+    // Not in the plan's original 12-filename inventory — found during Phase
+    // 3 browser verification. Built at runtime by the case bundle itself
+    // (the "top drop" winner banner shown after a case opens), the same
+    // way the /pl/-prefixed loser-bg.jpg variant is built, so a static
+    // markup grep never sees it. Same absent-asset treatment applies.
+    'winner-top-drop-bg.png': '/keydrop/web/KD/static/images/placeholders/winner-top-drop-bg.svg',
+    // Same discovery as winner-top-drop-bg.png above (the case bundle's
+    // per-item card backdrop in the case-contents grid).
+    'case-item-bg.png': '/keydrop/web/KD/static/images/placeholders/case-item-bg.svg',
+    // The following 5 were found by grepping every web/KD/jsm/*.js bundle
+    // for the same "(0,X.$o)('filename')" runtime-URL-builder call the two
+    // above use, rather than one at a time by clicking around — a
+    // complete sweep of every filename any bundle can construct, not just
+    // the ones reachable from the brass.html fixture. browserItemBg.png
+    // and loser-item-bg.jpg ship in commons.*.bundle.js (loaded on every
+    // en/ page, including brass.html) and were exercised the same way as
+    // case-item-bg.png/winner-top-drop-bg.png. item-placeholder.png,
+    // upgrader-center-bg.png, and promo-code-bg.jpg live in
+    // upgrader.*.bundle.js / promoCode.*.chunk.js — pages outside this
+    // phase's tested fixtures — and are mapped defensively on the same
+    // reasoning, not empirically confirmed in a browser this phase.
+    'browserItemBg.png': '/keydrop/web/KD/static/images/placeholders/browserItemBg.svg',
+    'loser-item-bg.jpg': '/keydrop/web/KD/static/images/placeholders/loser-item-bg.svg',
+    'item-placeholder.png': '/keydrop/web/KD/static/images/placeholders/item-placeholder.svg',
+    'upgrader-center-bg.png': '/keydrop/web/KD/static/images/placeholders/upgrader-center-bg.svg',
+    'promo-code-bg.jpg': '/keydrop/web/KD/static/images/placeholders/promo-code-bg.svg'
+  };
+
   function localImageUrl(url) {
     if (!url || typeof url !== 'string') return url;
     // cdn.key-drop.com/csgo_icons/XX/hash.png → /keydrop/csgo_icons/XX/hash.png
@@ -59,8 +110,12 @@
     var game = url.match(/\/games\/item\/[^/]+\/([^/?#]+)$/);
     if (game) return '/keydrop/images/games/' + game[1];
     // key-drop.com/uploads/skins/<name> → /keydrop/uploads/skins/<name>
+    // (the 4 absent upgrader-*.png names are caught by the filename lookup
+    // below instead, since they don't exist at this local path)
     var upload = url.match(/\/uploads\/skins\/([^?#]+)/);
-    if (upload) return '/keydrop/uploads/skins/' + upload[1];
+    if (upload && !Object.prototype.hasOwnProperty.call(ABSENT_ASSET_PLACEHOLDERS, upload[1])) {
+      return '/keydrop/uploads/skins/' + upload[1];
+    }
     // key-drop.com/web/KD/static/icons.svg[?version][#fragment] → local file,
     // fragment preserved (the sprite id, e.g. "...icons.svg?33#gift" → "...icons.svg#gift").
     // Query string is dropped (the local file needs no cache-busting param); the
@@ -68,6 +123,11 @@
     // symbol instead of the one requested.
     var icons = url.match(/\/web\/KD\/static\/icons\.svg(?:\?[^#]*)?(#.*)?$/);
     if (icons) return '/keydrop/web/KD/static/icons.svg' + (icons[1] || '');
+    // Absent chrome assets — filename-only match, any path/locale prefix.
+    var filename = url.split('#')[0].split('?')[0].split('/').pop();
+    if (Object.prototype.hasOwnProperty.call(ABSENT_ASSET_PLACEHOLDERS, filename)) {
+      return ABSENT_ASSET_PLACEHOLDERS[filename];
+    }
     return url;
   }
 
@@ -80,8 +140,13 @@
 
   function patchImgElement(img) {
     var src = img.getAttribute('src') || '';
-    if (/key-drop\.com/.test(src)) {
-      img.src = localImageUrl(src);
+    // Broadened the same way as patchStyleAttr below: an <img src> can be an
+    // already-local (same-origin) path to an absent asset, not just a
+    // key-drop.com one, e.g. React setting src to the local __url.images
+    // base plus item-placeholder.png.
+    if (src && (/key-drop\.com/.test(src) || ABSENT_ASSET_FILENAME_RE.test(src))) {
+      var mapped = localImageUrl(src);
+      if (mapped !== src) img.src = mapped;
     }
     if (!img.__simErr) {
       img.__simErr = true;
@@ -105,13 +170,29 @@
   // through this attribute, so the uploads/skins mapping in localImageUrl()
   // needs this hook to ever run against it; without it, every ticker card
   // still requests the dead host on page load, before any case is opened.
-  var STYLE_URL_RE = /url\((['"]?)((?:https?:)?\/\/[^'")]*key-drop\.com[^'")]*)\1\)/g;
+  //
+  // Matches ANY url(...) inside a style attribute, not just key-drop.com
+  // ones: some of the absent-chrome-asset references (nav-games.jpg,
+  // nav-gold-area.jpg, nav-skins.jpg, profile-bg.png, upgrader-bg.png) sit
+  // in the raw markup as *already mirror-relative* paths — e.g.
+  // style="background-image: url(/keydrop/web/KD/static/images/nav-games.jpg)"
+  // — with no "key-drop.com" substring to gate on, yet the file at that
+  // path was never captured and 404s. localImageUrl() is a no-op for any
+  // url it doesn't recognize, so running every url() through it is safe.
+  var STYLE_URL_RE = /url\((['"]?)([^'")]+)\1\)/g;
+  var ABSENT_ASSET_FILENAME_RE = new RegExp(
+    Object.keys(ABSENT_ASSET_PLACEHOLDERS)
+      .map(function (f) { return f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); })
+      .join('|')
+  );
 
   function patchStyleAttr(el) {
     var style = el.getAttribute && el.getAttribute('style');
-    if (!style || !/key-drop\.com/.test(style)) return;
+    if (!style) return;
+    if (!/key-drop\.com/.test(style) && !ABSENT_ASSET_FILENAME_RE.test(style)) return;
     var rewritten = style.replace(STYLE_URL_RE, function (whole, quote, url) {
-      return 'url(' + quote + localImageUrl(url) + quote + ')';
+      var mapped = localImageUrl(url);
+      return mapped === url ? whole : 'url(' + quote + mapped + quote + ')';
     });
     if (rewritten !== style) el.setAttribute('style', rewritten);
   }

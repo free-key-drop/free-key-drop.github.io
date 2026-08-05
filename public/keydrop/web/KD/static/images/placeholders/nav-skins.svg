@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240">
+  <!-- Placeholder for nav-skins.jpg (permanently absent) — nav-card backdrop. -->
+  <defs>
+    <linearGradient id="skinsGrad" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#31303E"/>
+      <stop offset="100%" stop-color="#191820"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#skinsGrad)"/>
+  <path d="M-20 -20 L180 260" stroke="#6a6d81" stroke-width="34" opacity="0.10"/>
+  <path d="M100 -20 L300 260" stroke="#6a6d81" stroke-width="18" opacity="0.08"/>
+</svg>

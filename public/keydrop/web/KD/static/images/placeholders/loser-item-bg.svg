@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="200" viewBox="0 0 280 200">
+  <!-- Placeholder for loser-item-bg.jpg — not in the plan's original
+       inventory; found via a bundle-wide scan during Phase 3
+       (web/KD/jsm/commons.*.bundle.js, reveal item-card backdrop). -->
+  <defs>
+    <linearGradient id="loserItemGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#282531"/>
+      <stop offset="100%" stop-color="#19181E"/>
+    </linearGradient>
+  </defs>
+  <rect width="280" height="200" fill="url(#loserItemGrad)"/>
+</svg>

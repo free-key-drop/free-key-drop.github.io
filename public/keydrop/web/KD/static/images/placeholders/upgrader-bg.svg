@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400">
+  <!-- Placeholder for upgrader-bg.png (permanently absent) — upgrader section backdrop. -->
+  <defs>
+    <linearGradient id="upGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#282531"/>
+      <stop offset="100%" stop-color="#0C0C0F"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="400" fill="url(#upGrad)"/>
+  <path d="M-40 440 L440 -40" stroke="#DCAE64" stroke-width="2" opacity="0.10"/>
+  <path d="M120 440 L620 -40" stroke="#DCAE64" stroke-width="2" opacity="0.08"/>
+  <path d="M300 440 L800 -40" stroke="#DCAE64" stroke-width="2" opacity="0.06"/>
+</svg>

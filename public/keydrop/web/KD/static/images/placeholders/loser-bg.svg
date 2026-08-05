@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <!--
+    Deliberate placeholder for the case-opening screen backdrop
+    (web/KD/static/images/loser-bg.jpg — permanently absent, dead origin CDN).
+    A soft navy vignette with a faint gold spotlight behind the reel, in the
+    mirror's own bg-navy-500..900 / gold palette (see css.css compiled
+    classes) — reads as an intentional backdrop, not a missing image.
+  -->
+  <defs>
+    <radialGradient id="vignette" cx="50%" cy="38%" r="75%">
+      <stop offset="0%" stop-color="#31303E"/>
+      <stop offset="45%" stop-color="#1F1E27"/>
+      <stop offset="100%" stop-color="#080A0D"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="34%" r="30%">
+      <stop offset="0%" stop-color="#DCAE64" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#DCAE64" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#vignette)"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+</svg>

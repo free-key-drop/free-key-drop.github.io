@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <!-- Placeholder for web/KD/static/svgs/pattern.svg (permanently absent) —
+       tileable texture for the sticky header (bg-repeat). Subtle diagonal
+       hatch, low contrast against bg-navy-600. -->
+  <rect width="48" height="48" fill="#1F1E27"/>
+  <path d="M0 48 L48 0" stroke="#282531" stroke-width="3"/>
+  <path d="M-12 12 L12 -12" stroke="#282531" stroke-width="3"/>
+  <path d="M36 60 L60 36" stroke="#282531" stroke-width="3"/>
+</svg>

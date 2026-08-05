@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150" viewBox="0 0 200 150">
+  <!-- Placeholder for item-placeholder.png — not in the plan's original
+       inventory; found via a bundle-wide scan during Phase 3
+       (web/KD/jsm/upgrader.*.bundle.js, upgrader "no skins" empty state
+       <img>). Not empirically verified in-browser this phase (Upgrader.html
+       is outside the brass.html/skins-page fixtures actually exercised) —
+       added defensively via the same mapping, same treatment. -->
+  <rect width="200" height="150" fill="#19181E"/>
+  <circle cx="100" cy="65" r="26" fill="none" stroke="#4b4a5c" stroke-width="3"/>
+  <path d="M60 110 Q100 90 140 110" fill="none" stroke="#4b4a5c" stroke-width="3"/>
+</svg>

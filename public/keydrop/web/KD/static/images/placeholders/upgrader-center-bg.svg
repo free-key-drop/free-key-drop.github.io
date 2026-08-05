@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+  <!-- Placeholder for upgrader-center-bg.png — not in the plan's original
+       inventory; found via a bundle-wide scan during Phase 3
+       (web/KD/jsm/upgrader.*.bundle.js, upgrader wheel backdrop). Not
+       empirically verified in-browser this phase (Upgrader.html is outside
+       the brass.html/skins-page fixtures actually exercised) — added
+       defensively via the same mapping, same treatment. -->
+  <defs>
+    <radialGradient id="upCenterGlow" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#DCAE64" stop-opacity="0.14"/>
+      <stop offset="60%" stop-color="#282531" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#0C0C0F"/>
+    </radialGradient>
+  </defs>
+  <rect width="500" height="500" fill="url(#upCenterGlow)"/>
+</svg>
