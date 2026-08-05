@@ -1,9 +1,9 @@
 ---
 change_id: static-serve-baseline
 title: Serve the keydrop mirror standalone and drop the unused React scaffold
-status: planned
+status: implementing
 created: 2026-08-04
-updated: 2026-08-04
+updated: 2026-08-05
 archived_at: null
 ---
 

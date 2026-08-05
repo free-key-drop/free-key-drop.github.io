@@ -192,20 +192,20 @@ Removing the bundler eliminates dev-server startup and transform cost entirely; 
 
 #### Automated
 
-- [ ] 1.1 Server starts and binds its port via `npm run dev`
-- [ ] 1.2 Home redirect resolves to the mirror
-- [ ] 1.3 `/keydrop/simulator.js` returns 200
-- [ ] 1.4 Case page serves verbatim with status 200, not a redirect
-- [ ] 1.5 All 107 patched pages' simulator path resolves
-- [ ] 1.6 No React/Vite references remain outside `public/`
-- [ ] 1.7 `app/`, `vite.config.ts`, `react-router.config.ts` removed
+- [x] 1.1 Server starts and binds its port via `npm run dev`
+- [x] 1.2 Home redirect resolves to the mirror
+- [x] 1.3 `/keydrop/simulator.js` returns 200
+- [x] 1.4 Case page serves verbatim with status 200, not a redirect
+- [x] 1.5 All 107 patched pages' simulator path resolves
+- [x] 1.6 No React/Vite references remain outside `public/`
+- [x] 1.7 `app/`, `vite.config.ts`, `react-router.config.ts` removed
 
 #### Manual
 
-- [ ] 1.8 `brass.html` loads with full styling and spinner reel
-- [ ] 1.9 Opening a case plays the spin, reveals an item, decreases balance
-- [ ] 1.10 Navigation from `/` into a case page works
-- [ ] 1.11 No `simulator.js` 404 on a skins page or a game-key page
+- [x] 1.8 `brass.html` loads with full styling and spinner reel
+- [x] 1.9 Opening a case plays the spin, reveals an item, decreases balance
+- [x] 1.10 Navigation from `/` into a case page works
+- [x] 1.11 No `simulator.js` 404 on a skins page or a game-key page
 
 ### Phase 2: Rework the container
 
