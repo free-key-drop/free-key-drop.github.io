@@ -210,14 +210,14 @@ No migration. Existing wallet values are read as-is; the panel introduces no new
 
 #### Automated
 
-- [x] 2.1 Reset leaves `kd_balance` equal to `0`
-- [x] 2.2 Reset restores `kd_next_loser_id`
-- [x] 2.3 Reset requires explicit confirmation
-- [x] 2.4 A `storage` event updates the displayed balance
-- [x] 2.5 A `storage` event triggers no write
+- [x] 2.1 Reset leaves `kd_balance` equal to `0` — be68e6e
+- [x] 2.2 Reset restores `kd_next_loser_id` — be68e6e
+- [x] 2.3 Reset requires explicit confirmation — be68e6e
+- [x] 2.4 A `storage` event updates the displayed balance — be68e6e
+- [x] 2.5 A `storage` event triggers no write — be68e6e
 
 #### Manual
 
-- [x] 2.6 Panel top-up updates an open game tab live
-- [x] 2.7 Reset returns the balance to `0`
-- [x] 2.8 Two open game tabs do not fight over the value
+- [x] 2.6 Panel top-up updates an open game tab live — be68e6e
+- [x] 2.7 Reset returns the balance to `0` — be68e6e
+- [x] 2.8 Two open game tabs do not fight over the value — be68e6e
