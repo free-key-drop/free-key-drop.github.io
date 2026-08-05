@@ -49,7 +49,7 @@ The archive already contains everything needed. The work is not to build a case 
 | ---- | -------------------------- | ---------------------------------------------------------------- | ---------------- | --------------------------------------------- | -------- |
 | F-01 | `static-serve-baseline`    | (foundation) mirror serves standalone; React scaffold removed     | —                | §Non-Functional Reqs, §Architecture Decisions  | implemented |
 | F-02 | `verification-harness`     | (foundation) `npm run verify` proves a case opens, in a browser   | F-01             | §Success Criteria, §Guardrails                 | implemented |
-| F-03 | `offline-asset-integrity`  | (foundation) pages render offline — fonts, asset bases, sounds    | F-01             | §Non-Functional Reqs, §Guardrails              | planned  |
+| F-03 | `offline-asset-integrity`  | (foundation) pages render offline — fonts, asset bases, sounds    | F-01             | §Non-Functional Reqs, §Guardrails              | implemented |
 | S-01 | `skins-cases-open`         | open any of the 87 CS:GO cases — spin, sound, reveal, deduction   | F-01, F-02       | US-01, FR-002, FR-003, FR-004, FR-007          | planned  |
 | S-02 | `gamekey-cases-open`       | open any of the 14 game-key cases — same full flow                | F-01, F-02       | US-01, FR-002, FR-003, FR-004, FR-007          | planned  |
 | S-03 | `wallet-session-integrity` | always see the balance, and be blocked from unaffordable cases    | S-01, S-02       | US-01, FR-001, FR-005, FR-006, FR-007, FR-008  | planned  |
@@ -127,9 +127,9 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Parallel with:** S-01, S-02, S-04, S-05, S-09
 - **Blockers:** —
 - **Unknowns:**
-  - Does the case bundle's `.webm`-then-`.mp3` source list actually fall back, or do the spin sounds silently fail? — Owner: builder. Block: no; Phase 3 settles it empirically.
+  - ~~Does the case bundle's `.webm`-then-`.mp3` source list actually fall back, or do the spin sounds silently fail?~~ **RESOLVED 2026-08-05: it does not fall back.** Howler.js picks `.webm` up front (`Howler.codecs('webm')` is `true` in Chromium) and never retries `.mp3` on a load failure. Fixed by supplying real local `.webm` files transcoded from the existing `.mp3`s — the bundle itself was not touched.
 - **Risk:** Every other slice verifies *state*; none verifies that the page still looks and sounds like keydrop. Measured 2026-08-04: all 10 `@font-face` rules load from `fonts.gstatic.com` with no local copy, so **every page currently renders in the wrong typeface offline** — the most visible possible break, and one that gets normalised the longer it goes unfixed. Sequenced immediately after the harness so its result is protected by F-02 Tier 4 from the moment it lands.
-- **Status:** planned
+- **Status:** implemented
 
 ## Slices
 
