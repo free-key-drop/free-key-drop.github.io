@@ -147,11 +147,104 @@
     return url;
   }
 
-  function placeholderSvg(title) {
-    var t = (title || '').replace(/[<>&"]/g, function(c) {
+  // Map from an item's post-rewrite (localised) image URL to that item's
+  // full data (title, color, price, platform, …). Built/rebuilt in the
+  // __case setter below, every time __case is assigned — never appended to,
+  // so a re-assignment can't leave stale entries from a previous case.
+  // Declared here (rather than only where it's built) so it reads as one
+  // piece of state shared by the placeholder-resolution functions below and
+  // the __case setter further down the file.
+  var __itemsByImageUrl = null;
+
+  // ── Rarity-aware placeholder rendering ──────────────────────────────────
+  // keydrop's items carry a `color` field drawn from a closed six-value set
+  // (measured across all 101 __case tables — see plan.md). These are the
+  // same rarity bands CS:GO skins use; game-key items reuse the same field
+  // for their own (unrelated) tiering. Values chosen to read as distinct
+  // rarity bands, cribbed from the same visual language keydrop itself uses.
+  var RARITY_COLORS = {
+    red:    '#eb4b4b',
+    pink:   '#d32ce6',
+    violet: '#8847ff',
+    gold:   '#e4ae39',
+    blue:   '#4b69ff',
+    gray:   '#b0c3d9'
+  };
+  // Degrade target for a missing/unrecognised `color` — never a crash, never
+  // an empty fill.
+  var NEUTRAL_RARITY = '#5a6472';
+  var PLACEHOLDER_BG = '#161b22';
+
+  function escapeForSvgText(s) {
+    return (s || '').replace(/[<>&"]/g, function (c) {
       return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];
     });
-    return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120"><rect width="200" height="120" fill="%23132340"/><text x="100" y="55" font-family="sans-serif" font-size="13" fill="%23f0c040" text-anchor="middle" dominant-baseline="middle">' + t + '</text><text x="100" y="80" font-family="sans-serif" font-size="10" fill="%23889" text-anchor="middle">Game Key</text></svg>';
+  }
+
+  // Prefer fullTitle (e.g. "AK-47 | Wild Lotus", the Steam market hash name
+  // for skins / the retail title for game keys) since item.title/subtitle
+  // are split fragments (e.g. "AK-47 " + " Wild Lotus") meant to be styled
+  // separately by the real UI, not concatenated.
+  function itemDisplayTitle(item) {
+    if (!item) return '';
+    if (item.fullTitle) return item.fullTitle;
+    return ((item.title || '') + ' ' + (item.subtitle || '')).replace(/\s+/g, ' ').trim();
+  }
+
+  // Greedy word-wrap into at most 3 lines so a long skin/game title stays
+  // legible instead of running off the 200x120 card.
+  function wrapPlaceholderTitle(text, maxCharsPerLine) {
+    var words = text.split(/\s+/).filter(Boolean);
+    var lines = [];
+    var cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var candidate = cur ? cur + ' ' + words[i] : words[i];
+      if (candidate.length > maxCharsPerLine && cur) {
+        lines.push(cur);
+        cur = words[i];
+      } else {
+        cur = candidate;
+      }
+      if (lines.length === 3) break;
+    }
+    if (lines.length < 3 && cur) lines.push(cur);
+    return lines.slice(0, 3);
+  }
+
+  // Renders a rarity-coloured card for `item` (title + color), falling back
+  // to a neutral card when there's no item or its `color` isn't one of the
+  // six known bands. Stays an inline data: URI — never a file, never a
+  // network request.
+  function placeholderSvg(item) {
+    var title = escapeForSvgText(itemDisplayTitle(item));
+    var colorKey = item && item.color;
+    var accent = (colorKey && RARITY_COLORS[colorKey]) || NEUTRAL_RARITY;
+    var accentHex = accent.replace('#', '');
+    var lines = wrapPlaceholderTitle(title, 16);
+    if (!lines.length) lines = [''];
+    var lineHeight = 15;
+    var startY = 60 - ((lines.length - 1) * lineHeight) / 2;
+    var textEls = lines.map(function (line, i) {
+      return '<text x="100" y="' + (startY + i * lineHeight) + '" font-family="sans-serif" font-size="13" font-weight="600" fill="%23e8ecf1" text-anchor="middle" dominant-baseline="middle">' + line + '</text>';
+    }).join('');
+    return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120">' +
+      '<rect width="200" height="120" fill="%23' + PLACEHOLDER_BG.replace('#', '') + '"/>' +
+      '<rect width="200" height="120" fill="%23' + accentHex + '" fill-opacity="0.16"/>' +
+      '<rect x="0" y="0" width="4" height="120" fill="%23' + accentHex + '"/>' +
+      '<rect x="0" y="112" width="200" height="8" fill="%23' + accentHex + '"/>' +
+      textEls +
+      '</svg>';
+  }
+
+  // Resolves a failing image's (post-rewrite) src back to the item that was
+  // meant to render there, via the map built in the __case setter below,
+  // and renders that item's placeholder. Falls back to a title-only,
+  // neutral-rarity card (today's alt/[data-title] sourcing) when no item
+  // matches — e.g. non-item images such as banners.
+  function placeholderForSrc(src, fallbackTitle) {
+    var item = (__itemsByImageUrl && __itemsByImageUrl[src]) || null;
+    if (!item) item = { fullTitle: fallbackTitle };
+    return placeholderSvg(item);
   }
 
   // ── Detached Image() preload guard ──────────────────────────────────────
@@ -182,7 +275,7 @@
       if (/^data:/.test(cur)) return;
       img.__simRetried = true;
       ev.stopImmediatePropagation();
-      img.src = placeholderSvg(img.alt || '');
+      img.src = placeholderForSrc(cur, img.alt || '');
     });
     return img;
   }
@@ -205,7 +298,8 @@
         // Only replace if still pointing at a local path we generated
         var cur = img.getAttribute('src') || '';
         if (!/^data:/.test(cur)) {
-          img.src = placeholderSvg(img.alt || img.closest('[data-title]') && img.closest('[data-title]').dataset.title || '');
+          var fallbackTitle = img.alt || (img.closest('[data-title]') && img.closest('[data-title]').dataset.title) || '';
+          img.src = placeholderForSrc(cur, fallbackTitle);
         }
       });
     }
@@ -290,15 +384,30 @@
     configurable: true,
     get: function () { return __caseValue; },
     set: function (val) {
+      // Rebuilt from scratch on every assignment (never appended to), so a
+      // page that re-assigns __case (or a stray double-assignment) can't
+      // leave stale entries from a previous table pointing at the wrong
+      // item. Keyed by the *localised* URL — by the time an <img> errors,
+      // its src has already been through localImageUrl(), so keying on the
+      // original CDN URL would never match.
+      var byUrl = {};
       if (val && Array.isArray(val.items)) {
         val.items = val.items.map(function (item) {
-          return Object.assign({}, item, {
+          var localized = Object.assign({}, item, {
             cover: localImageUrl(item.cover),
             icon:  localImageUrl(item.icon),
             photo: localImageUrl(item.photo),
           });
+          // A single image URL can be shared by multiple catalogue items
+          // (e.g. several wear conditions of the same skin); last writer
+          // wins, which is fine since they share the same title/color.
+          [localized.cover, localized.icon, localized.photo].forEach(function (u) {
+            if (u) byUrl[u] = localized;
+          });
+          return localized;
         });
       }
+      __itemsByImageUrl = byUrl;
       __endpointsTable = (val && val.endpoints) || null;
       __caseValue = val;
     }
