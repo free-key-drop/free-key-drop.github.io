@@ -449,7 +449,12 @@
     // promise fires the generic "Something went wrong" showError toast —
     // which would make a legitimate refusal indistinguishable from a real
     // failure (the exact D2 symptom). `data: []` means nothing is awarded.
-    if (price * count > getBalance()) {
+    // Rounded to 2dp before comparing, mirroring setBalance's own
+    // rounding rule — a raw float multiply (e.g. 0.1 * 3 ===
+    // 0.30000000000000004) can otherwise refuse a purchase whose true
+    // cost exactly equals the balance.
+    var totalCost = Math.round(price * count * 100) / 100;
+    if (totalCost > getBalance()) {
       return { status: 200, body: { status: true, data: [], refused: true } };
     }
 
