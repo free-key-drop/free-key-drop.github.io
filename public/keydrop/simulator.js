@@ -2,6 +2,7 @@
   var BALANCE_KEY = 'kd_balance';
   var STARTING_BALANCE = 100;
   var LOSER_ID_KEY = 'kd_next_loser_id';
+  var INVENTORY_KEY = 'kd_inventory';
 
   function getBalance() {
     var v = parseFloat(localStorage.getItem(BALANCE_KEY));
@@ -19,6 +20,32 @@
     var n = parseInt(localStorage.getItem(LOSER_ID_KEY) || '1000', 10);
     localStorage.setItem(LOSER_ID_KEY, n + 1);
     return n;
+  }
+
+  // ── Inventory (S-07) ────────────────────────────────────────────────────
+  // Durable record of every awarded item, keyed by loser_id (see
+  // nextLoserId above — already the unique, monotonic per-roll id). Each
+  // entry is a self-contained snapshot rather than a reference into
+  // __case, because __case is page-scoped and an inventory page has no
+  // access to the case that produced the award (inventory/plan.md
+  // "Critical Implementation Details").
+  function getInventory() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(INVENTORY_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function setInventory(arr) {
+    localStorage.setItem(INVENTORY_KEY, JSON.stringify(arr));
+  }
+
+  function appendInventoryRecord(record) {
+    var inv = getInventory();
+    inv.push(record);
+    setInventory(inv);
   }
 
   function refreshBalanceUI(bal) {
@@ -42,9 +69,12 @@
     BALANCE_KEY: BALANCE_KEY,
     STARTING_BALANCE: STARTING_BALANCE,
     LOSER_ID_KEY: LOSER_ID_KEY,
+    INVENTORY_KEY: INVENTORY_KEY,
     getBalance: getBalance,
     setBalance: setBalance,
-    refreshBalanceUI: refreshBalanceUI
+    refreshBalanceUI: refreshBalanceUI,
+    getInventory: getInventory,
+    resetInventory: function () { setInventory([]); }
   };
 
   function weightedDrawBy(items, key) {
@@ -235,6 +265,15 @@
       textEls +
       '</svg>';
   }
+
+  // Exposed so a second consumer outside this file's own <img> patching —
+  // the inventory page (S-07), which has no __case and so no
+  // __itemsByImageUrl to resolve a failing <img> against — can render the
+  // same rarity-coloured fallback from an item snapshot it already has in
+  // hand, instead of re-implementing the SVG.
+  window.__simArt = {
+    placeholderSvg: placeholderSvg
+  };
 
   // Resolves a failing image's (post-rewrite) src back to the item that was
   // meant to render there, via the map built in the __case setter below,
@@ -508,24 +547,29 @@
   // response shape (weighted draw, balance write, JSON payload) stays a
   // single source of truth. Each returns a plain object: { status, body }.
 
-  // ── Pending awarded items ───────────────────────────────────────────────────
-  // What the most recent opening(s) awarded and haven't been sold yet, so
-  // handleSell/handleSellAll can price them. Populated by handleOpen, drained
-  // (per-item on sell, wholesale on sell-all) by the two sell handlers below.
-  //
-  // Deliberately a plain module-scoped array rather than
-  // `window.__case._lastWon`: grep confirmed `_lastWon` was read once
-  // (old handleSellAll) and never written anywhere in this file, so it was
-  // dead code, not a real store. A fresh variable keeps the same
-  // plain-JS/ES5 style as the rest of the file without resurrecting a
-  // property name that never had a real writer.
-  //
-  // Each entry carries at least `loser_id` and `price`, plus whatever other
-  // catalogue fields `weightedDraw` returned. `loser_id` is assigned fresh
-  // per drawn instance (see nextLoserId()), so two instances of the same
-  // catalogue item from one multi-roll are distinct entries here and can be
-  // sold independently.
-  var __pendingAwards = [];
+  // Builds the durable inventory snapshot for one awarded instance (S-07).
+  // Self-contained rather than a reference into __case, which is
+  // page-scoped and unavailable to the inventory page — see
+  // inventory/plan.md "Critical Implementation Details". `caseData.type`
+  // is `'skin'` on skins pages and `'game'` on game-key pages (measured
+  // across ak-47.html / brass.html __case), which is the same signal the
+  // real bundle uses to decide whether a case is sellable at all — game
+  // keys have no sell UI or upgrader use, so they're recorded but flagged
+  // non-sellable rather than omitted (opening-history-stats needs the
+  // complete record).
+  function buildInventoryRecord(awarded, caseData) {
+    return {
+      loser_id: awarded.loser_id,
+      id: awarded.id,
+      title: itemDisplayTitle(awarded),
+      image: awarded.icon || awarded.cover || awarded.photo || '',
+      color: awarded.color || null,
+      price: parseFloat(awarded.price) || 0,
+      caseTitle: caseData.title || '',
+      wonAt: Date.now(),
+      sellable: caseData.type === 'skin'
+    };
+  }
 
   function handleBalance() {
     var bal = getBalance();
@@ -584,35 +628,51 @@
         if (variant.rarity) awarded.rarity = variant.rarity;
       }
       wonItems.push(awarded);
-      __pendingAwards.push(awarded);
+      appendInventoryRecord(buildInventoryRecord(awarded, caseData));
       setBalance(getBalance() - price);
     }
     return { status: 200, body: { status: true, data: wonItems } };
   }
 
+  // Resolves by loser_id against the durable inventory itself — never
+  // against __case.items (page-scoped, wrong lifetime) or an in-memory
+  // list (lost on reload) — so the record IS the source of truth for what
+  // can still be sold. A sell that doesn't remove the instance is an
+  // unlimited money exploit (inventory/plan.md "Critical Implementation
+  // Details"): the same loser_id could be sold repeatedly for infinite
+  // credit. Refuses rather than silently no-opping on an unknown,
+  // already-sold, or non-sellable (game-key) instance.
   function handleSell(itemId) {
+    var inv = getInventory();
     var idx = -1;
-    for (var i = 0; i < __pendingAwards.length; i++) {
-      var it = __pendingAwards[i];
-      if (String(it.loser_id) === itemId || String(it.id) === itemId) {
+    for (var i = 0; i < inv.length; i++) {
+      if (String(inv[i].loser_id) === String(itemId)) {
         idx = i;
         break;
       }
     }
-    if (idx !== -1) {
-      var item = __pendingAwards[idx];
-      setBalance(getBalance() + parseFloat(item.price || 0));
-      // Remove so a second sell (or a subsequent sell-all) can't double-credit
-      // this instance or offer a phantom duplicate.
-      __pendingAwards.splice(idx, 1);
+    if (idx === -1 || !inv[idx].sellable) {
+      return { status: 200, body: { status: true, refused: true } };
     }
+    setBalance(getBalance() + parseFloat(inv[idx].price || 0));
+    inv.splice(idx, 1);
+    setInventory(inv);
     return { status: 200, body: { status: true } };
   }
 
   function handleSellAll() {
-    var total = __pendingAwards.reduce(function (s, it) { return s + parseFloat(it.price || 0); }, 0);
+    var inv = getInventory();
+    var total = 0;
+    var remaining = [];
+    for (var i = 0; i < inv.length; i++) {
+      if (inv[i].sellable) {
+        total += parseFloat(inv[i].price || 0);
+      } else {
+        remaining.push(inv[i]);
+      }
+    }
     setBalance(getBalance() + total);
-    __pendingAwards = [];
+    setInventory(remaining);
     return { status: 200, body: { status: true } };
   }
 

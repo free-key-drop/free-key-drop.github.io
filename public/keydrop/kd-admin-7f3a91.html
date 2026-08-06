@@ -136,7 +136,8 @@
   // this array, not a new special case elsewhere.
   var RESET_TARGETS = [
     { key: wallet().BALANCE_KEY, reset: function () { wallet().setBalance(0); } },
-    { key: wallet().LOSER_ID_KEY, reset: function () { localStorage.setItem(wallet().LOSER_ID_KEY, '1000'); } }
+    { key: wallet().LOSER_ID_KEY, reset: function () { localStorage.setItem(wallet().LOSER_ID_KEY, '1000'); } },
+    { key: wallet().INVENTORY_KEY, reset: function () { wallet().resetInventory(); } }
   ];
 
   function doReset() {

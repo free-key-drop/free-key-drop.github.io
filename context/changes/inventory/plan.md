@@ -182,21 +182,21 @@ Players with an existing balance keep it; the inventory simply starts empty. No 
 
 #### Automated
 
-- [ ] 1.1 One record appended per roll; five-roll appends five
-- [ ] 1.2 Each record carries a distinct `loser_id`
-- [ ] 1.3 Records survive reload and are readable from another page
-- [ ] 1.4 Selling credits the stored price exactly and removes the instance
-- [ ] 1.5 Selling the same `loser_id` twice credits only once
-- [ ] 1.6 Sell-all credits the exact sum and leaves nothing behind
-- [ ] 1.7 Sell against a game-key award is refused
-- [ ] 1.8 Game-key awards are still recorded
-- [ ] 1.9 Admin reset clears the inventory
-- [ ] 1.10 No rounding drift across open → sell round-trips
+- [x] 1.1 One record appended per roll; five-roll appends five
+- [x] 1.2 Each record carries a distinct `loser_id`
+- [x] 1.3 Records survive reload and are readable from another page
+- [x] 1.4 Selling credits the stored price exactly and removes the instance
+- [x] 1.5 Selling the same `loser_id` twice credits only once
+- [x] 1.6 Sell-all credits the exact sum and leaves nothing behind
+- [x] 1.7 Sell against a game-key award is refused
+- [x] 1.8 Game-key awards are still recorded
+- [x] 1.9 Admin reset clears the inventory
+- [x] 1.10 No rounding drift across open → sell round-trips
 
 #### Manual
 
-- [ ] 1.11 Awards survive reload across both page types
-- [ ] 1.12 Selling from the post-opening modal removes the holding
+- [x] 1.11 Awards survive reload across both page types
+- [x] 1.12 Selling from the post-opening modal removes the holding
 
 ### Phase 2: Inventory page
 

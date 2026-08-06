@@ -1,9 +1,9 @@
 ---
 change_id: inventory
 title: Keep, view, and sell the skins won from cases
-status: planned
+status: implementing
 created: 2026-08-04
-updated: 2026-08-04
+updated: 2026-08-06
 archived_at: null
 ---
 
