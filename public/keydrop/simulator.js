@@ -477,6 +477,23 @@
     }
   });
 
+  // Captures window.__upgraderEndpoints (upgrader/S-08) off the Upgrader
+  // page's own inline assignment, the same contract-driven-table pattern
+  // __case.endpoints uses above — the upgrader is not a case page and
+  // never assigns __case, so it needs its own table rather than piggy-
+  // backing on __endpointsTable. Nothing to localise here (just URL
+  // strings), so the setter only needs to capture, not transform.
+  var __upgraderEndpointsTable = null;
+  var __upgraderEndpointsValue = null;
+  Object.defineProperty(window, '__upgraderEndpoints', {
+    configurable: true,
+    get: function () { return __upgraderEndpointsValue; },
+    set: function (val) {
+      __upgraderEndpointsTable = val || null;
+      __upgraderEndpointsValue = val;
+    }
+  });
+
   // ── Endpoint resolution ─────────────────────────────────────────────────────
   // Resolves an intercepted request URL to one of balance | open | sell |
   // sellAll. Two tiers, in order:
@@ -527,6 +544,29 @@
       }
     }
 
+    var upTable = __upgraderEndpointsTable;
+    if (upTable) {
+      if (upTable.userSkins) {
+        var usPath = toPathname(upTable.userSkins);
+        if (usPath && pathname === usPath) return { type: 'upgraderUserSkins' };
+      }
+      if (upTable.upgradeSkins) {
+        // Declared without a query string; requests carry one
+        // (page/text/min_price/...), so match on pathname alone and carry
+        // the full url through for handleUpgradeCatalogue to parse.
+        var usbPath = toPathname(upTable.upgradeSkins);
+        if (usbPath && pathname === usbPath) return { type: 'upgraderCatalogue', url: url };
+      }
+      if (upTable.upgrade) {
+        var upPath = toPathname(upTable.upgrade);
+        if (upPath && pathname === upPath) return { type: 'upgraderUpgrade' };
+      }
+      if (upTable.userBalance) {
+        var ubPath = toPathname(upTable.userBalance);
+        if (ubPath && pathname === ubPath && !/simulator/.test(url)) return { type: 'balance' };
+      }
+    }
+
     // Literal fallback. `balance` appears both absolute and relative
     // ('/balance') across pages, so a plain substring test covers both
     // forms regardless of what the declared table's pathname parses to.
@@ -540,6 +580,9 @@
     if (/\/skins\/Control\/sell\//.test(url)) {
       return { type: 'sell', id: url.replace(/.*\/sell\//, '') };
     }
+    if (/\/skins\/Upgrader\/my_items/.test(url)) return { type: 'upgraderUserSkins' };
+    if (/\/skins\/Upgrader\/skins_base/.test(url)) return { type: 'upgraderCatalogue', url: url };
+    if (/\/skins\/Upgrader\/upgrade/.test(url)) return { type: 'upgraderUpgrade' };
     return null;
   }
 
@@ -573,7 +616,14 @@
 
   function handleBalance() {
     var bal = getBalance();
-    return { status: 200, body: { pkt: bal, price: bal, PLN: bal } };
+    // `currency` is dead weight for case pages (they never read it) but
+    // load-bearing for the upgrader: its assignInitialUserData action does
+    // `initialData.currency = n.currency` verbatim off this same response,
+    // and a later Intl.NumberFormat(currency) call throws RangeError
+    // ("Invalid currency code") on the undefined that produced, which
+    // React's production build unmounts the whole tree for with no visible
+    // error — the archive is PLN-only throughout, so this is never a guess.
+    return { status: 200, body: { pkt: bal, price: bal, PLN: bal, currency: 'PLN' } };
   }
 
   function handleOpen(rawBody) {
@@ -676,11 +726,234 @@
     return { status: 200, body: { status: true } };
   }
 
+  // ── Upgrader (S-08) ─────────────────────────────────────────────────────
+  // Four endpoints declared by en/skins/Upgrader.html's own
+  // __upgraderEndpoints table (upgrader/research.md): userSkins and
+  // userBalance feed the page from existing state (the S-07 inventory and
+  // the wallet); upgradeSkins serves a catalogue of targets the archive
+  // never captured a response for (built offline by
+  // scripts/build-upgrade-catalogue.js into web/KD/static/upgrade-
+  // catalogue.js, loaded as a plain <script> so it's available
+  // synchronously); upgrade is the mechanic itself.
+
+  // Registers each served upgrader item into the same __itemsByImageUrl map
+  // the __case setter builds, keyed by the item's *localised* image URL —
+  // without this, a missing-art <img> on the Upgrader page would fall back
+  // to a neutral, title-only placeholder (placeholderForSrc's no-match
+  // path) instead of the rarity-coloured card graceful-missing-art (S-05)
+  // gives every other page. Never rebuilt from scratch here (unlike the
+  // __case setter): the map is shared with whatever a case page may have
+  // already populated it with, and upgrader entries only add to it.
+  function registerForPlaceholder(localUrl, itemLike) {
+    if (!localUrl) return;
+    if (!__itemsByImageUrl) __itemsByImageUrl = {};
+    __itemsByImageUrl[localUrl] = itemLike;
+  }
+
+  function getUpgradeCatalogue() {
+    return (window.__upgradeCatalogue && window.__upgradeCatalogue.length) ? window.__upgradeCatalogue : [];
+  }
+
+  // CS:GO rarity-grade codes the upgrade-skin-browser's own filter sends
+  // (upgrader.bundle.js's Te options list: '' All, '1'..'7' Consumer grade
+  // through Exceedingly Rare). Mapped to the archive's own six `color`
+  // values (simulator.js RARITY_COLORS) rather than the bundle's own hex
+  // list, since `color` is what every catalogue entry actually carries.
+  // '2' (Industrial grade) has no matching color band in the archive's
+  // item data — filtering on it correctly yields zero results rather than
+  // guessing a color.
+  var UPGRADER_RARITY_VALUE_TO_COLOR = {
+    '1': 'gray', '3': 'blue', '4': 'violet', '5': 'pink', '6': 'red', '7': 'gold'
+  };
+
+  function upgraderParams() {
+    var d = window.__upgraderInitialData || {};
+    return {
+      kdp: typeof d.kdp === 'number' ? d.kdp : 0,
+      maxChance: typeof d.maxChance === 'number' ? d.maxChance : 1,
+      minMultiplier: typeof d.minMultiplier === 'number' ? d.minMultiplier : 1,
+      minChance: typeof d.minChance === 'number' ? d.minChance : 0,
+      maxSelectionCount: typeof d.maxSelectionCount === 'number' ? d.maxSelectionCount : Infinity
+    };
+  }
+
+  // The sole source of the rolled probability (plan.md "Critical
+  // Implementation Details") — handleUpgrade below calls this same
+  // function to decide the outcome, so the number shown before committing
+  // can never drift from the number played. Reads kdp/maxChance from the
+  // page's own __upgraderInitialData rather than a constant, since the
+  // page's values are documented to win over the bundle's internal
+  // defaults (kdp: null, maxChance: .75).
+  function computeUpgradeChance(stake, targetValue) {
+    if (!targetValue) return 0;
+    var p = upgraderParams();
+    return Math.min((stake * (1 - p.kdp)) / targetValue, p.maxChance);
+  }
+
+  // Exposed for the same reason __simWallet/__simArt are: a second,
+  // independent copy of this formula (e.g. in a test) would drift
+  // invisibly from the one actually used to settle an upgrade.
+  window.__simUpgrade = {
+    computeUpgradeChance: computeUpgradeChance
+  };
+
+  function handleUpgraderUserSkins() {
+    var elements = getInventory().filter(function (r) { return r.sellable; }).map(function (r) {
+      var localUrl = localImageUrl(r.image);
+      var entry = {
+        id: r.loser_id,
+        title: r.title,
+        subtitle: '',
+        itemImg: localUrl,
+        price: r.price,
+        color: r.color
+      };
+      registerForPlaceholder(localUrl, { fullTitle: r.title, color: r.color });
+      return entry;
+    });
+    return { status: 200, body: { status: true, data: { currency: 'PLN', elements: elements } } };
+  }
+
+  function handleUpgraderCatalogue(url) {
+    var params;
+    try { params = new URL(url, location.href).searchParams; } catch (e) { params = new URLSearchParams(); }
+    var text = (params.get('text') || '').toLowerCase();
+    var minPrice = parseFloat(params.get('min_price'));
+    var maxPrice = parseFloat(params.get('max_price'));
+    var rarityValue = params.get('rarity') || '';
+    var order = params.get('order') === 'ASC' ? 'ASC' : 'DESC';
+    var page = parseInt(params.get('page'), 10) || 0;
+
+    var filtered = getUpgradeCatalogue().filter(function (it) {
+      if (text) {
+        var hay = ((it.title || '') + ' ' + (it.subtitle || '')).toLowerCase();
+        if (hay.indexOf(text) === -1) return false;
+      }
+      if (!isNaN(minPrice) && it.price < minPrice) return false;
+      if (!isNaN(maxPrice) && it.price > maxPrice) return false;
+      if (rarityValue) {
+        var wantedColor = UPGRADER_RARITY_VALUE_TO_COLOR[rarityValue];
+        if (it.color !== wantedColor) return false;
+      }
+      return true;
+    });
+    filtered.sort(function (a, b) { return order === 'ASC' ? a.price - b.price : b.price - a.price; });
+
+    var PAGE_SIZE = 15; // matches maxSelectionCount/skinsPerPage convention; the bundle sends no page-size param
+    var pageItems = filtered.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
+    var elements = pageItems.map(function (it) {
+      var localUrl = localImageUrl(it.itemImg);
+      registerForPlaceholder(localUrl, it);
+      return Object.assign({}, it, { itemImg: localUrl });
+    });
+
+    return {
+      status: 200,
+      body: { status: true, data: { elements: elements, count_elements: filtered.length, currency: 'PLN' } }
+    };
+  }
+
+  // Settles one upgrade attempt: validate, compute, roll, and consume the
+  // stake atomically. Every branch below either returns before touching
+  // wallet/inventory state (a refusal) or performs the full
+  // consume-then-roll-then-award sequence with no early return in between
+  // (plan.md "Order of operations on resolve is a correctness question") —
+  // a crash mid-sequence isn't possible in this single-threaded, fully
+  // synchronous handler, so atomicity falls out of that shape rather than
+  // needing an explicit transaction.
+  function handleUpgrade(rawBody) {
+    var body = {};
+    try { body = JSON.parse(rawBody || '{}'); } catch (e) {}
+    var stakedIds = Array.isArray(body.userSkins) ? body.userSkins : [];
+    var targetIds = Array.isArray(body.upgradeSkins) ? body.upgradeSkins : [];
+    var balanceStaked = parseFloat(body.userBalance) || 0;
+    var p = upgraderParams();
+
+    function refuse(reason) {
+      return { status: 200, body: { status: false, data: { status: false, refused: true, reason: reason } } };
+    }
+
+    if (stakedIds.length > p.maxSelectionCount) return refuse('maxSelectionCount');
+    if (!targetIds.length) return refuse('noTarget');
+
+    var inv = getInventory();
+    var stakedRecords = [];
+    for (var i = 0; i < stakedIds.length; i++) {
+      var rec = null;
+      for (var j = 0; j < inv.length; j++) {
+        if (String(inv[j].loser_id) === String(stakedIds[i]) && inv[j].sellable) { rec = inv[j]; break; }
+      }
+      if (!rec) return refuse('unknownSkin');
+      stakedRecords.push(rec);
+    }
+
+    var catalogue = getUpgradeCatalogue();
+    var target = null;
+    for (var k = 0; k < catalogue.length; k++) {
+      if (String(catalogue[k].id) === String(targetIds[0])) { target = catalogue[k]; break; }
+    }
+    if (!target) return refuse('unknownTarget');
+
+    if (balanceStaked < 0 || balanceStaked > getBalance()) return refuse('insufficientBalance');
+
+    var skinsValue = stakedRecords.reduce(function (s, r) { return s + (parseFloat(r.price) || 0); }, 0);
+
+    // Verbatim bundle behaviour (upgrader.bundle.js's Ze guard,
+    // research.md): the multiplier floor is checked against the *skins*
+    // portion of the stake only, not balance — matching the real client so
+    // this refusal fires in exactly the cases the shipped UI would also
+    // refuse to enable the button for.
+    if (target.price < skinsValue * p.minMultiplier) return refuse('minMultiplier');
+
+    var stake = skinsValue + balanceStaked;
+    var chance = computeUpgradeChance(stake, target.price);
+    if (chance < p.minChance) return refuse('minChance');
+
+    // Consume the stake before rolling — win or lose, it's gone.
+    var stakedLoserIds = stakedRecords.map(function (r) { return String(r.loser_id); });
+    inv = inv.filter(function (r) { return stakedLoserIds.indexOf(String(r.loser_id)) === -1; });
+    setInventory(inv);
+    if (balanceStaked > 0) setBalance(getBalance() - balanceStaked);
+
+    var won = Math.random() < chance;
+    var winnerId = null;
+    if (won) {
+      winnerId = nextLoserId();
+      appendInventoryRecord({
+        loser_id: winnerId,
+        id: winnerId,
+        title: itemDisplayTitle(target),
+        image: localImageUrl(target.itemImg),
+        color: target.color || null,
+        price: parseFloat(target.price) || 0,
+        caseTitle: 'Upgrader',
+        wonAt: Date.now(),
+        sellable: true
+      });
+    }
+
+    return {
+      status: 200,
+      body: {
+        status: true,
+        data: {
+          status: true,
+          upgrade: won,
+          winner_id: won ? [winnerId] : [],
+          user: { balance: getBalance() }
+        }
+      }
+    };
+  }
+
   function dispatchResolved(resolved, rawBody) {
     if (resolved.type === 'balance') return handleBalance();
     if (resolved.type === 'open') return handleOpen(rawBody);
     if (resolved.type === 'sell') return handleSell(resolved.id);
     if (resolved.type === 'sellAll') return handleSellAll();
+    if (resolved.type === 'upgraderUserSkins') return handleUpgraderUserSkins();
+    if (resolved.type === 'upgraderCatalogue') return handleUpgraderCatalogue(resolved.url);
+    if (resolved.type === 'upgraderUpgrade') return handleUpgrade(rawBody);
     return null;
   }
 

@@ -1,9 +1,9 @@
 ---
 change_id: upgrader
 title: Simulate the upgrader against the house
-status: planned
+status: implementing
 created: 2026-08-04
-updated: 2026-08-04
+updated: 2026-08-06
 archived_at: null
 ---
 

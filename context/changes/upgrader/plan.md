@@ -200,18 +200,18 @@ No migration. The upgrader reads the existing inventory and wallet and adds no n
 
 #### Automated
 
-- [ ] 1.1 Upgrader page loads with the player's inventory listed
-- [ ] 1.2 Game-key awards excluded from stakeable skins
-- [ ] 1.3 Displayed balance matches `kd_balance`
-- [ ] 1.4 Target catalogue non-empty, spanning a wide price range
-- [ ] 1.5 No request reaches `key-drop.com`
-- [ ] 1.6 Empty inventory shows the page's own empty state
+- [x] 1.1 Upgrader page loads with the player's inventory listed
+- [x] 1.2 Game-key awards excluded from stakeable skins
+- [x] 1.3 Displayed balance matches `kd_balance`
+- [x] 1.4 Target catalogue non-empty, spanning a wide price range
+- [x] 1.5 No request reaches `key-drop.com`
+- [x] 1.6 Empty inventory shows the page's own empty state
 
 #### Manual
 
-- [ ] 1.7 Chance updates as skins are selected
-- [ ] 1.8 "Use balance" slider contributes to the chance
-- [ ] 1.9 Targets render, with placeholders where art is missing
+- [x] 1.7 Chance updates as skins are selected
+- [x] 1.8 "Use balance" slider contributes to the chance
+- [x] 1.9 Targets render, with placeholders where art is missing
 
 ### Phase 2: The upgrade mechanic
 
