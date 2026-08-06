@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Keydrop Simulator — Inventory</title>
+<style>
+  body {
+    font-family: -apple-system, system-ui, sans-serif;
+    background: #0f1626;
+    color: #e8ecf5;
+    max-width: 720px;
+    margin: 48px auto;
+    padding: 0 16px 64px;
+  }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  p.hint { color: #8a93a8; font-size: 13px; margin-top: 0; }
+  .total-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border: 1px solid #2a3450;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 24px 0;
+  }
+  .total-row .label { color: #8a93a8; font-size: 13px; }
+  .total-row .value { font-size: 28px; font-weight: 700; color: #f0c040; }
+  button {
+    padding: 10px 16px;
+    border-radius: 6px;
+    border: none;
+    background: #f0c040;
+    color: #0f1626;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  button:disabled { opacity: 0.4; cursor: default; }
+  button.sell-all-btn { background: #f0c040; }
+  [data-inv="empty"] {
+    display: none;
+    text-align: center;
+    color: #8a93a8;
+    padding: 48px 0;
+    border: 1px dashed #2a3450;
+    border-radius: 8px;
+  }
+  [data-inv="list"] { display: flex; flex-direction: column; gap: 8px; }
+  .inv-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid #2a3450;
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #131b30;
+  }
+  .inv-item__img {
+    width: 56px;
+    height: 40px;
+    object-fit: contain;
+    background: #0f1626;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .inv-item__body { flex: 1; min-width: 0; }
+  .inv-item__title {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .inv-item__case { font-size: 12px; color: #8a93a8; }
+  .inv-item__price { font-size: 13px; color: #f0c040; font-weight: 700; margin-top: 2px; }
+  .inv-item__action { flex-shrink: 0; }
+  .inv-item__tag {
+    font-size: 11px;
+    color: #8a93a8;
+    border: 1px solid #2a3450;
+    border-radius: 4px;
+    padding: 6px 10px;
+    white-space: nowrap;
+  }
+  button[data-inv="sell-btn"] {
+    background: transparent;
+    color: #f0c040;
+    border: 1px solid #f0c040;
+    padding: 6px 12px;
+  }
+</style>
+</head>
+<body>
+<header style="display:none"></header>
+
+<h1>Keydrop Simulator — Inventory</h1>
+<p class="hint">Everything you've won and haven't sold yet.</p>
+
+<div class="total-row">
+  <div>
+    <div class="label">Total held value</div>
+    <div class="value">$<span data-inv="total">0.00</span></div>
+  </div>
+  <button type="button" class="sell-all-btn" data-inv="sell-all-btn">Sell all</button>
+</div>
+
+<div data-inv="empty">Your inventory is empty.</div>
+<div data-inv="list"></div>
+
+<script src="/keydrop/simulator.js"></script>
+<script>
+(function () {
+  function wallet() { return window.__simWallet; }
+  function art() { return window.__simArt; }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) {
+      return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c];
+    });
+  }
+
+  // Sell/sell-all reuse the exact interceptor path simulator.js patches on
+  // every page (inventory/plan.md Phase 2 contract: "goes through the same
+  // removal path as Phase 1 rather than duplicating the logic") — this page
+  // has no __case, so it relies on resolveEndpoint's literal-fallback tier
+  // rather than the contract-driven one, matching how a caller with no
+  // case-bundle context reaches the same handlers.
+  function sellOne(loserId) {
+    return fetch('/keydrop/skins/Control/sell/' + encodeURIComponent(loserId), { method: 'POST' })
+      .then(function (r) { return r.json(); })
+      .then(render);
+  }
+
+  function sellAll() {
+    return fetch('/keydrop/skins/Control/sell_all', { method: 'POST' })
+      .then(function (r) { return r.json(); })
+      .then(render);
+  }
+
+  function buildRow(item) {
+    var row = document.createElement('div');
+    row.className = 'inv-item';
+    row.setAttribute('data-inv-item', '');
+    row.setAttribute('data-loser-id', item.loser_id);
+
+    var img = document.createElement('img');
+    img.className = 'inv-item__img';
+    img.alt = item.title || '';
+    img.addEventListener('error', function () {
+      img.src = art().placeholderSvg(item);
+    });
+    img.src = item.image || art().placeholderSvg(item);
+
+    var body = document.createElement('div');
+    body.className = 'inv-item__body';
+    body.innerHTML =
+      '<div class="inv-item__title">' + escapeHtml(item.title) + '</div>' +
+      '<div class="inv-item__case">' + escapeHtml(item.caseTitle) + '</div>' +
+      '<div class="inv-item__price">$' + (parseFloat(item.price) || 0).toFixed(2) + '</div>';
+
+    var action = document.createElement('div');
+    action.className = 'inv-item__action';
+    if (item.sellable) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('data-inv', 'sell-btn');
+      btn.textContent = 'Sell';
+      btn.addEventListener('click', function () { sellOne(item.loser_id); });
+      action.appendChild(btn);
+    } else {
+      var tag = document.createElement('span');
+      tag.className = 'inv-item__tag';
+      tag.textContent = 'Not sellable';
+      action.appendChild(tag);
+    }
+
+    row.appendChild(img);
+    row.appendChild(body);
+    row.appendChild(action);
+    return row;
+  }
+
+  function render() {
+    var inv = wallet().getInventory();
+    var listEl = document.querySelector('[data-inv="list"]');
+    var emptyEl = document.querySelector('[data-inv="empty"]');
+    var total = inv.reduce(function (s, it) { return s + (parseFloat(it.price) || 0); }, 0);
+
+    document.querySelector('[data-inv="total"]').textContent = total.toFixed(2);
+
+    listEl.innerHTML = '';
+    if (!inv.length) {
+      emptyEl.style.display = 'block';
+      listEl.style.display = 'none';
+    } else {
+      emptyEl.style.display = 'none';
+      listEl.style.display = '';
+      inv.forEach(function (item) { listEl.appendChild(buildRow(item)); });
+    }
+
+    var anySellable = inv.some(function (it) { return it.sellable; });
+    document.querySelector('[data-inv="sell-all-btn"]').disabled = !anySellable;
+  }
+
+  document.querySelector('[data-inv="sell-all-btn"]').addEventListener('click', sellAll);
+  document.addEventListener('DOMContentLoaded', render);
+})();
+</script>
+</body>
+</html>
