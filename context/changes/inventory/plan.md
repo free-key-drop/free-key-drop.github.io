@@ -202,16 +202,16 @@ Players with an existing balance keep it; the inventory simply starts empty. No 
 
 #### Automated
 
-- [x] 2.1 Page lists exactly the stored instances, duplicates as separate rows
-- [x] 2.2 Total held value equals the sum of stored prices
-- [x] 2.3 Selling from the page credits and removes the row
-- [x] 2.4 Sell-all empties the inventory and credits the total
-- [x] 2.5 Empty inventory renders an empty state
-- [x] 2.6 Missing artwork uses the rarity-card fallback
-- [x] 2.7 Page issues no external network requests
+- [x] 2.1 Page lists exactly the stored instances, duplicates as separate rows — 3da93f1
+- [x] 2.2 Total held value equals the sum of stored prices — 3da93f1
+- [x] 2.3 Selling from the page credits and removes the row — 3da93f1
+- [x] 2.4 Sell-all empties the inventory and credits the total — 3da93f1
+- [x] 2.5 Empty inventory renders an empty state — 3da93f1
+- [x] 2.6 Missing artwork uses the rarity-card fallback — 3da93f1
+- [x] 2.7 Page issues no external network requests — 3da93f1
 
 #### Manual
 
-- [x] 2.8 Holdings legible; duplicates distinguishable
-- [x] 2.9 Total updates immediately on sell
-- [x] 2.10 Usable with hundreds of items
+- [x] 2.8 Holdings legible; duplicates distinguishable — 3da93f1
+- [x] 2.9 Total updates immediately on sell — 3da93f1
+- [x] 2.10 Usable with hundreds of items — 3da93f1
