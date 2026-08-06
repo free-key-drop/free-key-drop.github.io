@@ -583,6 +583,17 @@
     if (/\/skins\/Upgrader\/my_items/.test(url)) return { type: 'upgraderUserSkins' };
     if (/\/skins\/Upgrader\/skins_base/.test(url)) return { type: 'upgraderCatalogue', url: url };
     if (/\/skins\/Upgrader\/upgrade/.test(url)) return { type: 'upgraderUpgrade' };
+    // web/KD/js/app.js's new_message() — called unconditionally on every
+    // en/ page's DOMContentLoaded (`if(LOGIN==1) new_message()`, and LOGIN
+    // is forced to 1), via a plain jQuery $.get with no declared endpoint
+    // table anywhere to route by contract. Not upgrader-specific — it was
+    // simply never caught before because no prior change's fidelity check
+    // happened to abort-and-record every key-drop.com host the way this
+    // one does (verification-harness's own check only counts requests
+    // that fail outright, and this one doesn't). Left unstubbed, it's a
+    // real escape of the offline guarantee (CLAUDE.md rule 2) on all 111
+    // en/ pages, not just this one.
+    if (/\/Help\/new_message/.test(url)) return { type: 'newMessage' };
     return null;
   }
 
@@ -724,6 +735,14 @@
     setBalance(getBalance() + total);
     setInventory(remaining);
     return { status: 200, body: { status: true } };
+  }
+
+  // No unread messages, ever — there's no messaging feature in this
+  // simulator. `data==1` is the only truthy check new_message()'s
+  // callback makes, so any other value (including this bare 0) keeps
+  // `#new_message` hidden, matching a real fresh session.
+  function handleNewMessage() {
+    return { status: 200, body: 0 };
   }
 
   // ── Upgrader (S-08) ─────────────────────────────────────────────────────
@@ -954,6 +973,7 @@
     if (resolved.type === 'upgraderUserSkins') return handleUpgraderUserSkins();
     if (resolved.type === 'upgraderCatalogue') return handleUpgraderCatalogue(resolved.url);
     if (resolved.type === 'upgraderUpgrade') return handleUpgrade(rawBody);
+    if (resolved.type === 'newMessage') return handleNewMessage();
     return null;
   }
 

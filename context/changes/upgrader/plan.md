@@ -200,36 +200,36 @@ No migration. The upgrader reads the existing inventory and wallet and adds no n
 
 #### Automated
 
-- [x] 1.1 Upgrader page loads with the player's inventory listed
-- [x] 1.2 Game-key awards excluded from stakeable skins
-- [x] 1.3 Displayed balance matches `kd_balance`
-- [x] 1.4 Target catalogue non-empty, spanning a wide price range
-- [x] 1.5 No request reaches `key-drop.com`
-- [x] 1.6 Empty inventory shows the page's own empty state
+- [x] 1.1 Upgrader page loads with the player's inventory listed — 438b5a7
+- [x] 1.2 Game-key awards excluded from stakeable skins — 438b5a7
+- [x] 1.3 Displayed balance matches `kd_balance` — 438b5a7
+- [x] 1.4 Target catalogue non-empty, spanning a wide price range — 438b5a7
+- [x] 1.5 No request reaches `key-drop.com` — 438b5a7
+- [x] 1.6 Empty inventory shows the page's own empty state — 438b5a7
 
 #### Manual
 
-- [x] 1.7 Chance updates as skins are selected
-- [x] 1.8 "Use balance" slider contributes to the chance
-- [x] 1.9 Targets render, with placeholders where art is missing
+- [x] 1.7 Chance updates as skins are selected — 438b5a7
+- [x] 1.8 "Use balance" slider contributes to the chance — 438b5a7
+- [x] 1.9 Targets render, with placeholders where art is missing — 438b5a7
 
 ### Phase 2: The upgrade mechanic
 
 #### Automated
 
-- [ ] 2.1 Chance matches the formula across stake/target combinations, including the cap
-- [ ] 2.2 Balance-only, skins-only, and combined stakes all compute correctly
-- [ ] 2.3 A win removes all staked skins and adds one target instance
-- [ ] 2.4 A loss removes all staked skins and adds nothing
-- [ ] 2.5 Staked balance is deducted in both outcomes with correct rounding
-- [ ] 2.6 Below `minMultiplier` is refused with no state change
-- [ ] 2.7 Below `minChance` is refused with no state change
-- [ ] 2.8 Over `maxSelectionCount` is refused
-- [ ] 2.9 Observed win rate matches computed chance within tolerance
-- [ ] 2.10 No attempt sequence increases holdings without a win
+- [x] 2.1 Chance matches the formula across stake/target combinations, including the cap
+- [x] 2.2 Balance-only, skins-only, and combined stakes all compute correctly
+- [x] 2.3 A win removes all staked skins and adds one target instance
+- [x] 2.4 A loss removes all staked skins and adds nothing
+- [x] 2.5 Staked balance is deducted in both outcomes with correct rounding
+- [x] 2.6 Below `minMultiplier` is refused with no state change
+- [x] 2.7 Below `minChance` is refused with no state change
+- [x] 2.8 Over `maxSelectionCount` is refused
+- [x] 2.9 Observed win rate matches computed chance within tolerance
+- [x] 2.10 No attempt sequence increases holdings without a win
 
 #### Manual
 
-- [ ] 2.11 Displayed chance matches outcomes over repeated play
-- [ ] 2.12 Wins and losses visibly settle against the inventory
+- [x] 2.11 Displayed chance matches outcomes over repeated play
+- [x] 2.12 Wins and losses visibly settle against the inventory
 - [ ] 2.13 The upgrader feels equivalent to the real site
