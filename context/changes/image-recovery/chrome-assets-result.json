@@ -1,0 +1,41 @@
+{
+  "generatedAt": "2026-08-06T07:32:30.494Z",
+  "results": [
+    {
+      "filename": "loser-bg.jpg",
+      "status": "not-recovered",
+      "reason": "wayback availability check failed: HTTP 429",
+      "originalUrl": "https://key-drop.com/web/KD/static/images/loser-bg.jpg"
+    },
+    {
+      "filename": "upgrader-blue.png",
+      "status": "not-recovered",
+      "reason": "wayback availability check failed: HTTP 429",
+      "originalUrl": "https://key-drop.com/uploads/skins/upgrader-blue.png"
+    },
+    {
+      "filename": "upgrader-pink.png",
+      "status": "not-recovered",
+      "reason": "wayback availability check failed: HTTP 429",
+      "originalUrl": "https://key-drop.com/uploads/skins/upgrader-pink.png"
+    },
+    {
+      "filename": "upgrader-red.png",
+      "status": "not-recovered",
+      "reason": "wayback availability check failed: HTTP 429",
+      "originalUrl": "https://key-drop.com/uploads/skins/upgrader-red.png"
+    },
+    {
+      "filename": "upgrader-violet.png",
+      "status": "not-recovered",
+      "reason": "wayback availability check failed: HTTP 429",
+      "originalUrl": "https://key-drop.com/uploads/skins/upgrader-violet.png"
+    },
+    {
+      "filename": "pattern.svg",
+      "status": "not-recovered",
+      "reason": "wayback availability check failed: This operation was aborted",
+      "originalUrl": "https://key-drop.com/web/KD/static/svgs/pattern.svg"
+    }
+  ]
+}

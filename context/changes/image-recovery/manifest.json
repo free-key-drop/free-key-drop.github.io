@@ -6,8 +6,8 @@
     "totals": {
       "skinIcon": {
         "distinctReferenced": 972,
-        "onDisk": 776,
-        "missing": 196
+        "onDisk": 972,
+        "missing": 0
       },
       "gameCover": {
         "distinctReferenced": 158,
@@ -17,11 +17,11 @@
     },
     "reconciliation": {
       "totalItemRecords": 2635,
-      "totalItemRecordsMissing_undeduped": 393,
+      "totalItemRecordsMissing_undeduped": 84,
       "totalTopDropRecords": 1790,
       "totalTopDropRecordsMissing_undeduped": 0,
-      "sumUndedupedMissing": 393,
-      "distinctMissingAfterDedup": 238
+      "sumUndedupedMissing": 84,
+      "distinctMissingAfterDedup": 42
     },
     "unnameableCount": 1,
     "dataAnomalyCount": 3
@@ -62,7 +62,7 @@
     {
       "targetPath": "csgo_icons/00/00f579a9ad3e5b9569f692ff0bd79ae2.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Classic Knife | Forest DDPAT",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -167,7 +167,7 @@
     {
       "targetPath": "csgo_icons/01/01a4296264e76cb5e2d0397218b3da6b.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bayonet | Urban Masked",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -187,7 +187,7 @@
     {
       "targetPath": "csgo_icons/01/01cb0ac4a499f786e77113facdddc95e.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "M4A1-S | Briefing",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -734,7 +734,7 @@
     {
       "targetPath": "csgo_icons/05/055ab20474b52e400318bd2f41dc6ae3.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AWP | Gungnir",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -772,7 +772,7 @@
     {
       "targetPath": "csgo_icons/05/05621f5ac109d58d87b7c318f910a49e.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Butterfly Knife | Scorched",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -884,7 +884,7 @@
     {
       "targetPath": "csgo_icons/06/0602811c2326511ab2a538ef86193a4a.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bowie Knife | Scorched",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -929,7 +929,7 @@
     {
       "targetPath": "csgo_icons/06/065d6f2e0cbbb69de65d1348457f949a.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Nomad Knife | Urban Masked",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -949,7 +949,7 @@
     {
       "targetPath": "csgo_icons/06/06a1807a88231b558d1024a2db09a2f1.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ M9 Bayonet | Blue Steel",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -1148,7 +1148,7 @@
     {
       "targetPath": "csgo_icons/07/079a7f05c15ba94a7fbe7410ecc59324.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Skeleton Knife | Safari Mesh",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -1194,7 +1194,7 @@
     {
       "targetPath": "csgo_icons/08/0832f5b1bfc24eb60c1326e95f5b69ce.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ M9 Bayonet | Case Hardened",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -1440,7 +1440,7 @@
     {
       "targetPath": "csgo_icons/0a/0a898464efd04b90466954835bbc5fd5.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Gut Knife | Ultraviolet",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -1511,7 +1511,7 @@
     {
       "targetPath": "csgo_icons/0a/0afc21d851e5f4277b878c47ca42cad0.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "M4A1-S | Welcome to the Jungle",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -1720,7 +1720,7 @@
     {
       "targetPath": "csgo_icons/0b/0bbf70573a4a88505da87f7ca4ce3a5f.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Talon Knife | Crimson Web",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -2010,7 +2010,7 @@
     {
       "targetPath": "csgo_icons/0d/0d4eba2d1f734b27c22de08776204dba.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bloodhound Gloves | Guerrilla",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -2050,7 +2050,7 @@
     {
       "targetPath": "csgo_icons/0d/0de10c2fc6d598b519135874fd493996.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Gut Knife | Crimson Web",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -2121,7 +2121,7 @@
     {
       "targetPath": "csgo_icons/0e/0eded80e3741025afa99fd6b08e398a8.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bayonet | Blue Steel",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -2281,7 +2281,7 @@
     {
       "targetPath": "csgo_icons/10/103f6ba6a67731a48df542db49327ae1.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Hand Wraps | Spruce DDPAT",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -2469,7 +2469,7 @@
     {
       "targetPath": "csgo_icons/11/1146646beab2a83acbb7c66a007471bb.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Flip Knife | Ultraviolet",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -3066,7 +3066,7 @@
     {
       "targetPath": "csgo_icons/14/146da550b5a1a18ceac10ff481a7db22.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "P2000 | Oceanic",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -3111,7 +3111,7 @@
     {
       "targetPath": "csgo_icons/14/14c21ec965392c7a2453727a58e5e75f.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Specialist Gloves | Crimson Web",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -3723,7 +3723,7 @@
     {
       "targetPath": "csgo_icons/18/18ef65f7ce8c68e9d51ca06d1af5aef1.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ M9 Bayonet | Rust Coat",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -4232,7 +4232,7 @@
     {
       "targetPath": "csgo_icons/1a/1a7b48cbf77ba0d321666712e51df8b2.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bowie Knife | Case Hardened",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -4715,7 +4715,7 @@
     {
       "targetPath": "csgo_icons/1c/1c941d877e7464fdcc10758c9bf6c6ba.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Huntsman Knife | Night",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -4897,7 +4897,7 @@
     {
       "targetPath": "csgo_icons/1e/1e6ce5dab483abddd7f0511165cea35c.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "USP-S | Royal Blue",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -5058,7 +5058,7 @@
     {
       "targetPath": "csgo_icons/20/20c54ec3660a46d9eed5e94a7a13db35.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "M4A1-S | Master Piece",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -5314,7 +5314,7 @@
     {
       "targetPath": "csgo_icons/22/229c7dafcc7f430765352b8908e69172.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Sport Gloves | Hedge Maze",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -5501,7 +5501,7 @@
     {
       "targetPath": "csgo_icons/23/23af3211db2baa1b1c77700576eabce4.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Butterfly Knife | Slaughter",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -5521,7 +5521,7 @@
     {
       "targetPath": "csgo_icons/23/23f96fc163579885d2358ca9bd14fb95.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "XM1014 | Incinegator",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -5636,7 +5636,7 @@
     {
       "targetPath": "csgo_icons/25/25651ecb6a45e352f2329f202fd71722.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Driver Gloves | Diamondback",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -6021,7 +6021,7 @@
     {
       "targetPath": "csgo_icons/26/261d2397908c56a0bc45e3e23975ded8.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bloodhound Gloves | Snakebite",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -6189,7 +6189,7 @@
     {
       "targetPath": "csgo_icons/27/273399f3edbcc3d2d5418b72d46ad2f8.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Souvenir MP5-SD | Lab Rats",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -6302,7 +6302,7 @@
     {
       "targetPath": "csgo_icons/27/27949b13fcb12fdfb4668ec0b655ee6b.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bowie Knife | Blue Steel",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -6783,7 +6783,7 @@
     {
       "targetPath": "csgo_icons/2b/2bc4c98b29f92efa7a9c9f6c8b7ce492.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Gut Knife | Lore",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -6809,7 +6809,7 @@
     {
       "targetPath": "csgo_icons/2c/2c473ea0798e2f9a224edf95938e56b7.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Flip Knife | Blue Steel",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -6829,7 +6829,7 @@
     {
       "targetPath": "csgo_icons/2c/2c577fe8d7c510e05a5a9bbf3fd0eac6.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Gut Knife | Urban Masked",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -7132,7 +7132,7 @@
     {
       "targetPath": "csgo_icons/2e/2e28727dba0ba5d6d8dd1d4e746dbcff.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "USP-S | Para Green",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -7248,7 +7248,7 @@
     {
       "targetPath": "csgo_icons/2f/2f4fc89581909efb12e355347dea2b3f.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "USP-S | Caiman",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -7769,7 +7769,7 @@
     {
       "targetPath": "csgo_icons/31/319f2097514dbc508da1548a1763d79e.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Driver Gloves | Racing Green",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -8087,7 +8087,7 @@
     {
       "targetPath": "csgo_icons/33/33136561fb05b27ff9e00945b7b69fc4.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Butterfly Knife | Night",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -8169,7 +8169,7 @@
     {
       "targetPath": "csgo_icons/33/338071a0f057dc2396a854b9e5c637bd.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "MP9 | Stained Glass",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -8276,7 +8276,7 @@
     {
       "targetPath": "csgo_icons/34/3402efcab1b16d798758e24d0d0d7ba3.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AK-47 | Hydroponic",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -9337,7 +9337,7 @@
     {
       "targetPath": "csgo_icons/3a/3a5e03af7dffde99157fedc495188255.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Survival Knife | Scorched",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -9547,7 +9547,7 @@
     {
       "targetPath": "csgo_icons/3b/3b379123ffc18a96c534c00eba820e7a.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Huntsman Knife | Rust Coat",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -9984,7 +9984,7 @@
     {
       "targetPath": "csgo_icons/3e/3e16f62df01aa17881c744553840ed9f.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ M9 Bayonet | Stained",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -10035,7 +10035,7 @@
     {
       "targetPath": "csgo_icons/3e/3e3f397b64b7c7b7b06ed3ca93c74c15.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "G3SG1 | The Executioner",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -10292,7 +10292,7 @@
     {
       "targetPath": "csgo_icons/3f/3fd5a1f9de2d3e4f712bcb0aedeb2ec7.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Survival Knife | Case Hardened",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -10344,7 +10344,7 @@
     {
       "targetPath": "csgo_icons/40/402f00bb9d81a27285a360f0afa288f4.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ M9 Bayonet | Safari Mesh",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -10889,7 +10889,7 @@
     {
       "targetPath": "csgo_icons/43/439474b21c8dda868de3e336eb8cf6b8.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Galil AR | Rocket Pop",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -11023,7 +11023,7 @@
     {
       "targetPath": "csgo_icons/44/44ddc78de1d53cdd04a6be56ee25de5d.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Desert Eagle | Midnight Storm",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -11673,7 +11673,7 @@
     {
       "targetPath": "csgo_icons/48/48613fcf17e37fbee45c3e89102a4504.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bayonet | Rust Coat",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -11720,7 +11720,7 @@
     {
       "targetPath": "csgo_icons/48/489bcda1180e3ecfe6634a2e5cc4cb21.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ M9 Bayonet | Night",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -11880,7 +11880,7 @@
     {
       "targetPath": "csgo_icons/4a/4a12f82b8a289a34b954b3e41959ce6a.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Survival Knife | Urban Masked",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -12045,7 +12045,7 @@
     {
       "targetPath": "csgo_icons/4b/4b9289884878fe958d651ff8abf91ef8.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "SG 553 | Integrale",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -12340,7 +12340,7 @@
     {
       "targetPath": "csgo_icons/4c/4c81f4ef5e9abbf90d23025a149c8c6d.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AUG | Flame Jörmungandr",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -12628,7 +12628,7 @@
     {
       "targetPath": "csgo_icons/4d/4d766dc424b7e85dde46314bd773048a.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Hand Wraps | Cobalt Skulls",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -12908,7 +12908,7 @@
     {
       "targetPath": "csgo_icons/52/5280840d6953d415cfd22cde0ac77df9.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bloodhound Gloves | Bronzed",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -13150,7 +13150,7 @@
     {
       "targetPath": "csgo_icons/53/534dbbdefef288fa7e8bea23e5271b1d.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ M9 Bayonet | Urban Masked",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -13190,7 +13190,7 @@
     {
       "targetPath": "csgo_icons/53/53b16e871b5ae595aade878f696bb220.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Flip Knife | Boreal Forest",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -13310,7 +13310,7 @@
     {
       "targetPath": "csgo_icons/54/5440f73a796eb8b10cbcd3201c4a71cb.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Paracord Knife | Urban Masked",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -13356,7 +13356,7 @@
     {
       "targetPath": "csgo_icons/54/54a0b287bc5069c11a2fb5b8b2aea44b.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Karambit | Scorched",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -13441,7 +13441,7 @@
     {
       "targetPath": "csgo_icons/54/54e470219572d46de484d82ea2484b1c.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Hand Wraps | Slaughter",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -13638,7 +13638,7 @@
     {
       "targetPath": "csgo_icons/57/575665cc937788cfe6a0d33604816e57.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "FAMAS | Pulse",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -13909,7 +13909,7 @@
     {
       "targetPath": "csgo_icons/59/59364d9989ff3d98ec7d148e22cc7bcc.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Driver Gloves | Crimson Weave",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -14019,7 +14019,7 @@
     {
       "targetPath": "csgo_icons/59/59c03cd824c67c15cc6dbc0abd8e88d6.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "M4A4 | 龍王",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -14055,7 +14055,7 @@
     {
       "targetPath": "csgo_icons/59/59c5a32608e0f42c63e5ca1a16c45f9b.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Specialist Gloves | Forest DDPAT",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -14185,7 +14185,7 @@
     {
       "targetPath": "csgo_icons/5b/5bab3cda3939b795954134b86a3b4b5a.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Hand Wraps | Overprint",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -14205,7 +14205,7 @@
     {
       "targetPath": "csgo_icons/5b/5bb1d773e9bb3b1ae668889bcd2dc8ad.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Huntsman Knife | Case Hardened",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -14495,7 +14495,7 @@
     {
       "targetPath": "csgo_icons/5c/5cfd713f050f4d2112c2748904651140.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Stiletto Knife | Rust Coat",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -14515,7 +14515,7 @@
     {
       "targetPath": "csgo_icons/5d/5d2d005d5f5accac54b8ffa89e44a88a.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bowie Knife | Damascus Steel",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -14717,7 +14717,7 @@
     {
       "targetPath": "csgo_icons/5e/5e94cc89afeead5192543f710c2e7f94.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "USP-S | Check Engine",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -14912,7 +14912,7 @@
     {
       "targetPath": "csgo_icons/60/600b8e41db8e14920ad8aa270b61da4d.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AK-47 | Jaguar",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -15332,7 +15332,7 @@
     {
       "targetPath": "csgo_icons/62/62fa4c6525cdded490a3c5da89db0ff9.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Karambit | Autotronic",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -16036,7 +16036,7 @@
     {
       "targetPath": "csgo_icons/65/654db46b5f26636c38b847ddb1514c49.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AK-47 | X-Ray",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -16235,7 +16235,7 @@
     {
       "targetPath": "csgo_icons/66/662bdf0393839c75bd0648bf907e8575.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Specialist Gloves | Buckshot",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -16552,7 +16552,7 @@
     {
       "targetPath": "csgo_icons/66/66fedad42d7ecdafd7bd46e9a8baf2cc.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Survival Knife | Safari Mesh",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -16688,7 +16688,7 @@
     {
       "targetPath": "csgo_icons/68/68d9c6170311f1ccc898eede9fa591bc.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Hand Wraps | Leather",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -17273,7 +17273,7 @@
     {
       "targetPath": "csgo_icons/6c/6c252d5b175be7568484a19ff105fd67.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bowie Knife | Crimson Web",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -17498,7 +17498,7 @@
     {
       "targetPath": "csgo_icons/6e/6e116b77e9429a32ce5220cafa5c94e7.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Nova | Hyper Beast",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -17854,7 +17854,7 @@
     {
       "targetPath": "csgo_icons/6f/6f94ae6e9798b089baa6e4f6bd7e8d37.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "USP-S | The Traitor",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -18163,7 +18163,7 @@
     {
       "targetPath": "csgo_icons/71/71a22cda05bdcff3a006c8f0b6f75cd4.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Falchion Knife | Night",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -18203,7 +18203,7 @@
     {
       "targetPath": "csgo_icons/72/7230c4798f466f2018bad2478feab008.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Moto Gloves | Transport",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -18724,7 +18724,7 @@
     {
       "targetPath": "csgo_icons/74/74e0fed354eac74378e1442880655319.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Karambit | Stained",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -18744,7 +18744,7 @@
     {
       "targetPath": "csgo_icons/75/7548a1189d337dc7392f23afe9e95741.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bowie Knife | Forest DDPAT",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -18774,7 +18774,7 @@
     {
       "targetPath": "csgo_icons/75/7576cf71aee5c305cd6029b038f09f9d.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "USP-S | Blueprint",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -18804,7 +18804,7 @@
     {
       "targetPath": "csgo_icons/75/757d0451d2a9f7e4993cf86590dbc30a.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "G3SG1 | Flux",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -18935,7 +18935,7 @@
     {
       "targetPath": "csgo_icons/76/764569c1f87581baf231767188eefdda.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Glock-18 | Night",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -19146,7 +19146,7 @@
     {
       "targetPath": "csgo_icons/77/7720f559c4d32ab82f1ccc37ed2062fb.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Huntsman Knife | Crimson Web",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -19320,7 +19320,7 @@
     {
       "targetPath": "csgo_icons/78/780b30adb988e51ca232dc9942e32620.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Specialist Gloves | Crimson Kimono",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -19400,7 +19400,7 @@
     {
       "targetPath": "csgo_icons/78/78dd22175054ebb576367ff74ceef3b6.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "M4A4 | Jungle Tiger",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -19546,7 +19546,7 @@
     {
       "targetPath": "csgo_icons/7a/7a2fd1c40950df81e29dfa3a886ca248.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Butterfly Knife | Forest DDPAT",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -19635,7 +19635,7 @@
     {
       "targetPath": "csgo_icons/7a/7a62ee1755cfba72b8f77816c939c958.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Navaja Knife | Blue Steel",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -19699,7 +19699,7 @@
     {
       "targetPath": "csgo_icons/7a/7ab3e43e198fa0126626be54880cdc97.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Hand Wraps | Arboreal",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -19945,7 +19945,7 @@
     {
       "targetPath": "csgo_icons/7b/7b9bfbf3cbd9c0caa32f7cb600fe3893.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Hydra Gloves | Case Hardened",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -20002,7 +20002,7 @@
     {
       "targetPath": "csgo_icons/7b/7bf20a8c48d38d3e05ec7030597ebeab.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Flip Knife | Crimson Web",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -20558,7 +20558,7 @@
     {
       "targetPath": "csgo_icons/7e/7e3a4189bdbe437e6c1484cac9736f93.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Galil AR | Orange DDPAT",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -20677,7 +20677,7 @@
     {
       "targetPath": "csgo_icons/7f/7f3cb831b0c380ce67e0d6f0edff15aa.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "SSG 08 | Bloodshot",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -20731,7 +20731,7 @@
     {
       "targetPath": "csgo_icons/7f/7f4c0ad33acbd0682384f7c8d8b6ffdf.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Butterfly Knife | Stained",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -21394,7 +21394,7 @@
     {
       "targetPath": "csgo_icons/82/82f0687cf1c451211d1cc9ab6562d7fd.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Sport Gloves | Superconductor",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -21430,7 +21430,7 @@
     {
       "targetPath": "csgo_icons/83/8320840e4c98d9317f87c3562a5da2be.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "M4A4 | Radiation Hazard",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -21599,7 +21599,7 @@
     {
       "targetPath": "csgo_icons/83/83fc5d4d79f38aa3c6e32c596c17247c.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "P90 | Death by Kitty",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -21637,7 +21637,7 @@
     {
       "targetPath": "csgo_icons/84/843546c017728f560a012eb6f21717a3.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Moto Gloves | Spearmint",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -21693,7 +21693,7 @@
     {
       "targetPath": "csgo_icons/85/851a08d517a7f2855ee6f5cd8151ddc9.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Karambit | Night",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -21758,7 +21758,7 @@
     {
       "targetPath": "csgo_icons/86/864c2df9a44e1d7430a42d24a49ac1d4.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ M9 Bayonet | Boreal Forest",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -21778,7 +21778,7 @@
     {
       "targetPath": "csgo_icons/86/86884a3c79cef239d41af24f4629e245.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Specialist Gloves | Mogul",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -21798,7 +21798,7 @@
     {
       "targetPath": "csgo_icons/86/86e631e4e02dac94fc9c9673edc986ff.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AWP | Sun in Leo",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -22261,7 +22261,7 @@
     {
       "targetPath": "csgo_icons/8a/8a05a363f3b15e678b65d377737187ab.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Huntsman Knife | Blue Steel",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -22301,7 +22301,7 @@
     {
       "targetPath": "csgo_icons/8b/8b12f5d10e30be80ec2d4d6c3918a45a.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Karambit | Ultraviolet",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -22468,7 +22468,7 @@
     {
       "targetPath": "csgo_icons/8b/8ba69464027e2b78a03816e8d323848c.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "USP-S | Forest Leaves",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -22556,7 +22556,7 @@
     {
       "targetPath": "csgo_icons/8c/8c13b77577e48a2f31186e55bf59f352.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Skeleton Knife | Urban Masked",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -22947,7 +22947,7 @@
     {
       "targetPath": "csgo_icons/8d/8d4ac2729f9e7ec46bd29eb9785e2d29.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AWP | Containment Breach",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -23064,7 +23064,7 @@
     {
       "targetPath": "csgo_icons/8d/8d8add6e76a4668d469408caf0d793ab.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bowie Knife | Night",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -23084,7 +23084,7 @@
     {
       "targetPath": "csgo_icons/8e/8e0761ac6f89cc95cc4f3979ebfee606.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Huntsman Knife | Scorched",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -23422,7 +23422,7 @@
     {
       "targetPath": "csgo_icons/92/9264345a1fefcb8d8d4ae592f6b8597e.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "USP-S | Stainless",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -23806,7 +23806,7 @@
     {
       "targetPath": "csgo_icons/95/956c5bec29a8f1bcf23425ab800b7064.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Nomad Knife | Boreal Forest",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -23926,7 +23926,7 @@
     {
       "targetPath": "csgo_icons/96/9604836961100889ce1e48cdb246b59d.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "M4A4 | Tornado",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -23946,7 +23946,7 @@
     {
       "targetPath": "csgo_icons/96/961bdc8cde69c41adf7562214eb64840.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ M9 Bayonet | Scorched",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -24030,7 +24030,7 @@
     {
       "targetPath": "csgo_icons/97/9710f900583153e728c7c27b429818f4.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Shadow Daggers | Crimson Web",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -24146,7 +24146,7 @@
     {
       "targetPath": "csgo_icons/97/97707c4600fc97decdac711ca8a2caa1.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Sport Gloves | Vice",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -24439,7 +24439,7 @@
     {
       "targetPath": "csgo_icons/98/982c5072ab2cb0cc40f4978b31cbb4b9.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Moto Gloves | Cool Mint",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -24519,7 +24519,7 @@
     {
       "targetPath": "csgo_icons/99/9944d6ac848466a1a3636f4aa77b125e.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Nova | Bloomstick",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -24570,7 +24570,7 @@
     {
       "targetPath": "csgo_icons/99/998729c04937df9cbfb7d7ce59f200fd.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "P90 | Nostalgia",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -25165,7 +25165,7 @@
     {
       "targetPath": "csgo_icons/9b/9bc3933b769d2a45393b4f5995e74d08.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bayonet | Ultraviolet",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -25555,7 +25555,7 @@
     {
       "targetPath": "csgo_icons/9d/9df28cf84782bf2cd623370986306c6d.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Navaja Knife | Stained",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -25581,7 +25581,7 @@
     {
       "targetPath": "csgo_icons/9e/9e097c63fc6a9917a2cec23c41074e18.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Survival Knife | Boreal Forest",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -25601,7 +25601,7 @@
     {
       "targetPath": "csgo_icons/9e/9e6887838fb495e046eef26d0c3205ee.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Stiletto Knife | Safari Mesh",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -25621,7 +25621,7 @@
     {
       "targetPath": "csgo_icons/9e/9e69c338a4b3d567da4c4cb93da7253e.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Huntsman Knife | Safari Mesh",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -26274,7 +26274,7 @@
     {
       "targetPath": "csgo_icons/a1/a102b27f90f5e07c88c8e8feb09523c8.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AK-47 | Black Laminate",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -26428,7 +26428,7 @@
     {
       "targetPath": "csgo_icons/a2/a2a4392aef94a5553f710b3f3ce9c6e1.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bayonet | Night",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -26448,7 +26448,7 @@
     {
       "targetPath": "csgo_icons/a3/a32723635bfef2b7c0b680f13925a9d6.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Huntsman Knife | Stained",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -26643,7 +26643,7 @@
     {
       "targetPath": "csgo_icons/a3/a3c81c44f62e612f2e6cfe8706daeeb0.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Sport Gloves | Omega",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -26813,7 +26813,7 @@
     {
       "targetPath": "csgo_icons/a4/a4dd1e2fb8c8afa02ce42060b3315dc3.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Huntsman Knife | Slaughter",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -26833,7 +26833,7 @@
     {
       "targetPath": "csgo_icons/a4/a4ebcdb6d8346af1f51568bec3619f85.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "M4A4 | In Living Color",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -27135,7 +27135,7 @@
     {
       "targetPath": "csgo_icons/a6/a6473d6e1d4b14a694ae7ea315bb828b.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Skeleton Knife | Forest DDPAT",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -27768,7 +27768,7 @@
     {
       "targetPath": "csgo_icons/aa/aac90ba0a3c38663b71290df87e7dc20.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Nomad Knife | Blue Steel",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -28422,7 +28422,7 @@
     {
       "targetPath": "csgo_icons/b3/b32a96bc2d1bb7bad4b8eb3a7ebcf38e.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Nomad Knife | Case Hardened",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -28573,7 +28573,7 @@
     {
       "targetPath": "csgo_icons/b3/b3b3f42cf80e10ec32a8a61fa0a91dd7.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Paracord Knife | Stained",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -29104,7 +29104,7 @@
     {
       "targetPath": "csgo_icons/b5/b59721cb5ed212e83cdbe9c1a7c5c9d1.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Dual Berettas | Cobra Strike",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -29169,7 +29169,7 @@
     {
       "targetPath": "csgo_icons/b6/b6dc749a966c0e1072e3739f118c784b.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bloodhound Gloves | Charred",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -29313,7 +29313,7 @@
     {
       "targetPath": "csgo_icons/b7/b7f39e82283d5127872689a996e5a1dd.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Skeleton Knife | Stained",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -29372,7 +29372,7 @@
     {
       "targetPath": "csgo_icons/b8/b880e96285615d959bf9789653087e8c.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Flip Knife | Rust Coat",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -29570,7 +29570,7 @@
     {
       "targetPath": "csgo_icons/b9/b9b14af88f98f40e1cc6fa9d33df6be1.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Huntsman Knife | Forest DDPAT",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -29590,7 +29590,7 @@
     {
       "targetPath": "csgo_icons/b9/b9db512f03787854b31bf2f2819182b1.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Hydra Gloves | Rattler",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -29762,7 +29762,7 @@
     {
       "targetPath": "csgo_icons/bc/bc0fdb9493ca03bbf80b2b8cb36f3e56.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Sport Gloves | Arid",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -29986,7 +29986,7 @@
     {
       "targetPath": "csgo_icons/be/bedacdc90b52e3ef9095c861013e9f2e.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AK-47 | Redline",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -30083,7 +30083,7 @@
     {
       "targetPath": "csgo_icons/bf/bfa9eb479fb616ad37abb7f4e362384e.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Huntsman Knife | Boreal Forest",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -30223,7 +30223,7 @@
     {
       "targetPath": "csgo_icons/c0/c08275849c877832e3b76e2e680ccbd1.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Sport Gloves | Amphibious",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -30515,7 +30515,7 @@
     {
       "targetPath": "csgo_icons/c1/c1a9d0f2e6edd7a4df7cf23b2a58a701.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "MAC-10 | Stalker",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -31069,7 +31069,7 @@
     {
       "targetPath": "csgo_icons/c3/c352187aafc40913aeebcabcec14e7af.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Hand Wraps | Badlands",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -31627,7 +31627,7 @@
     {
       "targetPath": "csgo_icons/c5/c57ffe4c4df07d380657f0bfd7c566de.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AK-47 | Jungle Spray",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -31672,7 +31672,7 @@
     {
       "targetPath": "csgo_icons/c6/c65c726bcf71556073017b18e462fbae.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Glock-18 | Reactor",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -31815,7 +31815,7 @@
     {
       "targetPath": "csgo_icons/c6/c6a609517b34a67f0c461fe4257474fb.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AK-47 | Jet Set",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -31986,7 +31986,7 @@
     {
       "targetPath": "csgo_icons/c7/c7566150edaf333ffaa3e55c6701f963.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Flip Knife | Night",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -32006,7 +32006,7 @@
     {
       "targetPath": "csgo_icons/c7/c7701bbd020ccc6b1afee31a51744a17.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Specialist Gloves | Foundation",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -32459,7 +32459,7 @@
     {
       "targetPath": "csgo_icons/c8/c88edb89aabba8d550b5ea4be6f7c23b.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Butterfly Knife | Crimson Web",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -32589,7 +32589,7 @@
     {
       "targetPath": "csgo_icons/c9/c909644c911f2bc0546eaacc1f6ef5ed.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "M4A4 | Royal Paladin",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -32651,7 +32651,7 @@
     {
       "targetPath": "csgo_icons/c9/c9770f9b53a9f6d0509066fb5d060795.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "MAC-10 | Graven",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -32671,7 +32671,7 @@
     {
       "targetPath": "csgo_icons/c9/c97eedc0657596c602ae26e530ee6084.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Glock-18 | Sand Dune",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -32759,7 +32759,7 @@
     {
       "targetPath": "csgo_icons/ca/ca219fb2d617a240e2316cc371c76a53.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "M4A4 | Faded Zebra",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -33334,7 +33334,7 @@
     {
       "targetPath": "csgo_icons/ce/ce6627cadf257b6464981b6fbb31545e.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bowie Knife | Urban Masked",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -33354,7 +33354,7 @@
     {
       "targetPath": "csgo_icons/ce/cebc2bbd88d44658b54d596a27e14cab.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AUG | Fleet Flock",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -33411,7 +33411,7 @@
     {
       "targetPath": "csgo_icons/d0/d040ea806af46bda5b2d6e9a70cab4f8.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Moto Gloves | Polygon",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -34386,7 +34386,7 @@
     {
       "targetPath": "csgo_icons/d4/d46ac0cc854d83fbec9c1b12dc4b88c5.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "XM1014 | Oxide Blaze",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -34485,7 +34485,7 @@
     {
       "targetPath": "csgo_icons/d5/d520662b3a11647160a6d59a1292841a.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AWP | Dragon Lore",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -34762,7 +34762,7 @@
     {
       "targetPath": "csgo_icons/d6/d6123338ab0007d5de5fe9367af9fc14.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Flip Knife | Freehand",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -35087,7 +35087,7 @@
     {
       "targetPath": "csgo_icons/d9/d93526f630b1e92992f2fbc070ec56f4.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Sport Gloves | Bronze Morph",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -35736,7 +35736,7 @@
     {
       "targetPath": "csgo_icons/dd/dd1389a567771e7869de2bb09aec8808.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Gut Knife | Rust Coat",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -36003,7 +36003,7 @@
     {
       "targetPath": "csgo_icons/dd/dda393aa1eff0a07855f6f6fe5240653.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Falchion Knife | Boreal Forest",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -36311,7 +36311,7 @@
     {
       "targetPath": "csgo_icons/df/df14311fb3699c2b254a53449a3b2cd1.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Sawed-Off | Devourer",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -36342,7 +36342,7 @@
     {
       "targetPath": "csgo_icons/df/df4ec75c0b57a4ee260385c8d395c563.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Butterfly Knife | Urban Masked",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -36389,7 +36389,7 @@
     {
       "targetPath": "csgo_icons/df/df76fd00ffae9d7e05d08ca20bc007a6.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Paracord Knife | Crimson Web",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -36522,7 +36522,7 @@
     {
       "targetPath": "csgo_icons/e0/e0482832f5ac1f41a646a8a58b28abbf.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AK-47 | Wild Lotus",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -36605,7 +36605,7 @@
     {
       "targetPath": "csgo_icons/e0/e0b410db35669145c29d5e2401be6a6f.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AK-47 | Predator",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -36692,7 +36692,7 @@
     {
       "targetPath": "csgo_icons/e1/e1ac4dcab3b867491553fa5906595cba.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ M9 Bayonet | Forest DDPAT",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -36716,7 +36716,7 @@
     {
       "targetPath": "csgo_icons/e1/e1b283a60d1d2159044e5e1f3767f2c6.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Driver Gloves | Lunar Weave",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -37440,7 +37440,7 @@
     {
       "targetPath": "csgo_icons/e7/e74a63f697fb29a6ecbc8979b39df7d9.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "P250 | Undertow",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -37928,7 +37928,7 @@
     {
       "targetPath": "csgo_icons/e8/e8b12632a865730c53778403efdf6950.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Paracord Knife | Forest DDPAT",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -38105,7 +38105,7 @@
     {
       "targetPath": "csgo_icons/e9/e99b7421c069e1993adcf4c9ef6ca283.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Glock-18 | Groundwater",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -38175,7 +38175,7 @@
     {
       "targetPath": "csgo_icons/ea/eab32332c1da5ae8d95164516105ac47.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bayonet | Scorched",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -38215,7 +38215,7 @@
     {
       "targetPath": "csgo_icons/eb/eb941898f0933209d3250c798f6822d8.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Gut Knife | Stained",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -38394,7 +38394,7 @@
     {
       "targetPath": "csgo_icons/ec/ec3fba6338d7e4cac3408ea3d9b312c2.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Skeleton Knife | Case Hardened",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -38414,7 +38414,7 @@
     {
       "targetPath": "csgo_icons/ec/ec4d65438e44b6060c74f0886319200d.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bayonet | Stained",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -38725,7 +38725,7 @@
     {
       "targetPath": "csgo_icons/ed/edcedb6149e10e760c8b53f96eb4fc2a.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Moto Gloves | Eclipse",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -38961,7 +38961,7 @@
     {
       "targetPath": "csgo_icons/ef/ef6f312e4edc1d44e15d2f0415d8b49c.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AUG | Momentum",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -39280,7 +39280,7 @@
     {
       "targetPath": "csgo_icons/f1/f1e44822f4a287b8bef9e8a5f605d60c.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Flip Knife | Case Hardened",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -39459,7 +39459,7 @@
     {
       "targetPath": "csgo_icons/f3/f382b652a064a987ea9ca13492a7e639.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AK-47 | Red Laminate",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -39953,7 +39953,7 @@
     {
       "targetPath": "csgo_icons/f7/f7585602977f0c5954e4eaccd80479c1.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Hand Wraps | Duct Tape",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -40151,7 +40151,7 @@
     {
       "targetPath": "csgo_icons/f7/f7e66e921d648a5d82b9d320aa18c024.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Shadow Daggers | Case Hardened",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -40181,7 +40181,7 @@
     {
       "targetPath": "csgo_icons/f8/f83e94ea3e92934dd66c5e79a1a85d34.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "G3SG1 | Black Sand",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -40201,7 +40201,7 @@
     {
       "targetPath": "csgo_icons/f8/f85fc68549cc657cfb6a585c9c9cbe6b.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Karambit | Urban Masked",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -40285,7 +40285,7 @@
     {
       "targetPath": "csgo_icons/f9/f9b9f74c85caf9b0b327f05c346f4dcc.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Tec-9 | Fubar",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -40525,7 +40525,7 @@
     {
       "targetPath": "csgo_icons/fa/fac6485df3ad95180e579f01db8f2b89.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Shadow Daggers | Scorched",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -40811,7 +40811,7 @@
     {
       "targetPath": "csgo_icons/fb/fbaecf3d44d14ce1ce55eba2f5e6541b.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Skeleton Knife | Boreal Forest",
       "fullTitleAmbiguous": false,
       "wear": "Battle-Scarred",
@@ -40857,7 +40857,7 @@
     {
       "targetPath": "csgo_icons/fb/fbd9695826194daaad664aeaf219c071.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Flip Knife | Damascus Steel",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -41077,7 +41077,7 @@
     {
       "targetPath": "csgo_icons/fc/fc518bb1c3436df0bd6d974b544bedbb.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Butterfly Knife | Boreal Forest",
       "fullTitleAmbiguous": false,
       "wear": "Well-Worn",
@@ -41117,7 +41117,7 @@
     {
       "targetPath": "csgo_icons/fc/fc7c1daf7f04508b02e46a5913e3c45b.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Moto Gloves | Turtle",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",
@@ -41445,7 +41445,7 @@
     {
       "targetPath": "csgo_icons/ff/ffabc1279e454551832518a88c5205bd.png",
       "assetClass": "skin-icon",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "★ Bowie Knife | Safari Mesh",
       "fullTitleAmbiguous": false,
       "wear": "Field-Tested",

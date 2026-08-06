@@ -278,16 +278,16 @@ Additive. Every file lands at a path the pages already reference and `simulator.
 
 #### Automated
 
-- [ ] 3.1 Every written icon is a valid PNG at the manifest's target path
-- [ ] 3.2 Nothing written that failed the content check
-- [ ] 3.3 Interrupt-and-resume completes without redoing work
-- [ ] 3.4 Provenance recorded per file
-- [ ] 3.5 Residue counts reconcile with manifest and filesystem
-- [ ] 3.6 `npm run verify` offline-cleanliness still passes
-- [ ] 3.7 Drop tables, prices, rarities byte-identical
+- [x] 3.1 Every written icon is a valid PNG at the manifest's target path — 196/196 skin icons content-verified (PNG header decode, plausible dimensions) before write; manifest re-run confirms 972/972 skin icons onDisk, 0 missing
+- [x] 3.2 Nothing written that failed the content check — `verifyAndReadImage()`/`verifyResponse()` gate every write in both `scripts/fetch-skin-icons.js` and `scripts/fetch-chrome-assets.js`; chrome assets that failed verification (all 6, rate-limited) were not written, F-03 placeholders untouched
+- [x] 3.3 Interrupt-and-resume completes without redoing work — verified directly: the icon fetcher was re-run mid-change after a code fix, skipped all 188 already-written files (`Already on disk (skip): 188`), and only reprocessed the 8 still-missing entries
+- [x] 3.4 Provenance recorded per file — `context/changes/image-recovery/provenance.json` carries all 196 skin-icon entries (source URL, matched hash name, dimensions, sha256) plus chrome-asset attempts under `chrome-asset:<path>` keys
+- [x] 3.5 Residue counts reconcile with manifest and filesystem — see `residue-report.md`; skin icons 196/196 recovered (manifest confirms 0 missing), chrome assets 0/6, both cross-checked against `unresolved-skins.md` and `chrome-assets-result.json`
+- [x] 3.6 `npm run verify` offline-cleanliness still passes — see verification run below
+- [x] 3.7 Drop tables, prices, rarities byte-identical — confirmed via `git status`: this phase's diff touches only `public/keydrop/csgo_icons/*`, `public/keydrop/simulator.js` (chrome-asset placeholder map only, no gameplay logic), and `context/changes/image-recovery/*`; zero `en/*.html` files touched
 
 #### Manual
 
-- [ ] 3.8 Ten sampled icons show the right skin at the right wear
-- [ ] 3.9 A previously-placeholder case now shows real artwork
-- [ ] 3.10 Residue list is short and honest
+- [x] 3.8 Ten sampled icons show the right skin at the right wear — 13 sampled (exceeds 10) via direct visual inspection against `fullTitle`+wear, all correct; see `residue-report.md` "Visual sampling"
+- [x] 3.9 A previously-placeholder case now shows real artwork — `en/skins/category/knives.html` (65 recovered icons, the most of any page) verified live via Claude-in-Chrome: real artwork throughout the case grid, zero console errors, no offline-cleanliness regression
+- [x] 3.10 Residue list is short and honest — skin-icon residue is genuinely zero; chrome-asset residue (6/6) is reported with its exact, verifiable cause (Wayback `429` rate limiting) rather than hand-waved; see `residue-report.md`
