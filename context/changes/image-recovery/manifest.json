@@ -11,17 +11,17 @@
       },
       "gameCover": {
         "distinctReferenced": 158,
-        "onDisk": 6,
-        "missing": 152
+        "onDisk": 116,
+        "missing": 42
       }
     },
     "reconciliation": {
       "totalItemRecords": 2635,
-      "totalItemRecordsMissing_undeduped": 601,
+      "totalItemRecordsMissing_undeduped": 393,
       "totalTopDropRecords": 1790,
       "totalTopDropRecordsMissing_undeduped": 0,
-      "sumUndedupedMissing": 601,
-      "distinctMissingAfterDedup": 348
+      "sumUndedupedMissing": 393,
+      "distinctMissingAfterDedup": 238
     },
     "unnameableCount": 1,
     "dataAnomalyCount": 3
@@ -41525,7 +41525,7 @@
     {
       "targetPath": "images/games/0007e65e8933d5dd45504ee1cfaf72ee.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "The Medium",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -41545,7 +41545,7 @@
     {
       "targetPath": "images/games/011de74b36086818baa4d8ec4bc54bdb.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "KNIGHTS AND MERCHANTS",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -41565,7 +41565,7 @@
     {
       "targetPath": "images/games/0140a9a80b5fd4e06057edf6d61454e8.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Sid Meier's Civilization III Complete",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -41655,7 +41655,7 @@
     {
       "targetPath": "images/games/02ff883c1db737ae5a67401309bd7d07.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Battlefield V",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -41681,7 +41681,7 @@
     {
       "targetPath": "images/games/0722adde4cc1f639cd82b115efe3fe88.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Planets Under Attack",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -41719,7 +41719,7 @@
     {
       "targetPath": "images/games/0856dc6fc7861f83c5641e64c93b3690.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Deep Sorrow",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -41739,7 +41739,7 @@
     {
       "targetPath": "images/games/0921bcfcc394b19f389f3b6ba904c7db.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Iron Sky Invasion",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -41759,7 +41759,7 @@
     {
       "targetPath": "images/games/0b3e12be95c5db5fd9620a8250720348.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Whispering Willows",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -41779,7 +41779,7 @@
     {
       "targetPath": "images/games/0d9502cdf1d41d91d89d31f2cc58568f.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Jane Angel: Templar Mystery",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -41799,7 +41799,7 @@
     {
       "targetPath": "images/games/0dd331417af3bc24cb0b8c6b20ebc48f.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Resident Evil Village",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -41831,7 +41831,7 @@
     {
       "targetPath": "images/games/0e2ebc5749d95fb8808a834c4b70ea87.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "MouseCraft",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -41857,7 +41857,7 @@
     {
       "targetPath": "images/games/0f711ffaef640c167e548409f8be39d2.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Target speed",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -41897,7 +41897,7 @@
     {
       "targetPath": "images/games/168c435f9a059ddd5ffb1062e4f385cc.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "AXYOS: Battlecards",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -41917,7 +41917,7 @@
     {
       "targetPath": "images/games/18fa2da319b938a7937a83687eb7f21e.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "War Heroes: Invasion",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -41937,7 +41937,7 @@
     {
       "targetPath": "images/games/19cf3f896928b75c276dda6cfd787516.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Assassin's Creed Valhalla",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -41963,7 +41963,7 @@
     {
       "targetPath": "images/games/1b11888fce0e2904bd6d3fe3a773fc21.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Sid Meier's Civilization VI",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42047,7 +42047,7 @@
     {
       "targetPath": "images/games/1f323e4e1715568749d95534f585bc00.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Pixel Shooter",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42067,7 +42067,7 @@
     {
       "targetPath": "images/games/21b87db2461adf14837a4d7278ab512a.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Outlast II",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42099,7 +42099,7 @@
     {
       "targetPath": "images/games/226fa115d9b98b06e4549ca4b2093ed9.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Upside Down",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42151,7 +42151,7 @@
     {
       "targetPath": "images/games/26a93748f88da22c92d56144fa5896f8.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Earth 2160",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42171,7 +42171,7 @@
     {
       "targetPath": "images/games/26ad5ee99e1b6e7f6ada0c36269a71c5.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Shadowrun Returns",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42249,7 +42249,7 @@
     {
       "targetPath": "images/games/2e11d43b15077742d1fccb2440831e8c.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Chicken Shoot Gold",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42281,7 +42281,7 @@
     {
       "targetPath": "images/games/2e42d27696345c99cb4b5bc9c6307589.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Enclave",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42353,7 +42353,7 @@
     {
       "targetPath": "images/games/2ed859f371e558ced98ec514940f0145.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Borderlands 2",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42373,7 +42373,7 @@
     {
       "targetPath": "images/games/3-ezgifcom-gif-maker.png",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Bits n Bullets",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42405,7 +42405,7 @@
     {
       "targetPath": "images/games/332f3fc31aba50bd7dc9c8ebda7d18ab.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Assassin's Creed Odyssey",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42425,7 +42425,7 @@
     {
       "targetPath": "images/games/34a2f751f1e36dac7bb8ce3c14129380.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Little Nightmares",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42463,7 +42463,7 @@
     {
       "targetPath": "images/games/3542c84c64b90dd864f9e3819dbc7071.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "3SwitcheD",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42553,7 +42553,7 @@
     {
       "targetPath": "images/games/39b6ea77040fa80db51d6a9774ba5eb2.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Far Cry 4",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42573,7 +42573,7 @@
     {
       "targetPath": "images/games/3a3a908e986e26305ad1913a65b423e0.png",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "SPACECOM",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42599,7 +42599,7 @@
     {
       "targetPath": "images/games/3b262357eb4b3add8fe7509e95496eb6.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Resident Evil 3",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42645,7 +42645,7 @@
     {
       "targetPath": "images/games/3f8a553506be549789fc336edca80590.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Metro Exodus",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42671,7 +42671,7 @@
     {
       "targetPath": "images/games/40d0317a836aa243b01b96287544c281.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "MotoGP 21",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42729,7 +42729,7 @@
     {
       "targetPath": "images/games/498d713ebdc0952ac49868d37697107a.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Gorky 17",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42761,7 +42761,7 @@
     {
       "targetPath": "images/games/4bf523c3318154d4fd71052acd49f635.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Horizon Zero Dawn: Complete Edition",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42781,7 +42781,7 @@
     {
       "targetPath": "images/games/4d687294e757dc083c0e11acdc7c6931.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Outriders",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42821,7 +42821,7 @@
     {
       "targetPath": "images/games/50b7859829230e9730c4fbd3fb709686.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "MotoGP™19",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42873,7 +42873,7 @@
     {
       "targetPath": "images/games/529730294e67a9fb5a60b33f3eba91ee.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Orwell: Keeping an Eye On You",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42925,7 +42925,7 @@
     {
       "targetPath": "images/games/54f2bd2ea8662298977fc2b7bd0c7e93.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Sid Meier's Civilization V",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -42963,7 +42963,7 @@
     {
       "targetPath": "images/games/55ad7dd72d9c606ccc54dce4150ed8e6.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Fallout 4",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43019,7 +43019,7 @@
     {
       "targetPath": "images/games/55b383ffa4a03eb57186074252d4c79d.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Overcast - Walden and the Werewolf",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43085,7 +43085,7 @@
     {
       "targetPath": "images/games/59a64023827bb01d60164211772ae53b.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Red Dead Redemption 2",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43117,7 +43117,7 @@
     {
       "targetPath": "images/games/5bb8daedd65eb95c42cd73ae34addb22.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Far Cry 6 [PRE-ORDER]",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43149,7 +43149,7 @@
     {
       "targetPath": "images/games/5ca3294e877606bee213fab65d581be2.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "The Culling Of The Cows",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43169,7 +43169,7 @@
     {
       "targetPath": "images/games/5d7b58b20985cd843ec827ce9a352639.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Mike was Сursed",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43189,7 +43189,7 @@
     {
       "targetPath": "images/games/5fd0510a063b344233adbb5b71929881.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Mortal Kombat 11",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43209,7 +43209,7 @@
     {
       "targetPath": "images/games/60b694ba27ea2a48b810da725451194f.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "ReignMaker",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43229,7 +43229,7 @@
     {
       "targetPath": "images/games/618ef58c25d6783f4c8f743c54bef168.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Euro Truck Simulator 2",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43287,7 +43287,7 @@
     {
       "targetPath": "images/games/67c764b73e4bbe5b215387b4cdaf2a60.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "The Troma Project",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43307,7 +43307,7 @@
     {
       "targetPath": "images/games/686000d610312817478776edabe19240.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Duke of Alpha Centauri",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43351,7 +43351,7 @@
     {
       "targetPath": "images/games/689622266d918466a27521337ad70bea.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Tekken 7",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43389,7 +43389,7 @@
     {
       "targetPath": "images/games/69eca9eb44b0c09db911aea77a015dd7.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "T.A.P.",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43415,7 +43415,7 @@
     {
       "targetPath": "images/games/6b7a12aa5858e43bd5e1bc4a763abefa.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Control: Ultimate Edition",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43467,7 +43467,7 @@
     {
       "targetPath": "images/games/6fa27af7ffbe93bd6294302f703dfafa.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Rust",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43533,7 +43533,7 @@
     {
       "targetPath": "images/games/76e2ad5520ddfaa653e061d4556df076.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Green Hell",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43591,7 +43591,7 @@
     {
       "targetPath": "images/games/77f884119081849b15c41174d00402e1.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Crash Time 2",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43611,7 +43611,7 @@
     {
       "targetPath": "images/games/79278e62b45d051168ad7470473fa390.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Fallout: New Vegas",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43649,7 +43649,7 @@
     {
       "targetPath": "images/games/7a767076f7d0b939a0270e5cdb0e9f81.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Between Me and The Night",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43669,7 +43669,7 @@
     {
       "targetPath": "images/games/7ad7ae1005b9c373b4225725df892a06.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Konung 3: Ties of the Dynasty",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43689,7 +43689,7 @@
     {
       "targetPath": "images/games/7c5941f7b630b25390735be5a1c74b50.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Typical Nightmare",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43709,7 +43709,7 @@
     {
       "targetPath": "images/games/7d3c3c594709d221f9c9f0908f867b4d.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Human: Fall Flat",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43785,7 +43785,7 @@
     {
       "targetPath": "images/games/8-64dda8319c77b1bc2a6a5692ef3c3625.png",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Guardians of Victoria",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43845,7 +43845,7 @@
     {
       "targetPath": "images/games/824f2e80400208d9a8bd4c103f3cfff1.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Pixel Puzzles: UndeadZ",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43865,7 +43865,7 @@
     {
       "targetPath": "images/games/868b1f2833099bc5cf70844e258c291e.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "The Wanderer",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43885,7 +43885,7 @@
     {
       "targetPath": "images/games/885578cd45f7dac168cf48f9555201b0.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Far Cry 5",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -43943,7 +43943,7 @@
     {
       "targetPath": "images/games/88cddb14a23d1398854da6af16fc278f.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "X-Blades",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44001,7 +44001,7 @@
     {
       "targetPath": "images/games/8fbe953546b01e7bf4a1fd29838c5b10.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "The Sims 4",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44061,7 +44061,7 @@
     {
       "targetPath": "images/games/973c49b221ac7ae44fd1535ccfbff9d8.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Street Fighter V",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44119,7 +44119,7 @@
     {
       "targetPath": "images/games/9be367ab7bdaf03464d52ee1b9ab630a.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Three Heroes",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44165,7 +44165,7 @@
     {
       "targetPath": "images/games/a2ac209cb867e12962de9bc489612161.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Guns of Icarus Alliance",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44191,7 +44191,7 @@
     {
       "targetPath": "images/games/a5339d9444aa187e8f3104e1250a619d.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Far Cry 3",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44235,7 +44235,7 @@
     {
       "targetPath": "images/games/a9599de223417bee1b81415f51554dda.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Fallout 76",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44255,7 +44255,7 @@
     {
       "targetPath": "images/games/ab9516345cd65ac662f479cc44acfc17.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "12 is Better Than 6",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44275,7 +44275,7 @@
     {
       "targetPath": "images/games/b135d3334197ee1f5a625a8225b65e77.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Earth 2140",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44295,7 +44295,7 @@
     {
       "targetPath": "images/games/b14d17dbe3d4f48a3dd47da7fcbe06cd.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Battlefield 4",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44327,7 +44327,7 @@
     {
       "targetPath": "images/games/b2de0b072b430198a8aef7f0d19f38c3.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Dungeons 2",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44475,7 +44475,7 @@
     {
       "targetPath": "images/games/bc1a24626de7c6a48f8d46d75793a421.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Mars or Die!",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44515,7 +44515,7 @@
     {
       "targetPath": "images/games/be20a402e7cce983d6cbf317d5df558e.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Age of Empires II: Definitive Edition",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44535,7 +44535,7 @@
     {
       "targetPath": "images/games/be49e40ee58b61e9f1218158106fa631.png",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "MPaliens",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44561,7 +44561,7 @@
     {
       "targetPath": "images/games/bf2c86f0222b9e87acdd53ac7d863527.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Vapour",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44619,7 +44619,7 @@
     {
       "targetPath": "images/games/c39b42f8a4a732875deaa7f13ee6ba25.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Behind The Beyond",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44639,7 +44639,7 @@
     {
       "targetPath": "images/games/c43d975332bcd4a88ba4035557bd208b.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "I Can't Escape: Darkness",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44659,7 +44659,7 @@
     {
       "targetPath": "images/games/c62dee36511bc420aa24e40248bb0522.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "World War III: Black Gold",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44749,7 +44749,7 @@
     {
       "targetPath": "images/games/d17a73433e22cff11c3ada14e9ca9c5a.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "MotoGP 20",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44835,7 +44835,7 @@
     {
       "targetPath": "images/games/d35cc5f1747a2584445afd2e62594017.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Neon Prism",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44861,7 +44861,7 @@
     {
       "targetPath": "images/games/d43d04e84d2d348ad4d25720fb2e12ee.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "KnightShift",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44917,7 +44917,7 @@
     {
       "targetPath": "images/games/d4e0ee4b396bcd9612fd11a0149a9192.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Jagged Alliance 2 - Wildfire",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44937,7 +44937,7 @@
     {
       "targetPath": "images/games/d614c3e4e0537d0b9c339b09af2ac7a9.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "The Elder Scrolls Online",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44957,7 +44957,7 @@
     {
       "targetPath": "images/games/d61576f55e10c8f3ce521dd5ed60ae80.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Battlefield 1",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44977,7 +44977,7 @@
     {
       "targetPath": "images/games/d92c42f12472c7aebcb1ab67be01c2fb.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Strategy & Tactics: Wargame Collection",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -44997,7 +44997,7 @@
     {
       "targetPath": "images/games/daeb5d68ef4557fc6c336350991d6310.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "The Haunting of Billy",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45049,7 +45049,7 @@
     {
       "targetPath": "images/games/ddd422fb879a4edd7dc922c60eae1238.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Headsnatchers",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45069,7 +45069,7 @@
     {
       "targetPath": "images/games/df4b64ac50e40629bd617bfc9aab32f1.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Luxuria Superbia",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45089,7 +45089,7 @@
     {
       "targetPath": "images/games/e043463c3b05aade5865d0a4bd2afe99.png",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Black Salt Coreuption",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45109,7 +45109,7 @@
     {
       "targetPath": "images/games/e0c8683b6992299baee733958e6d8466.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "BLOOD HARVEST 2",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45129,7 +45129,7 @@
     {
       "targetPath": "images/games/e3d638191cbfb5156e6ab0e5099293e9.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Memories of a Vagabond",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45187,7 +45187,7 @@
     {
       "targetPath": "images/games/e4e2d9d1a59ae9073de59644209d6824.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Dead by Daylight",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45219,7 +45219,7 @@
     {
       "targetPath": "images/games/e77b799edbe49d930448961e5dbfb6f2.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Outlast",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45239,7 +45239,7 @@
     {
       "targetPath": "images/games/e7b9fc22272a67e03135ae24cd017cce.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "PAYDAY 2",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45277,7 +45277,7 @@
     {
       "targetPath": "images/games/e941d4a1e7a6f153284b66f289d186e6.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Resident Evil 5",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45297,7 +45297,7 @@
     {
       "targetPath": "images/games/e9c1edd7bf2098d31dcbddb75fb75fa4.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Bin Weevils Arty Arcade",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45349,7 +45349,7 @@
     {
       "targetPath": "images/games/ed33d09a6fac200ef62af6d5bb3b0311.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Call of Duty: Black Ops Cold War",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45369,7 +45369,7 @@
     {
       "targetPath": "images/games/ef5aec106481193befa759bd307a8bfe.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "It Takes Two",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45427,7 +45427,7 @@
     {
       "targetPath": "images/games/f54a363c83a6726051b0a7124b6ad648.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Among Us",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45447,7 +45447,7 @@
     {
       "targetPath": "images/games/f5d6ccb05454545e73ee7a2e67b9d9bc.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Brutal Legend",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45467,7 +45467,7 @@
     {
       "targetPath": "images/games/fa87d0c2cd5b09e95c562c5151c4d5af.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Resident Evil 2",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45511,7 +45511,7 @@
     {
       "targetPath": "images/games/fb3ac394492a23811df64053046e9ad0.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Need for Speed: Heat",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45537,7 +45537,7 @@
     {
       "targetPath": "images/games/fc3b71f7d88105b4db99341879964374.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Freight Tycoon Inc.",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45557,7 +45557,7 @@
     {
       "targetPath": "images/games/ff034bf4d1fbebf89e13db61bcf14f86.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "Need for Speed: Most Wanted",
       "fullTitleAmbiguous": false,
       "wear": null,
@@ -45589,7 +45589,7 @@
     {
       "targetPath": "images/games/ff5372319e2c66321cb39885b3233492.jpg",
       "assetClass": "game-cover",
-      "onDisk": false,
+      "onDisk": true,
       "fullTitle": "No Man's Sky",
       "fullTitleAmbiguous": false,
       "wear": null,
