@@ -165,18 +165,18 @@ The log starts empty; openings before this slice are not retroactively recorded.
 
 #### Automated
 
-- [x] 1.1 One entry per roll; five-roll shares one action id
-- [x] 1.2 Entries persist after the item is sold
-- [x] 1.3 Entries persist across reloads and pages
-- [x] 1.4 Daily-case awards recorded with gold as currency
-- [x] 1.5 Ticker drops never appear in the log
-- [x] 1.6 Admin reset clears the history
-- [x] 1.7 Nothing but reset removes an entry
+- [x] 1.1 One entry per roll; five-roll shares one action id — d800a43
+- [x] 1.2 Entries persist after the item is sold — d800a43
+- [x] 1.3 Entries persist across reloads and pages — d800a43
+- [x] 1.4 Daily-case awards recorded with gold as currency — d800a43
+- [x] 1.5 Ticker drops never appear in the log — d800a43
+- [x] 1.6 Admin reset clears the history — d800a43
+- [x] 1.7 Nothing but reset removes an entry — d800a43
 
 #### Manual
 
-- [x] 1.8 Open, sell, reload — opening still recorded
-- [x] 1.9 Multi-roll openings group sensibly
+- [x] 1.8 Open, sell, reload — opening still recorded — d800a43
+- [x] 1.9 Multi-roll openings group sensibly — d800a43
 
 ### Phase 2: History and stats in the admin panel
 
