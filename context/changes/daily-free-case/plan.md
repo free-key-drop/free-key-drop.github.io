@@ -211,17 +211,17 @@ Existing players' point balances are untouched. Gold starts at zero. The new key
 
 #### Automated
 
-- [x] 2.1 Opening completes a spin and returns one award
-- [x] 2.2 Awarded amount matches one of the 22 defined values
-- [x] 2.3 Gold increases by exactly the awarded amount
-- [x] 2.4 Points unchanged by a daily-case opening
-- [x] 2.5 Small awards occur more often than large ones
-- [x] 2.6 No captcha modal blocks the flow
-- [x] 2.7 No request reaches `key-drop.com`
-- [x] 2.8 Items render via the rarity-card fallback with the gold amount
+- [x] 2.1 Opening completes a spin and returns one award — 16f94ba
+- [x] 2.2 Awarded amount matches one of the 22 defined values — 16f94ba
+- [x] 2.3 Gold increases by exactly the awarded amount — 16f94ba
+- [x] 2.4 Points unchanged by a daily-case opening — 16f94ba
+- [x] 2.5 Small awards occur more often than large ones — 16f94ba
+- [x] 2.6 No captcha modal blocks the flow — 16f94ba
+- [x] 2.7 No request reaches `key-drop.com` — 16f94ba
+- [x] 2.8 Items render via the rarity-card fallback with the gold amount — 16f94ba
 
 #### Manual
 
-- [x] 2.9 Spin looks and sounds like a paid case opening
-- [x] 2.10 Win modal shows the gold amount sensibly
-- [x] 2.11 Header gold updates immediately
+- [x] 2.9 Spin looks and sounds like a paid case opening — 16f94ba
+- [x] 2.10 Win modal shows the gold amount sensibly — 16f94ba
+- [x] 2.11 Header gold updates immediately — 16f94ba
