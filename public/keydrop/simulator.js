@@ -258,6 +258,24 @@
     'promo-code-bg.jpg': '/keydrop/web/KD/static/images/placeholders/promo-code-bg.svg'
   };
 
+  // Assets that DO exist in the mirror but are referenced via the page's
+  // own BASEURL ("https://key-drop.com/", en/Daily_free.html:135) rather
+  // than a mirror-relative path — found during daily-free-case (S-10)
+  // Phase 2 manual verification: Daily_free.html's renderSingleWinModal
+  // (the 'free' case type's gold branch) builds
+  // `BASEURL+'web/KD/static/images/gold-coin.png'` as a raw string concat
+  // injected via jQuery .html(), which never passes through any page-level
+  // asset pipeline — nothing rewrote it before this fix, so opening the
+  // daily case sent a live request to key-drop.com on every win (confirmed
+  // in-browser: a real 503, not a local intercept). Unlike
+  // ABSENT_ASSET_PLACEHOLDERS above, this is not a missing-art case — the
+  // file is present locally — so it's mapped to the real local file
+  // instead of a synthesized SVG. Filename-keyed the same way, checked in
+  // the same generic-filename fallback branch below.
+  var LOCAL_STATIC_IMAGE_FILENAMES = {
+    'gold-coin.png': '/keydrop/web/KD/static/images/gold-coin.png'
+  };
+
   function localImageUrl(url) {
     if (!url || typeof url !== 'string') return url;
     // cdn.key-drop.com/csgo_icons/XX/hash.png → /keydrop/csgo_icons/XX/hash.png
@@ -284,6 +302,11 @@
     var filename = url.split('#')[0].split('?')[0].split('/').pop();
     if (Object.prototype.hasOwnProperty.call(ABSENT_ASSET_PLACEHOLDERS, filename)) {
       return ABSENT_ASSET_PLACEHOLDERS[filename];
+    }
+    // Present-locally chrome assets referenced via a live BASEURL/CDN URL —
+    // same filename-only match, distinct map (see LOCAL_STATIC_IMAGE_FILENAMES above).
+    if (Object.prototype.hasOwnProperty.call(LOCAL_STATIC_IMAGE_FILENAMES, filename)) {
+      return LOCAL_STATIC_IMAGE_FILENAMES[filename];
     }
     return url;
   }
@@ -560,6 +583,34 @@
       __itemsByImageUrl = byUrl;
       __endpointsTable = (val && val.endpoints) || null;
       __caseValue = val;
+    }
+  });
+
+  // ── Daily free case (__loser) capture (daily-free-case S-10 Phase 2) ────
+  // A different global than __case (plan.md "Current State Analysis": "Its
+  // data lives under window.__loser rather than window.__case — a
+  // different global with a different shape"). Captured the same
+  // capture-on-assignment way __case is above, so item art is localised
+  // and every item is registered into the shared __itemsByImageUrl map —
+  // Daily_free.html never assigns window.__case itself, so without this
+  // that map would stay null on this page and a failing item image would
+  // fall back to the neutral, title-less placeholder instead of one
+  // carrying this item's own "<amount> GOLD" title (itemDisplayTitle
+  // reads item.title + item.subtitle when there's no fullTitle, which is
+  // exactly the shape every __loser item already has).
+  var __loserValue = null;
+  Object.defineProperty(window, '__loser', {
+    configurable: true,
+    get: function () { return __loserValue; },
+    set: function (val) {
+      if (val && Array.isArray(val.items)) {
+        val.items = val.items.map(function (item) {
+          var localized = Object.assign({}, item, { itemImg: localImageUrl(item.itemImg) });
+          if (localized.itemImg) registerForPlaceholder(localized.itemImg, localized);
+          return localized;
+        });
+      }
+      __loserValue = val;
     }
   });
 
@@ -921,6 +972,17 @@
     // which would also swallow '/skins/Control/sell/{id}' and
     // '/skins/Control/sell_all' into the open handler.
     if (/\/(game\/cases|skins)\/open/.test(url)) return { type: 'open' };
+    // Daily free case (__loser, daily-free-case S-10 Phase 2): __loser
+    // declares a single top-level `endpoint` string ('Free_money/odbierz'),
+    // not the nested `endpoints` object __case uses above, so it can't run
+    // through the contract-driven tier — matched here by literal pattern
+    // instead, the same tier S-01 established before skins-cases-open
+    // (S-02) added the contract-driven table. The real page builds the
+    // request URL as `window.SITE_URL + __loser.endpoint` (read out of
+    // web/KD/jsm/loser.*.bundle.js), landing on
+    // "https://key-drop.com/en/Free_money/odbierz" — matched here on the
+    // path fragment alone so locale/host variation can't slip past it.
+    if (/\/Free_money\/odbierz/.test(url)) return { type: 'loserOpen' };
     if (/\/skins\/Control\/sell_all/.test(url)) return { type: 'sellAll' };
     if (/\/skins\/Control\/sell\//.test(url)) {
       return { type: 'sell', id: url.replace(/.*\/sell\//, '') };
@@ -1093,6 +1155,120 @@
     setBalance(getBalance() + total);
     setInventory(remaining);
     return { status: 200, body: { status: true } };
+  }
+
+  // ── Daily free case (__loser) opening (daily-free-case S-10 Phase 2) ────
+  //
+  // ARCHIVE CORRECTION (measured 2026-08-07): plan.md's Current State
+  // Analysis describes __loser.items as "22 items awarding 5 to 500 GOLD".
+  // The actual archive data (en/Daily_free.html) carries 36 items: 16 true
+  // GOLD-denominated awards (5 to 5000 — not capped at 500), 13 PLN cash
+  // amounts (0.08 to 79), and 7 blank-title CS:GO skin placeholders. Only
+  // the 16 GOLD-typed entries (subtitle === 'GOLD') are denominated in the
+  // currency this endpoint is documented to award and Phase 1 built a
+  // wallet for; the 13 PLN and 7 skin entries have no defined conversion
+  // into gold and no second currency/inventory flow exists to receive them
+  // (plan.md "What We're NOT Doing": no new spendable currency, no
+  // inventing scope). The draw pool below is therefore filtered to
+  // GOLD-typed items only — a deliberate deviation from the plan's literal
+  // "draws one item from __loser.items" (the full array), reported here
+  // rather than silently narrowing scope.
+  //
+  // INVENTED, NOT KEYDROP'S REAL DISTRIBUTION (plan.md "Critical
+  // Implementation Details"): __loser.items carries no pfPercent — the
+  // real per-item odds were server-side and were never captured. This
+  // weighting is a local approximation only, shaped by hand so small
+  // awards are common and large ones rare; it is not fit to any observed
+  // keydrop data and must never be mistaken for it.
+  var LOSER_GOLD_WEIGHT_BY_VALUE = {
+    5: 2200, 10: 1800, 15: 1500, 20: 1300, 25: 1100,
+    50: 700, 100: 400, 150: 250, 200: 160, 250: 100,
+    300: 60, 500: 30, 800: 12, 1000: 6, 2000: 2, 5000: 1
+  };
+
+  function loserGoldItems() {
+    var items = (window.__loser && window.__loser.items) || [];
+    return items.filter(function (it) { return it.subtitle === 'GOLD'; });
+  }
+
+  // Response shape reverse-engineered from web/KD/jsm/loser.*.bundle.js
+  // itself (plan.md #1 "returns a response in the shape the loser bundle
+  // expects for a single-row result") — this is NOT the same shape
+  // handleOpen returns for paid cases. The bundle's assignWinners action
+  // reads `winners: (e,t) => t.data.Data` (capital D) straight off the
+  // resolved fetch/XHR body, and its canvas appendWinners matches each
+  // winner back to a reel item via `winner.ID === item.id` (capital ID).
+  // The page's own __loserImplementation.renderSingleWinModal (case.type
+  // === 'free' branch) further expects `.Type === 'gold'` and reads
+  // `.Name` as the display amount — confirmed by reading that branch
+  // directly rather than assumed from the paid-case contract, since
+  // Daily_free.html is the only page in the archive that loads
+  // loser.bundle.js at all (contrary to plan.md's "the animation path is
+  // already proven by S-01 and S-02" — no paid case page references this
+  // bundle; see Phase 2 report for this correction too).
+  function handleLoserOpen(rawBody) {
+    try { JSON.parse(rawBody || '{}'); } catch (e) {}
+    var goldItems = loserGoldItems();
+    if (!goldItems.length) {
+      // Never actually reached — __loser.items is baked into the page —
+      // but refuse gracefully rather than throw if it somehow were empty.
+      // `recaptcha` is deliberately absent so this can never reach the
+      // onError recaptcha branch neutralizeCaptchaGate() also guards.
+      return { status: 200, body: { status: false, info: 'Something went wrong' } };
+    }
+    var weighted = goldItems.map(function (it) {
+      return { item: it, w: LOSER_GOLD_WEIGHT_BY_VALUE[parseFloat(it.title)] || 1 };
+    });
+    var won = weightedDrawBy(weighted, 'w').item;
+    var award = parseFloat(won.title) || 0;
+    var lid = nextLoserId();
+    // `icon` aliases itemImg so buildHistoryRecord's existing image
+    // resolution (icon || cover || photo) finds this item's picture —
+    // __loser items carry `itemImg`, a field name buildHistoryRecord was
+    // never written to look for.
+    var awarded = Object.assign({}, won, {
+      loser_id: lid,
+      id_loser: lid,
+      price: award,
+      icon: won.itemImg
+    });
+    // Credited via the Phase 1 helper — never a direct localStorage write
+    // — and recorded with currency 'gold' so opening-history-stats keeps
+    // it out of the points totals (buildHistoryRecord's `currency` param).
+    setGold(getGold() + award);
+    appendHistoryRecord(buildHistoryRecord(awarded, { title: 'Daily free case', price: 0 }, nextActionId(), 'gold'));
+    // BUG FOUND IN MANUAL VERIFICATION (2026-08-07): all 16 GOLD-typed items
+    // share the exact same itemImg ("/web/assets/daily-case/3a.jpg" — every
+    // one of them, confirmed against the raw __loser.items array). The
+    // __case-pattern __itemsByImageUrl map is keyed by URL and assumes
+    // "same URL implies same title" (true for skin wear-condition variants,
+    // false here) — the __loser setter above registers each GOLD item under
+    // that one shared key as it iterates, so by page load the map holds
+    // only the LAST one (5000), regardless of what's actually won. The real
+    // bundle's renderSingleWinModal hardcodes the win-modal <img> src to
+    // this same shared path for every Type:'gold' winner (verified by
+    // reading Daily_free.html directly) and never sets alt text, so the
+    // image 404s and placeholderForSrc's only source of truth is this map —
+    // observed live: a 25-gold win rendered a card reading "5000 GOLD".
+    // Re-registering the shared URL against the just-awarded item here,
+    // immediately before the response reaches the page, means the map holds
+    // the correct item by the time that <img> actually errors (which
+    // happens later, asynchronously, after the bundle renders the modal) —
+    // fixing the win card without touching the reel strip's own items
+    // (GOLD/PLN entries render as plain text there, not <img>, so they were
+    // never affected).
+    registerForPlaceholder(awarded.icon, awarded);
+    var winner = {
+      ID: won.id,
+      ID_base: won.id,
+      Type: 'gold',
+      Name: won.title,
+      Description: won.subtitle || 'GOLD',
+      Image: awarded.icon,
+      Price: award,
+      EventCoin: null
+    };
+    return { status: 200, body: { status: true, info: '', Data: [winner] } };
   }
 
   // No unread messages, ever — there's no messaging feature in this
@@ -1343,6 +1519,7 @@
   function dispatchResolved(resolved, rawBody) {
     if (resolved.type === 'balance') return handleBalance();
     if (resolved.type === 'open') return handleOpen(rawBody);
+    if (resolved.type === 'loserOpen') return handleLoserOpen(rawBody);
     if (resolved.type === 'sell') return handleSell(resolved.id);
     if (resolved.type === 'sellAll') return handleSellAll();
     if (resolved.type === 'upgraderUserSkins') return handleUpgraderUserSkins();
@@ -1484,6 +1661,75 @@
     host.appendChild(div);
   }
 
+  // ── Daily free case captcha gate bypass (daily-free-case S-10 Phase 2) ──
+  // __loserImplementation.onEnter() opens 'captchafree-modal' and returns
+  // false, gating every spin behind a captcha this offline simulator can
+  // never satisfy (plan.md "The captcha gate must be bypassed, not
+  // satisfied"). The page's own inline <script> that assigns
+  // window.__loserImplementation lives deep in <body>, well after this
+  // file's own <head> <script> tag, but well before DOMContentLoaded fires
+  // — DOMContentLoaded only fires once every synchronous inline <body>
+  // script has already run — so overwriting it inside this file's own
+  // DOMContentLoaded handler always wins the race without needing a
+  // property trap the way __case/__loser above do.
+  //
+  // Returning `true` (not leaving it undefined) matters: the bundle's own
+  // guard is `window.__loserImplementation.onEnter && !1===...onEnter()`,
+  // which only skips the send when onEnter's return is exactly `false` —
+  // any other truthy-or-not value falls through to the real send, exactly
+  // the "not blocked" behaviour this needs.
+  function neutralizeCaptchaGate() {
+    var impl = window.__loserImplementation;
+    if (!impl) return;
+    impl.onEnter = function () { return true; };
+    // onError's recaptcha branch re-opens the same captcha modal.
+    // handleLoserOpen() above never sets `recaptcha` on its response, so
+    // this branch can't be reached via the local response path — but it's
+    // stripped here too, defensively, in case anything else ever
+    // constructs a response shaped that way. The non-recaptcha branch
+    // (scroll to the "how it works" section) is preserved via the
+    // original function reference rather than re-implemented.
+    var originalOnError = impl.onError;
+    impl.onError = function (response) {
+      if (response && response.recaptcha) return;
+      if (typeof originalOnError === 'function') originalOnError(response);
+    };
+  }
+
+  // ── Daily free case open-button rewire (daily-free-case S-10 Phase 2) ───
+  // ARCHIVE GAP found during Phase 2 manual verification, not called out in
+  // plan.md's three Changes Required: the only captured markup for
+  // __loser's "ready.idle" state (en/Daily_free.html, the
+  // .js-loser-btn-container block) is a plain
+  // <a class="js-loser-open-btn" href="https://log-key.com/">Log in to
+  // open</a>. The archive was scraped logged out (CLAUDE.md "Fidelity"),
+  // and unlike paid case pages — whose open button is built entirely
+  // client-side off __case and so already reflects the forced-logged-in
+  // session (S-01/S-02) — no logged-in variant of this specific button was
+  // ever captured. Without this, the only way to trigger a spin at all is
+  // the bundle's own keyboard "Enter" binding (loser.bundle.js's Q class);
+  // there is no clickable path.
+  //
+  // Rewired here rather than editing Daily_free.html's markup, so it stays
+  // a behavioural patch in the one file the plan scopes this change to.
+  // Any click on .js-loser-open-btn that is an <a> (not the win-modal's
+  // own same-classed <button data-micromodal-close> "Close" control, which
+  // this tagName check excludes) has its navigation to the dead login link
+  // cancelled and sends the same event the keyboard binding already does —
+  // DRAW if the machine currently accepts it, PRESS_ENTER otherwise, the
+  // exact fallback Daily_free.html's own captcha-modal callback uses. A
+  // no-op on every other page, since window.loserService only ever exists
+  // here.
+  function wireLoserOpenButton() {
+    document.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest && ev.target.closest('.js-loser-open-btn');
+      if (!btn || btn.tagName !== 'A' || !window.loserService) return;
+      ev.preventDefault();
+      var next = (window.loserService.state && window.loserService.state.nextEvents) || [];
+      window.loserService.send(next.indexOf('DRAW') !== -1 ? 'DRAW' : 'PRESS_ENTER');
+    }, true);
+  }
+
   // The case bundle exposes its XState interpreter globally (see the
   // useEffect that sets window.__caseService) purely as a side effect of
   // its own devtools wiring — not a documented API — but it's the only way
@@ -1520,6 +1766,8 @@
     hookJqueryAjax();
     window.balance = function () { refreshBalanceUI(); };
     swapHeaderToLoggedIn();
+    neutralizeCaptchaGate();
+    wireLoserOpenButton();
     refreshBalanceUI();
     patchAllImages(); // sweep any imgs the observer missed
     patchAllStyles(); // sweep any style="--bg: url(...)" the observer missed
