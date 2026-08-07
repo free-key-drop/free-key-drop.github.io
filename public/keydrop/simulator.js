@@ -598,6 +598,24 @@
   // carrying this item's own "<amount> GOLD" title (itemDisplayTitle
   // reads item.title + item.subtitle when there's no fullTitle, which is
   // exactly the shape every __loser item already has).
+  //
+  // GOLD/PLN pictogram (found 2026-08-07): all 16 GOLD-typed and 13
+  // PLN-typed items point at /web/assets/daily-case/*.jpg, a directory
+  // that does not exist anywhere in the archive (plan.md "Artwork is
+  // entirely missing"). Unlike skins, this isn't a DOM <img> the existing
+  // onerror-based graceful-missing-art (S-05) fallback can catch — the
+  // reel itself is drawn on a <canvas> by loser.bundle.js's own
+  // prerender(), which loads itemImg with its own resource loader and,
+  // on failure, silently draws only the text label ("5000" / "GOLD") over
+  // a blank tile — no error ever reaches the DOM. So instead of a
+  // synthesized fallback card, GOLD/PLN items are pointed at real local
+  // art already shipped in the mirror: gold-coin.png (also used for the
+  // win-modal fix below) for GOLD, and freemoney.png — the archive's own
+  // neon cash-stack icon, used elsewhere for money/PLN contexts — for
+  // PLN. Both load successfully, so the canvas draws the actual icon
+  // instead of a blank tile, matching what the real site would show.
+  var GOLD_ITEM_IMG = '/keydrop/web/KD/static/images/gold-coin.png';
+  var PLN_ITEM_IMG = '/keydrop/web/KD/static/images/freemoney.png';
   var __loserValue = null;
   Object.defineProperty(window, '__loser', {
     configurable: true,
@@ -605,7 +623,11 @@
     set: function (val) {
       if (val && Array.isArray(val.items)) {
         val.items = val.items.map(function (item) {
-          var localized = Object.assign({}, item, { itemImg: localImageUrl(item.itemImg) });
+          var img;
+          if (item.subtitle === 'GOLD') img = GOLD_ITEM_IMG;
+          else if (item.subtitle === 'PLN') img = PLN_ITEM_IMG;
+          else img = localImageUrl(item.itemImg);
+          var localized = Object.assign({}, item, { itemImg: img });
           if (localized.itemImg) registerForPlaceholder(localized.itemImg, localized);
           return localized;
         });
