@@ -16,6 +16,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const EN_DIR = path.join(ROOT, 'public', 'keydrop', 'en');
 const SIMULATOR_PATH = path.join(ROOT, 'public', 'keydrop', 'simulator.js');
+const LOGIN_PAGE_PATH = path.join(EN_DIR, 'Login_page.html');
 
 function listHtmlFiles(dir) {
   return fs
@@ -79,6 +80,27 @@ check('rocket-loader-mangling', 'D1, owned by gamekey-cases-open', () => {
       ? `${failingPages.length} case page(s) retain Rocket Loader mangling (${totalOccurrences} occurrences)`
       : 'no Rocket Loader mangling on any case page',
     details: failingPages,
+  };
+});
+
+// A second, narrowly-scoped D1 check, deliberately separate from
+// 'rocket-loader-mangling' above rather than widening that check's
+// CASE_PAGES scope — Login_page.html is owned by my-account-page, not
+// gamekey-cases-open, and index.htm/policy.html/tos.html still carry the
+// same mangling but are out of scope for this change (my-account-page/
+// plan.md Phase 1, item 5). Reuses the identical hex-pattern regex so a
+// future re-mangling is still caught generically, never via a token list.
+check('login-page-rocket-loader-mangling', 'D1, owned by my-account-page', () => {
+  const MANGLE_RE = /type="[a-f0-9]+-text\/javascript"/g;
+  const content = fs.readFileSync(LOGIN_PAGE_PATH, 'utf8');
+  const matches = content.match(MANGLE_RE);
+  const count = matches ? matches.length : 0;
+  return {
+    pass: count === 0,
+    summary: count
+      ? `Login_page.html retains Rocket Loader mangling (${count} occurrences)`
+      : 'Login_page.html has no Rocket Loader mangling',
+    details: count ? [rel(LOGIN_PAGE_PATH)] : [],
   };
 });
 

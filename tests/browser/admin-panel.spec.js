@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { pendingUnless } from './ownership.js';
-import { seedWallet, getBalance, getLoserId, expectedBalance } from './wallet.js';
+import { seedWallet, getBalance, getLoserId, expectedBalance, seedNickname, getNicknameDirect, DEFAULT_NICKNAME } from './wallet.js';
 
 // All PENDING until hidden-admin-panel (S-04) lands — written against its
 // plan (panel path, reset-writes-zero semantics, storage propagation), not
@@ -100,6 +100,17 @@ test.describe('hidden admin panel', () => {
     // Deleting the key would read back as the 100 default (simulator.js
     // getBalance) — reset must *write* 0, which this distinguishes from.
     expect(await getBalance(page)).toBe(0);
+  });
+
+  test('reset restores the nickname to its default', async ({ page }) => {
+    pendingUnless(test, 'hidden-admin-panel');
+
+    await seedWallet(page, { balance: 77 });
+    await seedNickname(page, 'Custom Name');
+    await gotoPanel(page);
+    await resetViaPanel(page);
+
+    expect(await getNicknameDirect(page)).toBe(DEFAULT_NICKNAME);
   });
 
   test('reset restores kd_next_loser_id to its initial value', async ({ page }) => {

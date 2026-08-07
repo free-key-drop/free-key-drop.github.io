@@ -36,3 +36,18 @@ export async function getLoserId(page) {
   const v = await page.evaluate(() => localStorage.getItem('kd_next_loser_id'));
   return v === null ? null : parseInt(v, 10);
 }
+
+// Nickname (my-account-page, S-14 Phase 1) — a plain string, not subject to
+// expectedBalance's round-then-clamp rule, so it gets its own small set of
+// helpers rather than reusing the balance ones.
+export const DEFAULT_NICKNAME = 'Simulator Player';
+
+export async function seedNickname(page, nickname) {
+  await page.addInitScript((v) => {
+    localStorage.setItem('kd_nickname', v);
+  }, nickname);
+}
+
+export async function getNicknameDirect(page) {
+  return page.evaluate(() => localStorage.getItem('kd_nickname'));
+}

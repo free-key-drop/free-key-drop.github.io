@@ -554,7 +554,11 @@
     // daily-free-case (S-10 Phase 1): gold joins the single reset action,
     // written explicitly to 0 (not deleted) for the same reason kd_balance
     // is — a missing key must never be mistaken for "reset already ran".
-    { key: wallet().GOLD_KEY, reset: function () { wallet().setGold(0); } }
+    { key: wallet().GOLD_KEY, reset: function () { wallet().setGold(0); } },
+    // my-account-page (S-14 Phase 1): nickname joins the single reset
+    // action too, or a stale nickname would silently survive "Reset
+    // everything" — the same failure mode flagged for gold above.
+    { key: wallet().NICKNAME_KEY, reset: function () { wallet().setNickname(wallet().DEFAULT_NICKNAME); } }
   ];
 
   function doReset() {

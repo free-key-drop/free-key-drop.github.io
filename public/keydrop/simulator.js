@@ -12,6 +12,12 @@
   // earned any of yet, unlike the starting wallet.
   var GOLD_KEY = 'kd_gold';
   var STARTING_GOLD = 0;
+  // ── Nickname (my-account-page, S-14 Phase 1) ─────────────────────────────
+  // A plain string, not subject to the numeric round-then-clamp rule above —
+  // there's no arithmetic drift to guard against, only "never persist an
+  // empty identity". Absent means the default display name, not "".
+  var NICKNAME_KEY = 'kd_nickname';
+  var DEFAULT_NICKNAME = 'Simulator Player';
 
   function getBalance() {
     var v = parseFloat(localStorage.getItem(BALANCE_KEY));
@@ -39,6 +45,23 @@
     if (rounded < 0) rounded = 0;
     localStorage.setItem(GOLD_KEY, rounded);
     refreshBalanceUI();
+  }
+
+  function getNickname() {
+    var v = localStorage.getItem(NICKNAME_KEY);
+    return v === null || v === '' ? DEFAULT_NICKNAME : v;
+  }
+
+  // Trims whitespace and refuses to persist an empty string — an
+  // empty/whitespace-only value falls back to the default instead of being
+  // written, so a blank profile field can never read back as "".
+  function setNickname(val) {
+    var trimmed = (val || '').trim();
+    if (!trimmed) {
+      localStorage.setItem(NICKNAME_KEY, DEFAULT_NICKNAME);
+      return;
+    }
+    localStorage.setItem(NICKNAME_KEY, trimmed);
   }
 
   function nextLoserId() {
@@ -170,10 +193,14 @@
     HISTORY_KEY: HISTORY_KEY,
     GOLD_KEY: GOLD_KEY,
     STARTING_GOLD: STARTING_GOLD,
+    NICKNAME_KEY: NICKNAME_KEY,
+    DEFAULT_NICKNAME: DEFAULT_NICKNAME,
     getBalance: getBalance,
     setBalance: setBalance,
     getGold: getGold,
     setGold: setGold,
+    getNickname: getNickname,
+    setNickname: setNickname,
     refreshBalanceUI: refreshBalanceUI,
     getInventory: getInventory,
     resetInventory: function () { setInventory([]); },
@@ -405,8 +432,22 @@
   // __itemsByImageUrl to resolve a failing <img> against — can render the
   // same rarity-coloured fallback from an item snapshot it already has in
   // hand, instead of re-implementing the SVG.
+  //
+  // RARITY_COLORS is exposed as a fresh object literal (a copy), not a
+  // reference to the private variable above — a caller mutating the
+  // exported copy must never be able to change what placeholderSvg itself
+  // renders (my-account-page/plan.md "not a live reference the caller
+  // could mutate").
   window.__simArt = {
-    placeholderSvg: placeholderSvg
+    placeholderSvg: placeholderSvg,
+    RARITY_COLORS: {
+      red: RARITY_COLORS.red,
+      pink: RARITY_COLORS.pink,
+      violet: RARITY_COLORS.violet,
+      gold: RARITY_COLORS.gold,
+      blue: RARITY_COLORS.blue,
+      gray: RARITY_COLORS.gray
+    }
   };
 
   // Resolves a failing image's (post-rewrite) src back to the item that was
