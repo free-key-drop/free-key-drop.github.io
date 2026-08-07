@@ -59,7 +59,7 @@ The archive already contains everything needed. The work is not to build a case 
 | S-06 | `opening-history-stats`    | review past openings and stats in the admin panel                 | S-03, S-04, S-07 | FR-012                                         | implemented  |
 | S-08 | `upgrader`                 | stake owned skins on an upgrade and win or lose them              | S-07             | FR-017, FR-018, FR-019                         | implemented  |
 | S-09 | `livedrop-ticker`          | see a live-drop ticker with plausible local drops                 | F-01             | FR-021                                         | implemented  |
-| S-10 | `daily-free-case`          | open the daily free case and receive gold                         | S-03             | FR-020, FR-022                                 | planned  |
+| S-10 | `daily-free-case`          | open the daily free case and receive gold                         | S-03             | FR-020, FR-022                                 | implemented  |
 | S-11 | `gold-area`                | use the gold area page without dead calls                         | S-10             | FR-023                                         | planned  |
 | S-12 | `skin-changer`             | use the skin changer against a simulated API                      | S-07             | FR-024                                         | planned  |
 | S-13 | `image-recovery`           | see real skin and game artwork instead of placeholders            | S-05             | FR-004, §Guardrails                            | implemented  |
@@ -253,9 +253,9 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Parallel with:** S-06, S-07, S-08
 - **Blockers:** —
 - **Unknowns:**
-  - The 22 items carry **no `pfPercent`** — weights were server-side. What distribution should the gold awards use? Owner: builder. Block: no.
+  - ~~The 22 items carry **no `pfPercent`** — weights were server-side. What distribution should the gold awards use? Owner: builder. Block: no.~~ **RESOLVED 2026-08-07:** `__loser` actually carries 36 items, only 16 GOLD-typed (5-5000, not 5-500 as first measured). Builder chose a small-common/large-rare weighting, defined and commented in `simulator.js` as a local approximation, verified directionally over an 800-draw sample.
 - **Risk:** Introduces a **second currency** the wallet does not model; gold must be tracked and displayed alongside points, which is why it depends on the balance work in S-03. Its item images (`/web/assets/daily-case/`) are missing entirely, so it relies on S-05's placeholder treatment to look right.
-- **Status:** planned
+- **Status:** implemented
 
 ### S-11: Gold area
 
