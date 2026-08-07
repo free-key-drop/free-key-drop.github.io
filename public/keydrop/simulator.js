@@ -1028,6 +1028,15 @@
     // real escape of the offline guarantee (CLAUDE.md rule 2) on all 111
     // en/ pages, not just this one.
     if (/\/Help\/new_message/.test(url)) return { type: 'newMessage' };
+    // Gold area promo-code form (gold-area S-11): __promoCode.endpoints is a
+    // separate global from __case.endpoints/__upgraderEndpoints, and the same
+    // block (same two absolute URLs) appears verbatim on Gold.html,
+    // Daily_free.html, and skin-changer.html (research.md "The promo-code
+    // block is shared across three pages") — matched by literal pattern
+    // rather than a captured contract table, since there's nothing
+    // page-specific to key off.
+    if (/\/Api\/activation_code/.test(url)) return { type: 'promoSubmit' };
+    if (/\/Api\/promocode_history/.test(url)) return { type: 'promoHistory' };
     return null;
   }
 
@@ -1306,6 +1315,37 @@
     return { status: 200, body: 0 };
   }
 
+  // ── Gold area promo-code form (gold-area S-11) ──────────────────────────
+  // Both endpoints were account-bound server APIs; the archive holds no code
+  // list, so any local behaviour here is invented (research.md "Open
+  // Questions"). A blanket rejection is chosen over a fixed code list —
+  // plan.md "Do not let a promo code mint points": no invented code should
+  // silently grant currency and create a second, undocumented
+  // balance-granting path alongside the admin panel.
+  //
+  // Shape reverse-engineered from promoCode.<hash>.chunk.js's own submit
+  // service: `O(endpoints.submit, {...}).then(e => e.status ? e :
+  // Promise.reject(e))` — a falsy `status` on an HTTP-200 body is what
+  // routes the page's xstate machine to its 'failure' state, whose
+  // notifyError action reads `.info` as the toast message. This is the
+  // exact shape the chunk's own fallback constant T uses when
+  // __promoCode.endpoints.submit is unset, so it's known to be what the
+  // bundle's rejection path expects rather than guessed.
+  function handlePromoSubmit() {
+    return { status: 200, body: { status: false, info: 'Invalid promo code' } };
+  }
+
+  // The history service does `O(endpoints.history).then(e => e && e.length
+  // ? e : Promise.reject(e))` — a bare array, not an object. An empty array
+  // still rejects that check (0 is falsy), but the machine's 'init' state
+  // routes onDone AND onError to the same 'typing' target, so the rejection
+  // is invisible: no error toast, no history table (the page only renders
+  // one when `history.length` is truthy), matching a fresh account that has
+  // never redeemed a code.
+  function handlePromoHistory() {
+    return { status: 200, body: [] };
+  }
+
   // ── Upgrader (S-08) ─────────────────────────────────────────────────────
   // Four endpoints declared by en/skins/Upgrader.html's own
   // __upgraderEndpoints table (upgrader/research.md): userSkins and
@@ -1553,6 +1593,8 @@
     if (resolved.type === 'upgraderCatalogue') return handleUpgraderCatalogue(resolved.url);
     if (resolved.type === 'upgraderUpgrade') return handleUpgrade(rawBody);
     if (resolved.type === 'newMessage') return handleNewMessage();
+    if (resolved.type === 'promoSubmit') return handlePromoSubmit();
+    if (resolved.type === 'promoHistory') return handlePromoHistory();
     return null;
   }
 

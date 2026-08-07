@@ -1,9 +1,9 @@
 ---
 change_id: gold-area
 title: Make the gold area page render and respond locally
-status: planned
+status: implementing
 created: 2026-08-04
-updated: 2026-08-04
+updated: 2026-08-07
 archived_at: null
 ---
 
