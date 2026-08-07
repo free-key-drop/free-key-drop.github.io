@@ -345,17 +345,19 @@ test.describe('fidelity: upgrader sound', () => {
 });
 
 test.describe('fidelity: offline cleanliness', () => {
-  // Owner: offline-asset-integrity (F-03).
-  const DEAD_HOSTS = ['key-drop.com', 'cdn.key-drop.com', 'image.key-drop.com', 'fonts.gstatic.com'];
+  // Owner: offline-asset-integrity (F-03). key-drop.io added by
+  // livedrop-ticker (S-09) once its socket got stubbed at the source
+  // (window.io itself, simulator.js) — previously excluded by name below,
+  // now actually asserted.
+  const DEAD_HOSTS = ['key-drop.com', 'cdn.key-drop.com', 'image.key-drop.com', 'fonts.gstatic.com', 'key-drop.io'];
   // Excluded by name, not by a blanket network-error suppression:
-  // - key-drop.io — livedrop-ticker's (S-09) concern, not F-03's.
   // - /en/Help/... — a help-widget call made via raw XMLHttpRequest, which
   //   simulator.js does not patch (CLAUDE.md: "XMLHttpRequest is NOT
   //   patched... Treat XHR coverage as required, not optional"). Real,
   //   currently unowned by any roadmap slice — found while verifying this
   //   spec, reported rather than silently fixed or silently ignored
   //   broadly (only this one path is excluded, not the host).
-  const EXCLUDED_HOSTS = ['key-drop.io'];
+  const EXCLUDED_HOSTS = [];
   const EXCLUDED_PATH_PATTERNS = [/\/en\/Help\//];
 
   test('a full case opening produces zero failed requests to the dead CDN hosts', async ({ page }) => {
@@ -377,6 +379,16 @@ test.describe('fidelity: offline cleanliness', () => {
         failed.push(`${res.status()} ${res.url()}`);
       }
     });
+    // requestfailed/response cover plain HTTP, but io('https://key-drop.io
+    // :3001', { transports: ['websocket'] }) forces a *direct* WebSocket
+    // handshake — Playwright surfaces that as its own 'websocket' event,
+    // not 'request'/'response' (livedrop-ticker/plan.md 1.1: "No page
+    // issues a connection attempt to key-drop.io on load"). This is the
+    // part of the assertion that actually exercises S-09's fix; the
+    // DEAD_HOSTS entry above only catches key-drop.io if something ever
+    // reached it over plain HTTP.
+    const websockets = [];
+    page.on('websocket', (ws) => websockets.push(ws.url()));
 
     await seedWallet(page, { balance: 50 });
     // Fixture is brass.html, not a skins page: its game-key open endpoint
@@ -392,6 +404,7 @@ test.describe('fidelity: offline cleanliness', () => {
     await page.waitForTimeout(2000);
 
     expect(failed).toEqual([]);
+    expect(websockets.filter((u) => u.includes('key-drop.io'))).toEqual([]);
   });
 
   test('no @font-face in css.css references a remote host', async ({ page }) => {

@@ -541,13 +541,34 @@
     get: function () { return __livedropValue; },
     set: function (val) {
       if (val && Array.isArray(val.bestDrops)) {
+        // Stagger each successive seed row a further 8-27s into the past
+        // (cumulative), so the list still reads as "most recent first" but
+        // every timestamp lands in a plausible recent window instead of
+        // the seed data's real 2021 values (livedrop-ticker/plan.md
+        // "Timestamps are the visible symptom").
+        var nowSec = Math.floor(Date.now() / 1000);
+        var agoSec = 0;
         val.bestDrops = val.bestDrops.map(function (row) {
+          agoSec += 8 + Math.floor(Math.random() * 20);
           return Object.assign({}, row, {
             Case_image: localImageUrl(row.Case_image),
             Product_image: localImageUrl(row.Product_image),
+            Data_unix: String(nowSec - agoSec)
           });
         });
       }
+      // livedrop.bundle.js prefixes any Product_image containing
+      // "csgo_icons" with this cdnUrl before setting <img src> (found
+      // reading the bundle: `n.Product_image.includes("csgo_icons") ? "".
+      // concat(e).concat(n.Product_image) : n.Product_image`, e === state.
+      // cdnUrl). Since localImageUrl() above already rewrites those paths
+      // to an absolute local "/keydrop/csgo_icons/..." URL that still
+      // contains that substring, leaving cdnUrl as the dead
+      // 'https://cdn.key-drop.com' would make every one of those icons
+      // request the dead host regardless of the rewrite. Blanking it makes
+      // the concat a no-op for every branch, live rows included (S-09's
+      // generator reads this same field).
+      if (val) val.cdnUrl = '';
       __livedropValue = val;
     }
   });
@@ -568,6 +589,219 @@
       __upgraderEndpointsValue = val;
     }
   });
+
+  // ── Live-drop ticker + stats socket stub (S-09) ─────────────────────────
+  // Every page that reaches for a live feed does so by calling the global
+  // `io(url, opts)` factory socket.io.js assigns to window — the ticker's
+  // own __livedropSocket.init() does `window.__socket = window.__socket ||
+  // io('https://key-drop.io:3001', ...)`, and Upgrader.html's stats
+  // subscription calls the same `io(...)` directly, inline, outside any
+  // page-declared object. Stubbing window.io itself (rather than
+  // __livedropSocket, which is only half the picture) covers both call
+  // sites — and every one of the 222 en/ references to key-drop.io:3001,
+  // confirmed by grep — through one interception point, since neither
+  // caller does anything but `.on(event, cb)` / `.off(event)` against
+  // whatever `io()` returns (livedrop-ticker/research.md).
+  //
+  // A plain overwrite, not the Object.defineProperty trap used for
+  // __case/__livedrop/__upgraderEndpoints above: every en/ page loads
+  // web/KD/js/socket.io.js (the real library) *before* simulator.js
+  // (measured: socket.io.js at head-script position 223, simulator.js at
+  // 233, on every page type checked — case, hub, and Upgrader.html alike),
+  // so window.io already holds the real factory's return value by the
+  // time this file runs. A property trap set up now would only catch a
+  // *future* assignment, which never comes; the real library has already
+  // written the plain, writable global. Simulator.js runs unconditionally
+  // before any inline page script calls io(...) — that only happens later,
+  // async, via the ticker's React mount or jQuery's $(document).ready —
+  // so a same-tick reassignment here is early enough regardless.
+  window.io = simIo;
+
+  // CS:GO rarity bands, keyed the same way livedrop.bundle.js's own `I`
+  // color table is (Bg 1..7 -> hex, read straight out of the bundle) —
+  // deliberately NOT RARITY_COLORS' gray..gold key order, since Bg is a
+  // numeric code the real bundle switches on, not a color name.
+  var TICKER_BG_BY_COLOR = { gray: 1, blue: 3, violet: 4, pink: 5, red: 6, gold: 7 };
+  // Weight for the *fallback* draw only (no live __case.items to run
+  // weightedDraw's real pfPercent odds against) — the seed __livedrop rows
+  // are themselves a "best/biggest drops" sample, i.e. already skewed
+  // toward the rare end, so picking among them uniformly would invert the
+  // "common things are common" rule S-09's Success Criteria asks for.
+  // Ordered common -> rare to mirror the bundle's own Bg scale.
+  var TICKER_BG_RARITY_WEIGHT = { 1: 100, 2: 80, 3: 55, 4: 25, 5: 12, 6: 5, 7: 2 };
+
+  function extractAvatarHash(avatarUrl) {
+    var m = /\/avatars\/[0-9a-f]{2}\/([0-9a-f]+)/i.exec(avatarUrl || '');
+    return m ? m[1] : Math.random().toString(16).slice(2, 34);
+  }
+
+  // Any row from the (already-localized, timestamp-refreshed) seed pool —
+  // real per-page data, used as-is for identity/case-art since those are
+  // purely decorative and carry no rarity signal of their own.
+  function pickSeedTemplate() {
+    var pool = (__livedropValue && __livedropValue.bestDrops) || [];
+    if (!pool.length) return null;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // Rarity-weighted pick from that same pool, for when there's no live
+  // __case to draw a real weighted item from (hub pages, Upgrader.html —
+  // neither assigns __case).
+  function pickWeightedSeedTemplate() {
+    var pool = (__livedropValue && __livedropValue.bestDrops) || [];
+    if (!pool.length) return null;
+    var weighted = pool.map(function (row) {
+      return { row: row, w: TICKER_BG_RARITY_WEIGHT[parseInt(row.Bg, 10)] || 40 };
+    });
+    return weightedDrawBy(weighted, 'w').row;
+  }
+
+  // Builds one row in the exact 12-element positional shape
+  // assignOnlyPublicDrops (livedrop.bundle.js) destructures ADD_ITEMS.data
+  // rows into — recovered by reading the bundle, since the seed data's
+  // named-field shape (window.__livedrop.bestDrops) is a *different*,
+  // hydration-only representation the live feed never uses:
+  // [avatarHash, profileLink, userName, upgrader, percent, bg, type, lvl,
+  //  dataUnix, caseImage, productImage, productName]
+  // Case art and identity always come from the real, already-localized
+  // seed pool (never a fabricated or dead-host URL); the item itself comes
+  // from the current case's own real drop table when one exists, so the
+  // rarity actually shown matches this exact case's real odds.
+  function buildDropRow() {
+    var template = pickSeedTemplate();
+    if (!template) return null;
+
+    var caseData = window.__case;
+    var productImage = template.Product_image;
+    var productName = template.Product_name;
+    var bgCode = parseInt(template.Bg, 10) || 1;
+
+    if (caseData && Array.isArray(caseData.items) && caseData.items.length) {
+      var item = weightedDraw(caseData.items);
+      productImage = item.icon || item.cover || item.photo || productImage;
+      productName = itemDisplayTitle(item) || productName;
+      bgCode = TICKER_BG_BY_COLOR[item.color] || bgCode;
+    } else {
+      var weightedTemplate = pickWeightedSeedTemplate();
+      if (weightedTemplate) {
+        productImage = weightedTemplate.Product_image;
+        productName = weightedTemplate.Product_name;
+        bgCode = parseInt(weightedTemplate.Bg, 10) || bgCode;
+      }
+    }
+
+    return [
+      extractAvatarHash(template.User_avatar),
+      template.Profile_link || '',
+      template.User_name || 'player',
+      0,   // Upgrader
+      '',  // Percent (only shown when truthy — this isn't an upgrader win)
+      bgCode,
+      'Skins', // Type — selects the bundle's full 7-band color table (`I`); never rendered as text
+      1,   // Lvl — truthy so this row clears the bundle's "best drop" filter
+      Math.floor(Date.now() / 1000),
+      template.Case_image,
+      productImage,
+      productName
+    ];
+  }
+
+  function emitDrop(cb) {
+    var row = buildDropRow();
+    if (row) cb([row]);
+  }
+
+  // Reads each stat's already-rendered (server-baked) figure as the
+  // starting point, so the first live update is a small increment from
+  // what's on screen rather than a jump to an arbitrary number.
+  var STATS_SELECTORS = {
+    ilosc_skrzynek_otwartych: '.s-open-case',
+    ilosc_upgrade: '.s-upgrade',
+    kontrakty: '.s-kontrakty',
+    users: '.s-users',
+    online_user: '.s-online'
+  };
+  var STATS_DEFAULTS = {
+    ilosc_skrzynek_otwartych: 140826185,
+    ilosc_upgrade: 58911818,
+    kontrakty: 1245789,
+    users: 6985238,
+    online_user: 2121
+  };
+  var __statsState = null;
+  function ensureStatsState() {
+    if (__statsState) return __statsState;
+    __statsState = {};
+    Object.keys(STATS_SELECTORS).forEach(function (key) {
+      var el = document.querySelector(STATS_SELECTORS[key]);
+      var n = el && parseInt((el.textContent || '').replace(/\D/g, ''), 10);
+      __statsState[key] = (n && !isNaN(n)) ? n : STATS_DEFAULTS[key];
+    });
+    return __statsState;
+  }
+
+  function emitStats(cb) {
+    var s = ensureStatsState();
+    s.ilosc_skrzynek_otwartych += Math.floor(Math.random() * 4);
+    s.ilosc_upgrade += Math.floor(Math.random() * 2);
+    if (Math.random() < 0.3) s.kontrakty += 1;
+    s.users += Math.floor(Math.random() * 2);
+    s.online_user += Math.floor(Math.random() * 7) - 3;
+    if (s.online_user < 500) s.online_user = 500;
+    cb([s.ilosc_skrzynek_otwartych, s.ilosc_upgrade, s.kontrakty, s.users, s.online_user]);
+  }
+
+  // Fake io(url, opts) — url/opts are ignored (the whole point is that no
+  // connection is ever attempted). Returns a minimal socket exposing only
+  // the two members either caller actually uses: `.on(event, cb)` and
+  // `.off(event)`. Self-rescheduling via setTimeout (not setInterval), so
+  // the gap between rows varies instead of ticking like a metronome —
+  // plan.md "Emission cadence should look plausible, not frantic".
+  function simIo() {
+    var handlers = {};
+    var timers = {};
+    var fired = {};
+    var EMITTERS = { drop: [emitDrop, 3000, 7000], stats: [emitStats, 4000, 9000] };
+    // First tick of each event fires almost immediately rather than
+    // waiting a full 3-7s, so a freshly-timestamped row lands (and
+    // prepends ahead of the seed rows) as soon as the ticker is actually
+    // running, instead of leaving the page's initial paint sitting for
+    // several seconds before the first real update arrives.
+    var FIRST_DELAY = [200, 800];
+
+    function scheduleNext(event) {
+      var cfg = EMITTERS[event];
+      var range = fired[event] ? [cfg[1], cfg[2]] : FIRST_DELAY;
+      fired[event] = true;
+      timers[event] = setTimeout(function () {
+        var cb = handlers[event];
+        if (cb) cfg[0](cb);
+        scheduleNext(event);
+      }, range[0] + Math.random() * (range[1] - range[0]));
+    }
+
+    return {
+      on: function (event, cb) {
+        handlers[event] = cb;
+        if (!timers[event] && EMITTERS[event]) scheduleNext(event);
+      },
+      off: function (event) {
+        if (timers[event]) { clearTimeout(timers[event]); delete timers[event]; }
+        delete handlers[event];
+        // The ticker's own machine pauses (calling .off) and resumes
+        // (calling .on again) as it enters/leaves the viewport or the tab
+        // loses/regains visibility — the IntersectionObserver backing that
+        // never fires synchronously on mount, so a pause immediately after
+        // the very first .on() is routine, not exceptional. Clearing
+        // `fired` on every .off() means a resumed subscription always gets
+        // FIRST_DELAY again rather than inheriting the slower steady-state
+        // cadence from a first attempt that got cancelled before it ever
+        // ran — otherwise the fast first row this exists to guarantee can
+        // silently not happen on exactly the loads that pause early.
+        fired[event] = false;
+      }
+    };
+  }
 
   // ── Endpoint resolution ─────────────────────────────────────────────────────
   // Resolves an intercepted request URL to one of balance | open | sell |
