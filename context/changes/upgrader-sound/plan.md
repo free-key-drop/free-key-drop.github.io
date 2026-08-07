@@ -219,13 +219,13 @@ Purely additive. Deleting the 3 target files reverts to the pre-existing silent-
 
 #### Automated
 
-- [x] 3.1 Forced-win run asserts `upgrader-tick` and `upgrader-won` played
-- [x] 3.2 Forced-loss run asserts `upgrader-tick` and `upgrader-lost` played
-- [x] 3.3 Both specs report PENDING while `upgrader-sound` is not yet `implemented`
-- [x] 3.4 `npm run verify` green after `status:` flips to `implemented`
-- [x] 3.5 No other Tier's specs or the case-opening sound assertion were modified
+- [x] 3.1 Forced-win run asserts `upgrader-tick` and `upgrader-won` played — c5ac7f9
+- [x] 3.2 Forced-loss run asserts `upgrader-tick` and `upgrader-lost` played — c5ac7f9
+- [x] 3.3 Both specs report PENDING while `upgrader-sound` is not yet `implemented` — c5ac7f9
+- [x] 3.4 `npm run verify` green after `status:` flips to `implemented` — c5ac7f9
+- [x] 3.5 No other Tier's specs or the case-opening sound assertion were modified — c5ac7f9
 
 #### Manual
 
-- [x] 3.6 Real upgrader page audibly plays tick + settle sound on a live upgrade
-- [x] 3.7 Case-opening sound is unaffected
+- [x] 3.6 Real upgrader page audibly plays tick + settle sound on a live upgrade — c5ac7f9
+- [x] 3.7 Case-opening sound is unaffected — c5ac7f9
