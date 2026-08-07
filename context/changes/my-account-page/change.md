@@ -1,7 +1,7 @@
 ---
 change_id: my-account-page
 title: Wire up the real My Account page (profile + inventory) at Login_page.html?p=my_winner
-status: implementing
+status: implemented
 created: 2026-08-07
 updated: 2026-08-07
 archived_at: null

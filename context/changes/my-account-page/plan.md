@@ -245,11 +245,11 @@ No data migration needed — `kd_nickname` is a new key that's simply absent (an
 
 #### Automated
 
-- [x] 3.1 `npm run verify` (full suite) passes end to end
-- [x] 3.2 `tests/browser/account-page.spec.js` passes
-- [x] 3.3 No remaining `en/` page links to `Login_page.html?p=my_winner`
+- [x] 3.1 `npm run verify` (full suite) passes end to end — 8d66fa9
+- [x] 3.2 `tests/browser/account-page.spec.js` passes — 8d66fa9
+- [x] 3.3 No remaining `en/` page links to `Login_page.html?p=my_winner` — 8d66fa9
 
 #### Manual
 
-- [x] 3.4 "My account" nav link works from at least two different pages
-- [x] 3.5 End-to-end flow (open case → win item → My Account → see it → sell it → balance updates) feels coherent
+- [x] 3.4 "My account" nav link works from at least two different pages — 8d66fa9
+- [x] 3.5 End-to-end flow (open case → win item → My Account → see it → sell it → balance updates) feels coherent — 8d66fa9
