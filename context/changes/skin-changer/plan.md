@@ -207,15 +207,15 @@ No migration. The slice reads and writes the existing inventory and adds only tr
 
 #### Automated
 
-- [x] 1.1 Page loads the changer bundle and renders its UI
-- [x] 1.2 `/token` returns a token with no auth error
-- [x] 1.3 Player inventory appears; game-key awards excluded
-- [x] 1.4 Target catalogue non-empty and paginates
-- [x] 1.5 Text search narrows the catalogue
-- [x] 1.6 Price filtering respects `minPrice` and `maxPrice`
-- [x] 1.7 Max-price filter defaults to source value × 1.1
-- [x] 1.8 No request reaches `key-drop.io` or `key-drop.com`
-- [x] 1.9 Empty inventory shows the page's own empty state
+- [x] 1.1 Page loads the changer bundle and renders its UI — e0ef645
+- [x] 1.2 `/token` returns a token with no auth error — e0ef645
+- [x] 1.3 Player inventory appears; game-key awards excluded — e0ef645
+- [x] 1.4 Target catalogue non-empty and paginates — e0ef645
+- [x] 1.5 Text search narrows the catalogue — e0ef645
+- [x] 1.6 Price filtering respects `minPrice` and `maxPrice` — e0ef645
+- [x] 1.7 Max-price filter defaults to source value × 1.1 — e0ef645
+- [x] 1.8 No request reaches `key-drop.io` or `key-drop.com` — e0ef645
+- [x] 1.9 Empty inventory shows the page's own empty state — e0ef645
 
 #### Manual
 
@@ -227,15 +227,15 @@ No migration. The slice reads and writes the existing inventory and adds only tr
 
 #### Automated
 
-- [ ] 2.1 Valid swap consumes the sources and adds one target
-- [ ] 2.2 Target above source × 1.1 is refused with no inventory change
-- [ ] 2.3 Zero-value on either side is refused
-- [ ] 2.4 Constraint enforced even when the UI filter is bypassed
-- [ ] 2.5 `createOrder` returns an id that `orderStatus/{id}` resolves
-- [ ] 2.6 `latestOrderStatus` reflects the most recent order
-- [ ] 2.7 Unknown order id returns a clean error
-- [ ] 2.8 No swap sequence exceeds the ×1.1 bound per swap
-- [ ] 2.9 No request reaches `key-drop.io`
+- [x] 2.1 Valid swap consumes the sources and adds one target
+- [x] 2.2 Target above source × 1.1 is refused with no inventory change
+- [x] 2.3 Zero-value on either side is refused
+- [x] 2.4 Constraint enforced even when the UI filter is bypassed
+- [x] 2.5 `createOrder` returns an id that `orderStatus/{id}` resolves
+- [x] 2.6 `latestOrderStatus` reflects the most recent order
+- [x] 2.7 Unknown order id returns a clean error
+- [x] 2.8 No swap sequence exceeds the ×1.1 bound per swap
+- [x] 2.9 No request reaches `key-drop.io`
 
 #### Manual
 

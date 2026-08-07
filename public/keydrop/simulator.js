@@ -1061,10 +1061,11 @@
     if (pathname === '/token') return { type: 'scToken' };
     if (pathname === '/UserInventoryItem') return { type: 'scUserInventory' };
     if (pathname === '/InventoryItem') return { type: 'scCatalogue', url: url };
-    // Order-flow endpoints (createOrder, orderStatus/{id}, latestOrderStatus)
-    // are matched in Phase 2, alongside the handlers that serve them — see
-    // dispatchResolved() below, which must never be handed a type it can't
-    // dispatch.
+    if (pathname === '/SkinsChanger/createOrder') return { type: 'scCreateOrder' };
+    if (pathname === '/SkinsChanger/latestOrderStatus') return { type: 'scLatestOrder' };
+    if (pathname && pathname.indexOf('/SkinsChanger/orderStatus/') === 0) {
+      return { type: 'scOrderStatus', id: pathname.slice('/SkinsChanger/orderStatus/'.length) };
+    }
     return null;
   }
 
@@ -1753,6 +1754,121 @@
     };
   }
 
+  // ── Skin changer order flow (S-12 Phase 2) ──────────────────────────────
+  // Transient, in-memory only (plan.md "Migration Notes: adds only
+  // transient order records") — every swap settles synchronously inside
+  // createOrder, so there is never a real in-flight order to survive a
+  // reload, and nothing else in the simulator needs one to persist.
+  var __skinChangerOrders = {};
+  var __skinChangerLastOrderId = null;
+
+  // Settles a swap atomically: validate both sides exist and satisfy the
+  // ×1.1 bound, then consume the staked inventory and award the target(s)
+  // in the same pass, with no early return in between (mirrors handleUpgrade's
+  // "no early return between consume and award" discipline above). The bound
+  // is re-checked here — never trusted from the request — because the
+  // bundle's own Z guard (research.md) only filters the UI; a crafted
+  // request could otherwise bypass it entirely.
+  function handleScCreateOrder(rawBody) {
+    var body = {};
+    try { body = JSON.parse(rawBody || '{}'); } catch (e) {}
+    var userItemIds = Array.isArray(body.userItems) ? body.userItems : [];
+    var botItemIds = Array.isArray(body.botItems) ? body.botItems : [];
+
+    if (!botItemIds.length) return { status: 200, body: { success: false, message: 'No target selected' } };
+
+    var inv = getInventory();
+    var stakedRecords = [];
+    for (var i = 0; i < userItemIds.length; i++) {
+      var rec = null;
+      for (var j = 0; j < inv.length; j++) {
+        if (String(inv[j].loser_id) === String(userItemIds[i]) && inv[j].sellable) { rec = inv[j]; break; }
+      }
+      if (!rec) return { status: 200, body: { success: false, message: 'Unknown or already-used skin' } };
+      stakedRecords.push(rec);
+    }
+
+    var catalogue = getSkinChangerCatalogue();
+    var targets = [];
+    for (var k = 0; k < botItemIds.length; k++) {
+      var target = null;
+      for (var m = 0; m < catalogue.length; m++) {
+        if (String(catalogue[m].id) === String(botItemIds[k])) { target = catalogue[m]; break; }
+      }
+      if (!target) return { status: 200, body: { success: false, message: 'Unknown target skin' } };
+      targets.push(target);
+    }
+
+    var inventoryValue = stakedRecords.reduce(function (s, r) { return s + (parseFloat(r.price) || 0); }, 0);
+    var withdrawValue = targets.reduce(function (s, it) { return s + (parseFloat(it.price) || 0); }, 0);
+
+    // Verbatim bundle constraint (Z, research.md): withdrawValue <=
+    // inventoryValue * topMultiplier, both sides strictly positive.
+    if (!(inventoryValue > 0 && withdrawValue > 0 && withdrawValue <= inventoryValue * 1.1)) {
+      return { status: 200, body: { success: false, message: 'Trade value exceeds the allowed bound' } };
+    }
+
+    // Consume the stake, then award — win or lose isn't a concept here (the
+    // swap is deterministic), but both halves happen in the same pass so a
+    // crash mid-sequence isn't possible in this single-threaded handler.
+    var stakedIds = stakedRecords.map(function (r) { return String(r.loser_id); });
+    inv = inv.filter(function (r) { return stakedIds.indexOf(String(r.loser_id)) === -1; });
+    var offers = targets.map(function (t) {
+      var lid = nextLoserId();
+      inv.push({
+        loser_id: lid, id: lid, title: itemDisplayTitle(t), image: t.itemImg, color: t.color,
+        price: t.price, caseTitle: 'Skin Changer', wonAt: Date.now(), sellable: true
+      });
+      // Shape mirrors a catalogue entry (id/title/subtitle/itemImg/price/
+      // color) plus `status`, matching createOffers' own client-side-built
+      // shape (research.md) so overwriting order.offers with this doesn't
+      // change what the render code reads off each offer.
+      return { id: t.id, title: t.title, subtitle: t.subtitle, itemImg: t.itemImg, price: t.price, color: t.color, status: 'success' };
+    });
+    setInventory(inv);
+
+    var orderId = nextActionId();
+    __skinChangerOrders[orderId] = {
+      id: orderId, offers: offers, userItems: stakedRecords, amountUser: inventoryValue, amountBots: withdrawValue
+    };
+    __skinChangerLastOrderId = orderId;
+
+    return { status: 200, body: { success: true, idOrder: orderId } };
+  }
+
+  // Polled by waitForOrderUpdates() every ~1s until `open` is false
+  // (research.md). Every order created above is already fully settled by
+  // the time this can be called, so `open` is always false — the first
+  // poll (which fires immediately, before any 1s wait) already resolves
+  // it, honouring the async shape the bundle expects without an artificial
+  // delay. An unrecognised id (already resolved, or never existed) answers
+  // the same way rather than erroring, per plan.md's "clean error, not an
+  // exception".
+  function handleScOrderStatus(id) {
+    var order = __skinChangerOrders[id];
+    return { status: 200, body: { data: { open: false, offers: order ? order.offers : [] } } };
+  }
+
+  // No order is ever actually left open (every createOrder settles
+  // synchronously), so this always reports open:false — but still echoes
+  // the most recent order's shape when one exists, since assignLatestOrder
+  // (research.md) reads id/offers/userItems/amountUser/amountBots off it
+  // unconditionally before checking `open`.
+  function handleScLatestOrder() {
+    if (!__skinChangerLastOrderId) return { status: 200, body: { success: true, data: { open: false } } };
+    var order = __skinChangerOrders[__skinChangerLastOrderId];
+    return {
+      status: 200,
+      body: {
+        success: true,
+        data: {
+          open: false, id: order.id, offers: order.offers,
+          userItems: order.userItems, amountUser: order.amountUser, amountBots: order.amountBots
+        }
+      }
+    };
+  }
+
   function dispatchResolved(resolved, rawBody) {
     if (resolved.type === 'balance') return handleBalance();
     if (resolved.type === 'open') return handleOpen(rawBody);
@@ -1769,6 +1885,9 @@
     if (resolved.type === 'scToken') return handleScToken();
     if (resolved.type === 'scUserInventory') return handleScUserInventory();
     if (resolved.type === 'scCatalogue') return handleScCatalogue(resolved.url);
+    if (resolved.type === 'scCreateOrder') return handleScCreateOrder(rawBody);
+    if (resolved.type === 'scLatestOrder') return handleScLatestOrder();
+    if (resolved.type === 'scOrderStatus') return handleScOrderStatus(resolved.id);
     return null;
   }
 

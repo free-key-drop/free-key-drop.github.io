@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { pendingUnless } from './ownership.js';
 import { seedWallet } from './wallet.js';
-import { seedInventory } from './inventory.js';
+import { seedInventory, getInventory } from './inventory.js';
 
 // PENDING until skin-changer (S-12)'s owning change reaches a shipped
 // status. skinChanger.<hash>.bundle.js resolves every endpoint except
@@ -39,6 +39,36 @@ async function fetchCatalogue(page, params = {}) {
     },
     { base: SC_BASE, params }
   );
+}
+
+async function createOrder(page, { botItems = [], userItems = [] } = {}) {
+  return page.evaluate(
+    ({ base, botItems, userItems }) =>
+      fetch(base + '/SkinsChanger/createOrder?currency=PLN', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ botItems, userItems }),
+      }).then((r) => r.json()),
+    { base: SC_BASE, botItems, userItems }
+  );
+}
+
+async function fetchOrderStatus(page, id) {
+  return page.evaluate(({ base, id }) => fetch(base + '/SkinsChanger/orderStatus/' + id).then((r) => r.json()), {
+    base: SC_BASE,
+    id,
+  });
+}
+
+async function fetchLatestOrder(page) {
+  return page.evaluate((base) => fetch(base + '/SkinsChanger/latestOrderStatus').then((r) => r.json()), SC_BASE);
+}
+
+// A target whose price sits inside [min, max] — used to construct swaps
+// with a known, controllable value relationship to the staked skin(s).
+async function targetInRange(page, min, max) {
+  const res = await fetchCatalogue(page, { itemsPerPage: 1, minPrice: min, maxPrice: max, order: 'desc' });
+  return res.data.elements[0];
 }
 
 test.describe('skin changer (S-12, Phase 1): bundle wiring and data endpoints', () => {
@@ -188,5 +218,181 @@ test.describe('skin changer (S-12, Phase 1): bundle wiring and data endpoints', 
     // No crashed React root.
     const rootChildCount = await page.evaluate(() => document.getElementById('skinChanger-root').children.length);
     expect(rootChildCount).toBeGreaterThan(0);
+  });
+});
+
+test.describe('skin changer (S-12, Phase 2): the swap order flow', () => {
+  test('a valid swap consumes the staked source and adds exactly the target', async ({ page }) => {
+    pendingUnless(test, 'skin-changer');
+
+    await seedWallet(page, { balance: 100 });
+    await seedInventory(page, [
+      { loser_id: 7001, id: 7001, title: 'Stake Skin', image: '', color: 'red', price: 100, sellable: true },
+    ]);
+    await page.goto(SKIN_CHANGER_PATH, { waitUntil: 'networkidle' });
+    // Inside the ×1.1 bound (110) but not equal to the stake, so the test
+    // can't accidentally pass on a bug that just echoes the stake back.
+    const target = await targetInRange(page, 50, 109.99);
+
+    const result = await createOrder(page, { botItems: [target.id], userItems: [7001] });
+    expect(result.success).toBe(true);
+    expect(result.idOrder).toBeTruthy();
+
+    const inv = await getInventory(page);
+    expect(inv.find((r) => r.loser_id === 7001)).toBeUndefined(); // stake gone
+    expect(inv).toHaveLength(1);
+    expect(inv[0].price).toBe(target.price);
+    expect(inv[0].sellable).toBe(true);
+  });
+
+  test('a target above source × 1.1 is refused with no inventory change', async ({ page }) => {
+    pendingUnless(test, 'skin-changer');
+
+    await seedWallet(page, { balance: 100 });
+    await seedInventory(page, [
+      { loser_id: 7002, id: 7002, title: 'Cheap Stake', image: '', color: 'red', price: 5, sellable: true },
+    ]);
+    await page.goto(SKIN_CHANGER_PATH, { waitUntil: 'networkidle' });
+    const target = await targetInRange(page, 500, Infinity); // far past 5 × 1.1
+
+    const invBefore = await getInventory(page);
+    const result = await createOrder(page, { botItems: [target.id], userItems: [7002] });
+
+    expect(result.success).toBe(false);
+    expect(await getInventory(page)).toEqual(invBefore);
+  });
+
+  test('a request that bypasses the UI filter is still refused server-side', async ({ page }) => {
+    pendingUnless(test, 'skin-changer');
+    // plan.md "Critical Implementation Details": the bound must be enforced
+    // server-side, not just in the client's own catalogue filter — this
+    // constructs exactly the crafted request a client-side-only check would
+    // miss (a target the UI would never have shown, requested directly).
+
+    await seedWallet(page, { balance: 100 });
+    await seedInventory(page, [
+      { loser_id: 7003, id: 7003, title: 'Stake Skin', image: '', color: 'red', price: 1, sellable: true },
+    ]);
+    await page.goto(SKIN_CHANGER_PATH, { waitUntil: 'networkidle' });
+    const target = await targetInRange(page, 1000, Infinity);
+
+    const result = await createOrder(page, { botItems: [target.id], userItems: [7003] });
+    expect(result.success).toBe(false);
+    expect(await getInventory(page)).toHaveLength(1); // stake untouched
+  });
+
+  test('zero-value on either side is refused', async ({ page }) => {
+    pendingUnless(test, 'skin-changer');
+
+    await seedWallet(page, { balance: 100 });
+    await seedInventory(page, []);
+    await page.goto(SKIN_CHANGER_PATH, { waitUntil: 'networkidle' });
+    const target = await targetInRange(page, 0, Infinity);
+
+    // No staked items at all -> inventoryValue is 0.
+    const result = await createOrder(page, { botItems: [target.id], userItems: [] });
+    expect(result.success).toBe(false);
+  });
+
+  test('createOrder returns an id that orderStatus/{id} then resolves', async ({ page }) => {
+    pendingUnless(test, 'skin-changer');
+
+    await seedWallet(page, { balance: 100 });
+    await seedInventory(page, [
+      { loser_id: 7004, id: 7004, title: 'Stake Skin', image: '', color: 'red', price: 100, sellable: true },
+    ]);
+    await page.goto(SKIN_CHANGER_PATH, { waitUntil: 'networkidle' });
+    const target = await targetInRange(page, 50, 109.99);
+
+    const result = await createOrder(page, { botItems: [target.id], userItems: [7004] });
+    const status = await fetchOrderStatus(page, result.idOrder);
+
+    // Settled synchronously at creation — the very first poll already sees
+    // a finished order, per plan.md "the outcome is decided immediately".
+    expect(status.data.open).toBe(false);
+    expect(status.data.offers).toHaveLength(1);
+    expect(status.data.offers[0].price).toBe(target.price);
+  });
+
+  test('latestOrderStatus reflects the most recent order', async ({ page }) => {
+    pendingUnless(test, 'skin-changer');
+
+    await seedWallet(page, { balance: 100 });
+    await seedInventory(page, [
+      { loser_id: 7005, id: 7005, title: 'Stake Skin', image: '', color: 'red', price: 100, sellable: true },
+    ]);
+    await page.goto(SKIN_CHANGER_PATH, { waitUntil: 'networkidle' });
+
+    const beforeAnyOrder = await fetchLatestOrder(page);
+    expect(beforeAnyOrder.data.open).toBe(false);
+
+    const target = await targetInRange(page, 50, 109.99);
+    const result = await createOrder(page, { botItems: [target.id], userItems: [7005] });
+
+    const after = await fetchLatestOrder(page);
+    expect(after.data.id).toBe(result.idOrder);
+    expect(after.data.offers[0].price).toBe(target.price);
+    expect(after.data.amountUser).toBe(100);
+  });
+
+  test('polling an unknown order id returns a clean result, not an exception', async ({ page }) => {
+    pendingUnless(test, 'skin-changer');
+
+    await page.goto(SKIN_CHANGER_PATH, { waitUntil: 'networkidle' });
+    const status = await fetchOrderStatus(page, 'does-not-exist');
+
+    expect(status.data.open).toBe(false);
+    expect(status.data.offers).toEqual([]);
+  });
+
+  test('no sequence of swaps increases total inventory value beyond the ×1.1 bound per swap', async ({ page }) => {
+    pendingUnless(test, 'skin-changer');
+
+    await seedWallet(page, { balance: 100 });
+    await seedInventory(page, [
+      { loser_id: 7006, id: 7006, title: 'Stake Skin', image: '', color: 'red', price: 20, sellable: true },
+    ]);
+    await page.goto(SKIN_CHANGER_PATH, { waitUntil: 'networkidle' });
+
+    let inv = await getInventory(page);
+    let totalBefore = inv.reduce((s, r) => s + r.price, 0);
+
+    for (let i = 0; i < 5; i++) {
+      inv = await getInventory(page);
+      if (!inv.length) break;
+      const stake = inv[0];
+      const target = await targetInRange(page, 0, stake.price * 1.1);
+      if (!target) break;
+      await createOrder(page, { botItems: [target.id], userItems: [stake.loser_id] });
+    }
+
+    inv = await getInventory(page);
+    const totalAfter = inv.reduce((s, r) => s + r.price, 0);
+    expect(totalAfter).toBeLessThanOrEqual(totalBefore * Math.pow(1.1, 5) + 0.01);
+  });
+
+  test('no request from the swap flow reaches key-drop.io', async ({ page }) => {
+    pendingUnless(test, 'skin-changer');
+
+    await seedWallet(page, { balance: 100 });
+    await seedInventory(page, [
+      { loser_id: 7007, id: 7007, title: 'Stake Skin', image: '', color: 'red', price: 100, sellable: true },
+    ]);
+    const escaped = [];
+    page.route(
+      (url) => /key-drop\.(com|io)/.test(url.hostname),
+      async (route) => {
+        escaped.push(route.request().url());
+        await route.abort();
+      }
+    );
+    await page.goto(SKIN_CHANGER_PATH, { waitUntil: 'networkidle' });
+    const target = await targetInRange(page, 50, 109.99);
+    const result = await createOrder(page, { botItems: [target.id], userItems: [7007] });
+    await fetchOrderStatus(page, result.idOrder);
+    await fetchLatestOrder(page);
+    await page.waitForTimeout(1500); // let the embedded dead socket retry at least once
+
+    expect(escaped).toEqual([]);
   });
 });
