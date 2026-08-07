@@ -1,7 +1,7 @@
 ---
 change_id: opening-history-stats
 title: Record opening history and show stats in the admin panel
-status: implementing
+status: implemented
 created: 2026-08-04
 updated: 2026-08-07
 archived_at: null
