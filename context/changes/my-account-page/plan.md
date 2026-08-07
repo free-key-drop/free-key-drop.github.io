@@ -223,23 +223,23 @@ No data migration needed — `kd_nickname` is a new key that's simply absent (an
 
 #### Automated
 
-- [x] 1.1 `npm run verify:audit` passes, including the new `login-page-rocket-loader-mangling` check
-- [x] 1.2 Nickname get/set/default/round-trip (including empty-string-refused) covered and passing
-- [x] 1.3 Admin panel reset test coverage extended to assert nickname resets to default
+- [x] 1.1 `npm run verify:audit` passes, including the new `login-page-rocket-loader-mangling` check — 22784c2
+- [x] 1.2 Nickname get/set/default/round-trip (including empty-string-refused) covered and passing — 22784c2
+- [x] 1.3 Admin panel reset test coverage extended to assert nickname resets to default — 22784c2
 
 ### Phase 2: Build the account page
 
 #### Automated
 
-- [ ] 2.1 `npm run verify:audit` passes (no broken internal links)
-- [ ] 2.2 Ported `inventory-page.spec.js` suite passes against `kd-account.html`
-- [ ] 2.3 Redirect from `kd-inventory.html` to `kd-account.html` confirmed by test
+- [x] 2.1 `npm run verify:audit` passes (no broken internal links)
+- [x] 2.2 Ported `inventory-page.spec.js` suite passes against `kd-account.html`
+- [x] 2.3 Redirect from `kd-inventory.html` to `kd-account.html` confirmed by test
 
 #### Manual
 
-- [ ] 2.4 Account page visually resembles the real site's screenshots (profile card + rarity-coloured item grid, no layout breakage)
-- [ ] 2.5 Nickname edit persists across reload
-- [ ] 2.6 Sell and Sell all both work and visibly update grid/balance
+- [x] 2.4 Account page visually resembles the real site's screenshots (profile card + rarity-coloured item grid, no layout breakage)
+- [x] 2.5 Nickname edit persists across reload
+- [x] 2.6 Sell and Sell all both work and visibly update grid/balance
 
 ### Phase 3: Site-wide nav repoint and full test coverage
 
