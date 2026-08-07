@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { seedWallet, getBalance, expectedBalance, seedNickname, getNicknameDirect, DEFAULT_NICKNAME } from './wallet.js';
 import { seedInventory, getInventory } from './inventory.js';
+import { seedHistory } from './history.js';
 
 const PAGE_PATH = '/keydrop/kd-account.html';
 const OLD_PAGE_PATH = '/keydrop/kd-inventory.html';
@@ -22,6 +23,18 @@ function record(overrides) {
   );
 }
 
+// account-history-view (S-15) Phase 2: the grid now renders from kd_history,
+// not kd_inventory — a still-held item only shows up in the grid if it has
+// a matching history entry (exactly like the real product: every item that
+// ever reaches kd_inventory got there via a case-open or upgrade win, both
+// of which always write a history entry first/alongside). Seeding both
+// keeps these "currently held" scenarios equivalent to what a real play
+// session would produce.
+async function seedHeld(page, records) {
+  await seedInventory(page, records);
+  await seedHistory(page, records);
+}
+
 async function gotoAccount(page) {
   await page.goto(PAGE_PATH, { waitUntil: 'networkidle' });
 }
@@ -30,14 +43,22 @@ async function gotoAccount(page) {
 // kd-account.html replaces kd-inventory.html's role — same data attributes,
 // same sell/sell-all interception path, no behavioural change, only the
 // visual layer changed from a plain list to a card grid).
-test.describe('account page item grid (my-account-page Phase 2, ported from S-07)', () => {
+//
+// account-history-view (S-15) Phase 2 update: the grid's data source moved
+// from kd_inventory to kd_history (see seedHeld above), and selling no
+// longer removes a card from the DOM — it persists with a SOLD tag instead
+// (plan.md "What We're NOT Doing" / "Desired End State": this is the
+// intentional, plan-approved behaviour change this phase makes, not a
+// workaround). Tests that used to assert removal-on-sell are rewritten
+// below to assert SOLD-tag persistence instead.
+test.describe('account page item grid (my-account-page Phase 2 / account-history-view Phase 2)', () => {
   test('lists exactly the stored instances, including duplicates as separate rows', async ({ page }) => {
     const records = [
       record({ loser_id: 1000, price: 10 }),
       record({ loser_id: 1001, price: 10 }), // same catalogue item, distinct instance
       record({ loser_id: 1002, id: 'def', title: 'M4A4 | Asiimov', price: 25 }),
     ];
-    await seedInventory(page, records);
+    await seedHeld(page, records);
     await gotoAccount(page);
 
     const rows = page.locator('[data-inv-item]');
@@ -48,36 +69,44 @@ test.describe('account page item grid (my-account-page Phase 2, ported from S-07
   });
 
   test('total held value equals the sum of stored prices', async ({ page }) => {
-    await seedInventory(page, [record({ loser_id: 1000, price: 10.5 }), record({ loser_id: 1001, price: 4.25 })]);
+    await seedHeld(page, [record({ loser_id: 1000, price: 10.5 }), record({ loser_id: 1001, price: 4.25 })]);
     await gotoAccount(page);
 
     await expect(page.locator('[data-inv="total"]')).toHaveText('14.75');
   });
 
-  test('selling a row from the page credits the balance and removes the row', async ({ page }) => {
+  test('selling a row from the page credits the balance and the card persists tagged SOLD, not removed', async ({
+    page,
+  }) => {
     await seedWallet(page, { balance: 100 });
-    await seedInventory(page, [record({ loser_id: 1000, price: 12.4 })]);
+    await seedHeld(page, [record({ loser_id: 1000, price: 12.4 })]);
     await gotoAccount(page);
 
     await page.locator('[data-loser-id="1000"] [data-inv="sell-btn"]').click();
 
-    await expect(page.locator('[data-inv-item]')).toHaveCount(0);
+    await expect(page.locator('[data-inv-item]')).toHaveCount(1); // persists, not removed
+    await expect(page.locator('[data-loser-id="1000"] [data-inv="sell-btn"]')).toHaveCount(0);
+    await expect(page.locator('[data-loser-id="1000"]')).toContainText('SOLD');
+    await expect(page.locator('[data-loser-id="1000"]')).toContainText('$12.40');
     expect(await getBalance(page)).toBe(expectedBalance(100 + 12.4));
-    expect(await getInventory(page)).toHaveLength(0);
+    expect(await getInventory(page)).toHaveLength(0); // actually sold — no longer held
   });
 
-  test('sell-all empties the inventory and credits the exact total', async ({ page }) => {
+  test('sell-all credits the exact total and every sold card persists tagged SOLD', async ({ page }) => {
     await seedWallet(page, { balance: 50 });
-    await seedInventory(page, [record({ loser_id: 1000, price: 10 }), record({ loser_id: 1001, price: 7.5 })]);
+    await seedHeld(page, [record({ loser_id: 1000, price: 10 }), record({ loser_id: 1001, price: 7.5 })]);
     await gotoAccount(page);
 
     await page.locator('[data-inv="sell-all-btn"]').click();
-    await expect(page.locator('[data-inv-item]')).toHaveCount(0);
+    await expect(page.locator('[data-inv-item]')).toHaveCount(2); // both persist
+    await expect(page.locator('[data-inv="sell-btn"]')).toHaveCount(0);
+    await expect(page.locator('[data-loser-id="1000"]')).toContainText('SOLD');
+    await expect(page.locator('[data-loser-id="1001"]')).toContainText('SOLD');
     expect(await getBalance(page)).toBe(expectedBalance(50 + 17.5));
     expect(await getInventory(page)).toHaveLength(0);
   });
 
-  test('an empty inventory renders the empty state, not an error', async ({ page }) => {
+  test('an empty history renders the empty state, not an error', async ({ page }) => {
     await seedInventory(page, []);
     await gotoAccount(page);
 
@@ -86,9 +115,11 @@ test.describe('account page item grid (my-account-page Phase 2, ported from S-07
     await expect(page.locator('[data-inv="total"]')).toHaveText('0.00');
   });
 
-  test('a game-key entry is listed but not sellable, and is excluded from sell-all', async ({ page }) => {
+  test('a game-key entry is listed but not sellable, and is excluded from sell-all; the sellable one persists as SOLD', async ({
+    page,
+  }) => {
     await seedWallet(page, { balance: 20 });
-    await seedInventory(page, [
+    await seedHeld(page, [
       record({ loser_id: 1000, price: 5, sellable: true }),
       record({ loser_id: 1001, price: 93.26, sellable: false, title: 'Cyberpunk 2077', caseTitle: 'BRASS' }),
     ]);
@@ -97,14 +128,15 @@ test.describe('account page item grid (my-account-page Phase 2, ported from S-07
     await expect(page.locator('[data-loser-id="1001"] [data-inv="sell-btn"]')).toHaveCount(0);
 
     await page.locator('[data-inv="sell-all-btn"]').click();
-    // Only the sellable instance is credited/removed; the game-key entry stays.
+    // Only the sellable instance is credited; the game-key entry is untouched and stays held.
     expect(await getBalance(page)).toBe(expectedBalance(20 + 5));
-    await expect(page.locator('[data-inv-item]')).toHaveCount(1);
-    await expect(page.locator('[data-loser-id="1001"]')).toBeVisible();
+    await expect(page.locator('[data-inv-item]')).toHaveCount(2); // both persist
+    await expect(page.locator('[data-loser-id="1001"]')).toContainText('Not sellable'); // untouched, still held
+    await expect(page.locator('[data-loser-id="1000"]')).toContainText('SOLD');
   });
 
   test('items with missing artwork render the rarity-card fallback, not a broken image', async ({ page }) => {
-    await seedInventory(page, [record({ loser_id: 1000, image: '/keydrop/csgo_icons/does-not-exist.png' })]);
+    await seedHeld(page, [record({ loser_id: 1000, image: '/keydrop/csgo_icons/does-not-exist.png' })]);
     await gotoAccount(page);
 
     const img = page.locator('[data-loser-id="1000"] .inv-item__img');
@@ -121,11 +153,89 @@ test.describe('account page item grid (my-account-page Phase 2, ported from S-07
     });
 
     await seedWallet(page, { balance: 50 });
-    await seedInventory(page, [record({ loser_id: 1000, price: 10 })]);
+    await seedHeld(page, [record({ loser_id: 1000, price: 10 })]);
     await gotoAccount(page);
     await page.locator('[data-loser-id="1000"] [data-inv="sell-btn"]').click();
 
     expect(external, 'expected zero requests to a non-localhost host').toEqual([]);
+  });
+
+  test('a staked item persists with a pink UPGRADE tag and no Sell button', async ({ page }) => {
+    await seedHistory(page, [
+      record({ loser_id: 2000, price: 8, disposition: { type: 'staked', at: Date.now() } }),
+    ]);
+    await gotoAccount(page);
+
+    await expect(page.locator('[data-inv-item]')).toHaveCount(1);
+    await expect(page.locator('[data-loser-id="2000"]')).toContainText('UPGRADE');
+    await expect(page.locator('[data-loser-id="2000"] [data-inv="sell-btn"]')).toHaveCount(0);
+  });
+
+  test('a sold item seeded directly in history persists with a green SOLD tag and the exact credited amount', async ({
+    page,
+  }) => {
+    await seedHistory(page, [
+      record({ loser_id: 4000, price: 9.99, disposition: { type: 'sold', at: Date.now(), credited: 9.99 } }),
+    ]);
+    await gotoAccount(page);
+
+    await expect(page.locator('[data-loser-id="4000"]')).toContainText('SOLD');
+    await expect(page.locator('[data-loser-id="4000"]')).toContainText('$9.99');
+    await expect(page.locator('[data-loser-id="4000"] [data-inv="sell-btn"]')).toHaveCount(0);
+  });
+
+  test('a history entry not currently held and without any disposition renders a neutral "No longer held" tag', async ({
+    page,
+  }) => {
+    // Defensive fallback (plan.md Migration Notes): a pre-existing history
+    // entry from before this change shipped has no disposition field at all.
+    await seedHistory(page, [record({ loser_id: 3000 })]);
+    await gotoAccount(page);
+
+    await expect(page.locator('[data-loser-id="3000"]')).toContainText('No longer held');
+    await expect(page.locator('[data-loser-id="3000"] [data-inv="sell-btn"]')).toHaveCount(0);
+  });
+
+  test('total held value and sell-all reflect only currently-held items, unaffected by sold/staked history entries', async ({
+    page,
+  }) => {
+    await seedWallet(page, { balance: 0 });
+    await seedInventory(page, [record({ loser_id: 6000, price: 10 })]);
+    await seedHistory(page, [
+      record({ loser_id: 6000, price: 10 }),
+      record({ loser_id: 6001, price: 25, disposition: { type: 'sold', at: Date.now() - 1000, credited: 25 } }),
+      record({ loser_id: 6002, price: 40, disposition: { type: 'staked', at: Date.now() - 2000 } }),
+    ]);
+    await gotoAccount(page);
+
+    await expect(page.locator('[data-inv-item]')).toHaveCount(3);
+    await expect(page.locator('[data-inv="total"]')).toHaveText('10.00');
+    await expect(page.locator('[data-inv="sell-all-btn"]')).toBeEnabled();
+
+    await page.locator('[data-inv="sell-all-btn"]').click();
+    await expect(page.locator('[data-inv="total"]')).toHaveText('0.00');
+    await expect(page.locator('[data-inv="sell-all-btn"]')).toBeDisabled();
+    await expect(page.locator('[data-inv-item]')).toHaveCount(3); // all three still persist
+    await expect(page.locator('[data-loser-id="6000"]')).toContainText('SOLD');
+    await expect(page.locator('[data-loser-id="6001"]')).toContainText('SOLD');
+    await expect(page.locator('[data-loser-id="6002"]')).toContainText('UPGRADE');
+  });
+
+  test('a large history paginates via "Show more" instead of rendering everything at once', async ({ page }) => {
+    const records = [];
+    for (let i = 0; i < 50; i++) {
+      records.push(record({ loser_id: 5000 + i, id: 'p' + i, price: 1, wonAt: Date.now() - i * 1000 }));
+    }
+    await seedHistory(page, records);
+    await gotoAccount(page);
+
+    await expect(page.locator('[data-inv-item]')).toHaveCount(40);
+    await expect(page.locator('[data-inv="more-btn"]')).toBeVisible();
+    await expect(page.locator('[data-inv="more-btn"]')).toContainText('10 remaining');
+
+    await page.locator('[data-inv="more-btn"]').click();
+    await expect(page.locator('[data-inv-item]')).toHaveCount(50);
+    await expect(page.locator('[data-inv="more-btn"]')).toBeHidden();
   });
 });
 

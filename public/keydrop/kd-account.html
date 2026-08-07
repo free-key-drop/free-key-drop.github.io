@@ -56,6 +56,31 @@
     gap: 32px;
     align-items: center;
     margin-bottom: 32px;
+    /* Positioning context + local stacking context (position + z-index
+       together) for .triangles below, so its negative z-index only ever
+       reaches back behind this card's own content, never the rest of the
+       page (account-history-view Phase 2). */
+    position: relative;
+    z-index: 0;
+  }
+
+  /* Real key-drop triangle-pattern decoration, copied verbatim from
+     en/Login_page.html:1180-1231 (49 <path> triangles) and the `.triangles`
+     rule in web/KD/scss/index-d8649c668b.css. Confirmed with the user:
+     behind the profile card only, not tiled page-wide. pointer-events:none
+     so it never intercepts clicks on the card above it; negative z-index
+     (within the local stacking context set on .profile-section above) so
+     it paints behind the card's own (non-positioned, normal-flow) children
+     without needing to touch their own stacking. */
+  .triangles {
+    width: 58.20625rem;
+    height: 9.29375rem;
+    position: absolute;
+    left: calc(50% - 29.10312rem);
+    top: 0;
+    fill: hsla(0, 0%, 100%, 0.05);
+    pointer-events: none;
+    z-index: -1;
   }
   .profile-left { display: flex; flex-direction: column; gap: 12px; }
   .free-case-btn {
@@ -318,6 +343,37 @@
     text-align: center;
     width: 100%;
   }
+  /* Disposition tags (account-history-view Phase 2): a sold or staked item's
+     card persists in the grid instead of vanishing, with a status tag in
+     place of the Sell button. Reuses the existing green/pink accents
+     already established elsewhere on this page/site rather than inventing
+     new colours. */
+  .item-card__tag--sold {
+    color: #9ce024;
+    border-color: rgba(156, 224, 36, 0.5);
+    background: rgba(156, 224, 36, 0.08);
+  }
+  .item-card__tag--staked {
+    color: #f43f5e;
+    border-color: rgba(244, 63, 94, 0.5);
+    background: rgba(244, 63, 94, 0.08);
+  }
+
+  .items-more-row { display: flex; justify-content: center; margin-top: 20px; }
+  button[data-inv="more-btn"] {
+    height: 40px;
+    padding: 0 24px;
+    border-radius: 6px;
+    border: 1px solid #2a2b3d;
+    background: transparent;
+    color: #9a9cb0;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    display: none;
+  }
+  button[data-inv="more-btn"]:hover { color: #f6c36f; border-color: #f6c36f; }
 </style>
 </head>
 <body>
@@ -333,6 +389,62 @@
   </div>
 
   <div class="profile-section">
+    <!-- Real key-drop decoration, copied verbatim from en/Login_page.html
+         (49-triangle inline SVG, viewBox "0 0 931.3 148.7"), styled by the
+         .triangles rule above. Decorative only: aria-hidden + no alt text
+         needed since it's inline SVG, not an <img>. -->
+    <svg viewbox="0 0 931.3 148.7" class="triangles" aria-hidden="true">
+<path d="M26.7 21.1l3.5 6.1 3.5 6.1h-14l3.5-6.1 3.5-6.1z"></path>
+<path d="M65.6 50.1l3.5 6.1 3.5 6.1h-14l3.5-6.1 3.5-6.1z"></path>
+<path d="M29.7 86.2L27.9 93l-1.8 6.8-4.9-4.9-4.9-4.9 6.8-1.8 6.6-2z"></path>
+<path d="M133.9 51.8l6.8 1.8 6.8 1.8-4.9 4.9-4.9 4.9-1.8-6.8-2-6.6z"></path>
+<path d="M126.9 136.6l-3.5-6.1-3.5-6.1h14l-3.5 6.1-3.5 6.1z"></path>
+<path d="M92.1 86.2l6.8 1.8 6.8 1.8-4.9 4.9-4.9 4.9L94 93l-1.9-6.8z"></path>
+<path d="M54.3 124.1l-1.8 6.8-1.8 6.8-4.9-4.9-4.9-4.9 6.8-1.8 6.6-2z"></path>
+<path d="M161.3 98.6l6.8 1.8 6.8 1.8-4.9 4.9-4.9 4.9-1.8-6.8-2-6.6z"></path>
+<path d="M168.1 16.2l3.5 6.1 3.5 6.1h-14l3.5-6.1 3.5-6.1z"></path>
+<path d="M104.2 11.1l-1.8 6.8-1.8 6.8-4.9-4.9-4.9-4.9 6.8-1.8 6.6-2z"></path>
+<path d="M211.7 21.1l3.5 6.1 3.5 6.1h-14l3.5-6.1 3.5-6.1z"></path>
+<path d="M250.6 50.1l3.5 6.1 3.5 6.1h-14l3.5-6.1 3.5-6.1z"></path>
+<path d="M214.7 86.2l-1.8 6.8-1.8 6.8-4.9-4.9-4.9-4.9 6.8-1.8 6.6-2z"></path>
+<path d="M318.9 51.8l6.8 1.8 6.8 1.8-4.9 4.9-4.9 4.9-1.8-6.8-2-6.6z"></path>
+<path d="M311.9 136.6l-3.5-6.1-3.5-6.1h14l-3.5 6.1-3.5 6.1z"></path>
+<path d="M277.2 86.2L284 88l6.8 1.8-4.9 4.9-4.9 4.9-2-6.6-1.8-6.8z"></path>
+<path d="M239.3 124.1l-1.8 6.8-1.8 6.8-4.9-4.9-4.9-4.9 6.8-1.8 6.6-2z"></path>
+<path d="M346.3 98.6l6.8 1.8 6.8 1.8-4.9 4.9-4.9 4.9-1.8-6.8-2-6.6z"></path>
+<path d="M353.1 16.2l3.5 6.1 3.5 6.1h-14l3.5-6.1 3.5-6.1z"></path>
+<path d="M289.2 11.1l-1.8 6.8-1.8 6.8-4.9-4.9-4.9-4.9 6.8-1.8 6.6-2z"></path>
+<path d="M396.7 21.1l3.5 6.1 3.5 6.1h-14l3.5-6.1 3.5-6.1z"></path>
+<path d="M435.6 50.1l3.5 6.1 3.5 6.1h-14l3.5-6.1 3.5-6.1z"></path>
+<path d="M399.7 86.2l-1.8 6.8-1.8 6.8-4.9-4.9-4.9-4.9 6.8-1.8 6.6-2z"></path>
+<path d="M503.9 51.8l6.8 1.8 6.8 1.8-4.9 4.9-4.9 4.9-1.8-6.8-2-6.6z"></path>
+<path d="M496.9 136.6l-3.5-6.1-3.5-6.1h14l-3.5 6.1-3.5 6.1z"></path>
+<path d="M462.2 86.2L469 88l6.8 1.8-4.9 4.9-4.9 4.9-2-6.6-1.8-6.8z"></path>
+<path d="M424.3 124.1l-1.8 6.8-1.8 6.8-4.9-4.9-4.9-4.9 6.8-1.8 6.6-2z"></path>
+<path d="M531.3 98.6l6.8 1.8 6.8 1.8-4.9 4.9-4.9 4.9-1.8-6.8-2-6.6z"></path>
+<path d="M538.1 16.2l3.5 6.1 3.5 6.1h-14l3.5-6.1 3.5-6.1z"></path>
+<path d="M474.2 11.1l-1.8 6.8-1.8 6.8-4.9-4.9-4.9-4.9 6.8-1.8 6.6-2z"></path>
+<path d="M581.7 21.1l3.5 6.1 3.5 6.1h-14l3.5-6.1 3.5-6.1z"></path>
+<path d="M620.6 50.1l3.5 6.1 3.5 6.1h-14l3.5-6.1 3.5-6.1z"></path>
+<path d="M584.7 86.2l-1.8 6.8-1.8 6.8-4.9-4.9-4.9-4.9 6.8-1.8 6.6-2z"></path>
+<path d="M688.9 51.8l6.8 1.8 6.8 1.8-4.9 4.9-4.9 4.9-1.8-6.8-2-6.6z"></path>
+<path d="M681.9 136.6l-3.5-6.1-3.5-6.1h14l-3.5 6.1-3.5 6.1z"></path>
+<path d="M647.2 86.2L654 88l6.8 1.8-4.9 4.9-4.9 4.9-2-6.6-1.8-6.8z"></path>
+<path d="M609.3 124.1l-1.8 6.8-1.8 6.8-4.9-4.9-4.9-4.9 6.8-1.8 6.6-2z"></path>
+<path d="M716.3 98.6l6.8 1.8 6.8 1.8-4.9 4.9-4.9 4.9-1.8-6.8-2-6.6z"></path>
+<path d="M723.1 16.2l3.5 6.1 3.5 6.1h-14l3.5-6.1 3.5-6.1z"></path>
+<path d="M659.2 11.1l-1.8 6.8-1.8 6.8-4.9-4.9-4.9-4.9 6.8-1.8 6.6-2z"></path>
+<path d="M766.7 21.1l3.5 6.1 3.5 6.1h-14l3.5-6.1 3.5-6.1z"></path>
+<path d="M805.6 50.1l3.5 6.1 3.5 6.1h-14l3.5-6.1 3.5-6.1z"></path>
+<path d="M769.7 86.2l-1.8 6.8-1.8 6.8-4.9-4.9-4.9-4.9 6.8-1.8 6.6-2z"></path>
+<path d="M873.9 51.8l6.8 1.8 6.8 1.8-4.9 4.9-4.9 4.9-1.8-6.8-2-6.6z"></path>
+<path d="M866.9 136.6l-3.5-6.1-3.5-6.1h14l-3.5 6.1-3.5 6.1z"></path>
+<path d="M832.2 86.2L839 88l6.8 1.8-4.9 4.9-4.9 4.9-2-6.6-1.8-6.8z"></path>
+<path d="M794.3 124.1l-1.8 6.8-1.8 6.8-4.9-4.9-4.9-4.9 6.8-1.8 6.6-2z"></path>
+<path d="M901.3 98.6l6.8 1.8 6.8 1.8-4.9 4.9-4.9 4.9-1.8-6.8-2-6.6z"></path>
+<path d="M908.1 16.2l3.5 6.1 3.5 6.1h-14l3.5-6.1 3.5-6.1z"></path>
+<path d="M844.2 11.1l-1.8 6.8-1.8 6.8-4.9-4.9-4.9-4.9 6.8-1.8 6.6-2z"></path>
+</svg>
     <div class="profile-left">
       <a class="free-case-btn" href="/keydrop/en/Daily_free.html">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v13M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -386,8 +498,11 @@
     <div class="total-hint">Total held value <strong>$<span data-inv="total">0.00</span></strong></div>
   </div>
 
-  <div data-inv="empty">Your inventory is empty. Open a case to win something.</div>
+  <div data-inv="empty">You haven't won anything yet. Open a case to get started.</div>
   <div data-inv="list"></div>
+  <div class="items-more-row">
+    <button type="button" data-inv="more-btn">Show more</button>
+  </div>
 </main>
 
 <script src="/keydrop/simulator.js"></script>
@@ -474,20 +589,44 @@
     return (item.color && colors[item.color]) || '#5a6472';
   }
 
-  function buildCard(item) {
-    var accent = accentFor(item);
+  // account-history-view (S-15) Phase 2: the grid's data source is now the
+  // full permanent kd_history log (every item ever won), not just current
+  // kd_inventory — an item's card no longer disappears the instant it's
+  // sold or staked into an upgrade. Each history entry is cross-referenced
+  // against *current* inventory by loser_id to decide what to show in the
+  // footer: still held (Sell button / "Not sellable"), or a disposition tag
+  // (SOLD / UPGRADE / the defensive "No longer held" fallback for any
+  // pre-existing entry from before this change shipped that never got a
+  // disposition at all).
+  function invStatus(entry) {
+    var held = invByLoserId[String(entry.loser_id)];
+    if (held) return { state: 'held', item: held };
+    var d = entry.disposition;
+    if (d && d.type === 'sold') return { state: 'sold', credited: d.credited };
+    if (d && d.type === 'staked') return { state: 'staked' };
+    return { state: 'unknown' };
+  }
+
+  function buildCard(entry, status) {
+    // While held, the current inventory record is the source of truth for
+    // display (it's the same record the old getInventory()-only render used
+    // — carries `sellable`, which history entries never do). Once sold or
+    // staked, the history entry itself (the original award snapshot) is all
+    // that's left, so it becomes the display source instead.
+    var displayItem = status.state === 'held' ? status.item : entry;
+    var accent = accentFor(displayItem);
 
     var card = document.createElement('div');
     card.className = 'item-card';
     card.style.setProperty('--accent', accent);
     card.setAttribute('data-inv-item', '');
-    card.setAttribute('data-loser-id', item.loser_id);
+    card.setAttribute('data-loser-id', entry.loser_id);
 
     var priceRow = document.createElement('div');
     priceRow.className = 'item-card__price-row';
     var price = document.createElement('span');
     price.className = 'item-card__price';
-    price.textContent = '$' + (parseFloat(item.price) || 0).toFixed(2);
+    price.textContent = '$' + (parseFloat(displayItem.price) || 0).toFixed(2);
     priceRow.appendChild(price);
     card.appendChild(priceRow);
 
@@ -495,65 +634,130 @@
     imgWrap.className = 'item-card__img-wrap';
     var img = document.createElement('img');
     img.className = 'item-card__img inv-item__img';
-    img.alt = item.title || '';
+    img.alt = displayItem.title || '';
     img.addEventListener('error', function () {
-      img.src = art().placeholderSvg(item);
+      img.src = art().placeholderSvg(displayItem);
     });
-    img.src = item.image || art().placeholderSvg(item);
+    img.src = displayItem.image || art().placeholderSvg(displayItem);
     imgWrap.appendChild(img);
     card.appendChild(imgWrap);
 
     var body = document.createElement('div');
     body.className = 'item-card__body';
     body.innerHTML =
-      '<div class="item-card__title">' + escapeHtml(item.title) + '</div>' +
-      '<div class="item-card__case">' + escapeHtml(item.caseTitle) + '</div>';
+      '<div class="item-card__title">' + escapeHtml(displayItem.title) + '</div>' +
+      '<div class="item-card__case">' + escapeHtml(displayItem.caseTitle) + '</div>';
     card.appendChild(body);
 
     var footer = document.createElement('div');
     footer.className = 'item-card__footer';
 
-    if (item.sellable) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.setAttribute('data-inv', 'sell-btn');
-      btn.textContent = 'Sell';
-      btn.addEventListener('click', function () { sellOne(item.loser_id); });
-      footer.appendChild(btn);
+    if (status.state === 'held') {
+      if (displayItem.sellable) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('data-inv', 'sell-btn');
+        btn.textContent = 'Sell';
+        btn.addEventListener('click', function () { sellOne(entry.loser_id); });
+        footer.appendChild(btn);
+      } else {
+        var tag = document.createElement('span');
+        tag.className = 'item-card__tag';
+        tag.textContent = 'Not sellable';
+        footer.appendChild(tag);
+      }
+    } else if (status.state === 'sold') {
+      var soldTag = document.createElement('span');
+      soldTag.className = 'item-card__tag item-card__tag--sold';
+      soldTag.textContent = 'SOLD — $' + (parseFloat(status.credited) || 0).toFixed(2);
+      footer.appendChild(soldTag);
+    } else if (status.state === 'staked') {
+      var stakedTag = document.createElement('span');
+      stakedTag.className = 'item-card__tag item-card__tag--staked';
+      stakedTag.textContent = 'UPGRADE';
+      footer.appendChild(stakedTag);
     } else {
-      var tag = document.createElement('span');
-      tag.className = 'item-card__tag';
-      tag.textContent = 'Not sellable';
-      footer.appendChild(tag);
+      var unknownTag = document.createElement('span');
+      unknownTag.className = 'item-card__tag';
+      unknownTag.textContent = 'No longer held';
+      footer.appendChild(unknownTag);
     }
 
     card.appendChild(footer);
     return card;
   }
 
+  // Batched/incremental rendering, mirroring the admin panel's proven
+  // history-log pattern (HISTORY_PAGE_SIZE / appendHistoryBatch /
+  // renderHistory) rather than building hundreds of cards no one is looking
+  // at yet: a full data refresh (render()) resets to the first page and
+  // appends it; "Show more" appends the next page on top via a single
+  // DocumentFragment.
+  var INV_PAGE_SIZE = 40;
+  var invEntries = []; // full history, sorted newest-first, for the current render pass
+  var invByLoserId = {}; // current inventory, keyed by loser_id, for the current render pass
+  var invRendered = 0;
+
+  function appendInvBatch() {
+    var listEl = document.querySelector('[data-inv="list"]');
+    var moreBtn = document.querySelector('[data-inv="more-btn"]');
+    var frag = document.createDocumentFragment();
+    var end = Math.min(invRendered + INV_PAGE_SIZE, invEntries.length);
+    for (var i = invRendered; i < end; i++) {
+      frag.appendChild(buildCard(invEntries[i], invStatus(invEntries[i])));
+    }
+    listEl.appendChild(frag);
+    invRendered = end;
+    if (invRendered >= invEntries.length) {
+      moreBtn.style.display = 'none';
+    } else {
+      // Explicit 'block', not '' — the CSS default for this button is
+      // display:none (button[data-inv="more-btn"] above), and an empty
+      // inline style would just fall back to that CSS default instead of
+      // clearing it.
+      moreBtn.style.display = 'block';
+      moreBtn.textContent = 'Show more (' + (invEntries.length - invRendered) + ' remaining)';
+    }
+  }
+
   function render() {
     var inv = wallet().getInventory();
-    var listEl = document.querySelector('[data-inv="list"]');
-    var emptyEl = document.querySelector('[data-inv="empty"]');
+    var hist = wallet().getHistory();
+
+    invByLoserId = {};
+    inv.forEach(function (it) { invByLoserId[String(it.loser_id)] = it; });
+
+    // Total held value / sell-all's enabled state stay scoped to currently-
+    // held inventory only, exactly as before this change — the grid below
+    // now shows far more than "held", but these two figures don't (plan.md
+    // Phase 2 Success Criteria: "unchanged in meaning").
     var total = inv.reduce(function (s, it) { return s + (parseFloat(it.price) || 0); }, 0);
-
     document.querySelector('[data-inv="total"]').textContent = total.toFixed(2);
-
-    listEl.innerHTML = '';
-    if (!inv.length) {
-      emptyEl.style.display = 'block';
-      listEl.style.display = 'none';
-    } else {
-      emptyEl.style.display = 'none';
-      listEl.style.display = '';
-      inv.forEach(function (item) { listEl.appendChild(buildCard(item)); });
-    }
-
     var anySellable = inv.some(function (it) { return it.sellable; });
     document.querySelector('[data-inv="sell-all-btn"]').disabled = !anySellable;
+
+    var listEl = document.querySelector('[data-inv="list"]');
+    var emptyEl = document.querySelector('[data-inv="empty"]');
+    var moreBtn = document.querySelector('[data-inv="more-btn"]');
+
+    invEntries = hist.slice().sort(function (a, b) { return (b.wonAt || 0) - (a.wonAt || 0); });
+    invRendered = 0;
+    listEl.innerHTML = '';
+
+    if (!invEntries.length) {
+      emptyEl.style.display = 'block';
+      listEl.style.display = 'none';
+      moreBtn.style.display = 'none';
+      return;
+    }
+
+    emptyEl.style.display = 'none';
+    listEl.style.display = '';
+    appendInvBatch();
   }
 
   document.querySelector('[data-inv="sell-all-btn"]').addEventListener('click', sellAll);
+  document.querySelector('[data-inv="more-btn"]').addEventListener('click', appendInvBatch);
   document.addEventListener('DOMContentLoaded', function () {
     renderNickname();
     render();

@@ -187,24 +187,24 @@ No migration needed. Existing `kd_history` entries simply have no `disposition` 
 
 #### Automated
 
-- [x] 1.1 `npm run verify:audit` passes
-- [x] 1.2 Disposition marking (sold/staked/upgrade-win-logged) covered and passing
-- [x] 1.3 Existing `upgrader.spec.js`/`inventory.spec.js` suites still pass unmodified
+- [x] 1.1 `npm run verify:audit` passes — 07cd9a8
+- [x] 1.2 Disposition marking (sold/staked/upgrade-win-logged) covered and passing — 07cd9a8
+- [x] 1.3 Existing `upgrader.spec.js`/`inventory.spec.js` suites still pass unmodified — 07cd9a8
 
 ### Phase 2: Rewrite the item grid and add the background
 
 #### Automated
 
-- [ ] 2.1 `npm run verify:audit` passes
-- [ ] 2.2 Rewritten `account-page.spec.js` item-grid suite passes (sold/staked persistence, pagination, held-item Sell still works)
-- [ ] 2.3 Zero external network requests confirmed
+- [x] 2.1 `npm run verify:audit` passes
+- [x] 2.2 Rewritten `account-page.spec.js` item-grid suite passes (sold/staked persistence, pagination, held-item Sell still works)
+- [x] 2.3 Zero external network requests confirmed
 
 #### Manual
 
-- [ ] 2.4 Triangle decoration visible behind the profile card, subtle
-- [ ] 2.5 Sold item stays visible with correct SOLD tag
-- [ ] 2.6 Staked items (win and lose) show UPGRADE tag; a win also adds a new RECEIVED card
-- [ ] 2.7 Large seeded history paginates cleanly
+- [x] 2.4 Triangle decoration visible behind the profile card, subtle
+- [x] 2.5 Sold item stays visible with correct SOLD tag
+- [x] 2.6 Staked items (win and lose) show UPGRADE tag; a win also adds a new RECEIVED card
+- [x] 2.7 Large seeded history paginates cleanly
 
 ### Phase 3: Full verification pass
 
