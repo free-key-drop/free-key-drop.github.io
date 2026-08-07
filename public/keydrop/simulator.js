@@ -609,12 +609,17 @@
   // on failure, silently draws only the text label ("5000" / "GOLD") over
   // a blank tile — no error ever reaches the DOM. So instead of a
   // synthesized fallback card, GOLD/PLN items are pointed at real local
-  // art already shipped in the mirror: gold-coin.png (also used for the
-  // win-modal fix below) for GOLD, and freemoney.png — the archive's own
-  // neon cash-stack icon, used elsewhere for money/PLN contexts — for
-  // PLN. Both load successfully, so the canvas draws the actual icon
+  // art already shipped in the mirror: freegold.png and freemoney.png,
+  // the archive's own matching pair of neon coin-stack / cash-stack
+  // icons (both 263x290, used elsewhere for gold/money contexts).
+  // gold-coin.png (used for the win-modal fix below) was tried first for
+  // GOLD but is a tight 129x127 crop with almost no padding — the
+  // canvas's 'cover' fit scaled it edge-to-edge into an oversized, cropped
+  // coin. freegold.png shares freemoney.png's exact dimensions and
+  // built-in padding, so both render at a consistent, correctly-scaled
+  // size. Both load successfully, so the canvas draws the actual icon
   // instead of a blank tile, matching what the real site would show.
-  var GOLD_ITEM_IMG = '/keydrop/web/KD/static/images/gold-coin.png';
+  var GOLD_ITEM_IMG = '/keydrop/web/KD/static/images/freegold.png';
   var PLN_ITEM_IMG = '/keydrop/web/KD/static/images/freemoney.png';
   var __loserValue = null;
   Object.defineProperty(window, '__loser', {
