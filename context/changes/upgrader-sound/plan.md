@@ -190,30 +190,30 @@ Purely additive. Deleting the 3 target files reverts to the pre-existing silent-
 
 #### Automated
 
-- [x] 1.1 Script completes without throwing and reports a per-file outcome
-- [x] 1.2 Any written file passes MP3 structural verification before writing
-- [x] 1.3 Provenance recorded for every recovered file (source URL, timestamp, sha256)
-- [x] 1.4 Re-running skips any file already `'recovered'` — zero requests for it
-- [x] 1.5 No request targets `key-drop.com` directly
-- [x] 1.6 `npm run verify` offline-cleanliness still passes after the script runs
+- [x] 1.1 Script completes without throwing and reports a per-file outcome — 2a31a71
+- [x] 1.2 Any written file passes MP3 structural verification before writing — 2a31a71
+- [x] 1.3 Provenance recorded for every recovered file (source URL, timestamp, sha256) — 2a31a71
+- [x] 1.4 Re-running skips any file already `'recovered'` — zero requests for it — 2a31a71
+- [x] 1.5 No request targets `key-drop.com` directly — 2a31a71
+- [x] 1.6 `npm run verify` offline-cleanliness still passes after the script runs — 2a31a71
 
 #### Manual
 
-- [x] 1.7 Any recovered files sound like plausible, non-corrupted UI audio
+- [x] 1.7 Any recovered files sound like plausible, non-corrupted UI audio — 2a31a71
 
 ### Phase 2: Fallback guarantee
 
 #### Automated
 
-- [ ] 2.1 All 3 target files exist after a full run, regardless of Wayback's outcome
-- [ ] 2.2 Every non-`'recovered'` file has provenance status `'fallback'` with `reusedFrom`
-- [ ] 2.3 Re-running does not overwrite `'recovered'` files or needlessly re-copy `'fallback'` ones
-- [ ] 2.4 Deleting the 3 files and re-running restores all 3
-- [ ] 2.5 `git status` shows only sounds/script/change-folder files touched
+- [x] 2.1 All 3 target files exist after a full run, regardless of Wayback's outcome
+- [x] 2.2 Every non-`'recovered'` file has provenance status `'fallback'` with `reusedFrom`
+- [x] 2.3 Re-running does not overwrite `'recovered'` files or needlessly re-copy `'fallback'` ones
+- [x] 2.4 Deleting the 3 files and re-running restores all 3
+- [x] 2.5 `git status` shows only sounds/script/change-folder files touched
 
 #### Manual
 
-- [ ] 2.6 All 3 resulting files are audible, non-corrupted audio
+- [x] 2.6 All 3 resulting files are audible, non-corrupted audio
 
 ### Phase 3: Fidelity verification
 

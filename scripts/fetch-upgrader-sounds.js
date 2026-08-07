@@ -10,8 +10,12 @@
 // scripts/fetch-chrome-assets.js: availability lookup -> raw snapshot
 // fetch -> content verification -> write -> per-file provenance.
 //
-// Phase 2 (fallback fill) extends this same script to guarantee all 3
-// paths are populated regardless of what this pass recovers.
+// Phase 2 (fallback fill): after the Wayback pass, any of the 3 paths
+// still not `recovered` gets filled from the archive's existing
+// case-opening sounds (loser-tick.mp3 / loser-end.mp3) so the upgrader is
+// guaranteed audible today. The fill is provenance-tagged `'fallback'`,
+// distinct from `'recovered'`, so a future re-run still retries Wayback
+// for it instead of treating the reused bytes as the real find.
 //
 // Never issues a request whose target host is key-drop.com itself — only
 // archive.org / web.archive.org, matching fetch-chrome-assets.js's
@@ -50,6 +54,15 @@ const UPGRADER_SOUNDS = {
     originalUrl: 'https://key-drop.com/web/KD/static/sounds/upgrader-lost.mp3',
     targetPath: 'web/KD/static/sounds/upgrader-lost.mp3',
   },
+};
+
+// provenance key -> filename (within the same sounds dir) to reuse when
+// Wayback recovery doesn't land. loser-tick for the roll, loser-end (the
+// existing single reveal-sound) for both the win and loss settle beat.
+const FALLBACK_SOURCES = {
+  'upgrader-tick': 'loser-tick.mp3',
+  'upgrader-won': 'loser-end.mp3',
+  'upgrader-lost': 'loser-end.mp3',
 };
 
 function sleep(ms) {
@@ -147,6 +160,41 @@ function saveJson(p, data) {
   fs.writeFileSync(p, JSON.stringify(data, null, 2) + '\n');
 }
 
+// ── Fallback fill ────────────────────────────────────────────────────────
+// Guarantees a target path is populated even when Wayback didn't recover
+// it. Skips the copy when the path is already a `'fallback'` and the file
+// is still on disk (nothing to do); re-copies if the file was deleted
+// (round-trip restore) even though provenance still says `'fallback'`.
+
+function fillFallback(key, asset, provenance) {
+  const targetAbsPath = path.join(MIRROR_ROOT, asset.targetPath);
+  const entry = provenance[key];
+  const fileExists = fs.existsSync(targetAbsPath);
+
+  if (entry && entry.status === 'fallback' && fileExists) {
+    console.log(`  [skip] ${key} — already fallback-filled`);
+    return { key, status: 'fallback-unchanged', reusedFrom: entry.reusedFrom };
+  }
+
+  const sourceName = FALLBACK_SOURCES[key];
+  const sourceAbsPath = path.join(MIRROR_ROOT, 'web', 'KD', 'static', 'sounds', sourceName);
+  fs.mkdirSync(path.dirname(targetAbsPath), { recursive: true });
+  fs.copyFileSync(sourceAbsPath, targetAbsPath);
+  const buf = fs.readFileSync(targetAbsPath);
+  const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
+  provenance[key] = {
+    status: 'fallback',
+    reusedFrom: sourceName,
+    bytes: buf.length,
+    sha256,
+    targetPath: asset.targetPath,
+    filledAt: new Date().toISOString(),
+  };
+  saveJson(PROVENANCE_PATH, provenance);
+  console.log(`  [fallback] ${key} <- ${sourceName} (${buf.length} bytes)`);
+  return { key, status: 'fallback', reusedFrom: sourceName };
+}
+
 async function main() {
   const provenance = loadJson(PROVENANCE_PATH, {});
   const keys = Object.keys(UPGRADER_SOUNDS);
@@ -177,7 +225,8 @@ async function main() {
 
     if (!wb.ok) {
       console.log(`  not recovered: ${wb.reason}`);
-      results.push({ key, status: 'not-recovered', reason: wb.reason, originalUrl: asset.originalUrl });
+      const fallbackResult = fillFallback(key, asset, provenance);
+      results.push({ key, status: 'not-recovered', reason: wb.reason, originalUrl: asset.originalUrl, fallback: fallbackResult.status });
       continue;
     }
 
@@ -202,10 +251,12 @@ async function main() {
 
   console.log('\n── Upgrader sound recovery summary ─────────────────────────');
   for (const r of results) {
-    console.log(`  ${r.key}: ${r.status}${r.reason ? ` (${r.reason})` : ''}`);
+    const detail = r.fallback ? ` [fallback: ${r.fallback}]` : '';
+    console.log(`  ${r.key}: ${r.status}${r.reason ? ` (${r.reason})` : ''}${detail}`);
   }
   const recoveredCount = results.filter((r) => r.status === 'recovered' || r.status === 'already-recovered').length;
-  console.log(`\nRecovered: ${recoveredCount}/${keys.length}.`);
+  const populatedCount = keys.filter((key) => fs.existsSync(path.join(MIRROR_ROOT, UPGRADER_SOUNDS[key].targetPath))).length;
+  console.log(`\nRecovered: ${recoveredCount}/${keys.length}. Populated on disk: ${populatedCount}/${keys.length}.`);
 }
 
 main().catch((err) => {
