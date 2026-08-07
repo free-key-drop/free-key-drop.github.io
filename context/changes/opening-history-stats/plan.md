@@ -182,18 +182,18 @@ The log starts empty; openings before this slice are not retroactively recorded.
 
 #### Automated
 
-- [ ] 2.1 Total spent equals summed case prices
-- [ ] 2.2 Total won equals summed award prices, points only
-- [ ] 2.3 Net profit equals won minus spent, no drift
-- [ ] 2.4 Gold totals kept separate from points
-- [ ] 2.5 Best drop matches the highest-priced entry
-- [ ] 2.6 Openings per case sums to total openings
-- [ ] 2.7 Empty log renders zeros without erroring
-- [ ] 2.8 Rarity comparison reports observed and advertised per band
+- [x] 2.1 Total spent equals summed case prices
+- [x] 2.2 Total won equals summed award prices, points only
+- [x] 2.3 Net profit equals won minus spent, no drift
+- [x] 2.4 Gold totals kept separate from points
+- [x] 2.5 Best drop matches the highest-priced entry
+- [x] 2.6 Openings per case sums to total openings
+- [x] 2.7 Empty log renders zeros without erroring
+- [x] 2.8 Rarity comparison reports observed and advertised per band
 
 #### Manual
 
-- [ ] 2.9 History table legible and correctly ordered
-- [ ] 2.10 Statistics match a hand-checked session
-- [ ] 2.11 Observed rarity converges toward advertised over many openings
-- [ ] 2.12 Panel responsive with a large history
+- [x] 2.9 History table legible and correctly ordered
+- [x] 2.10 Statistics match a hand-checked session
+- [x] 2.11 Observed rarity converges toward advertised over many openings
+- [x] 2.12 Panel responsive with a large history
