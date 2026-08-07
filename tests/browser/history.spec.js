@@ -62,7 +62,18 @@ test.describe('opening history (S-06, Phase 1: append-only log)', () => {
     await sellItem(page, before[0].loser_id);
 
     const after = await getHistory(page);
-    expect(after).toEqual(before);
+    expect(after).toHaveLength(1); // never removed — this test's own point
+    // account-history-view (S-15) Phase 1 added a one-time-settable
+    // `disposition` field: selling now marks the matching entry sold
+    // instead of leaving it byte-for-byte untouched (tests/browser/
+    // history-disposition.spec.js covers that in full). The original
+    // award facts this test actually exists to protect — everything
+    // except the new field — still must not change.
+    const { disposition: beforeDisposition, ...beforeCore } = before[0];
+    const { disposition: afterDisposition, ...afterCore } = after[0];
+    expect(afterCore).toEqual(beforeCore);
+    expect(beforeDisposition).toBeUndefined();
+    expect(afterDisposition).toMatchObject({ type: 'sold', credited: before[0].price });
   });
 
   test('entries persist across a reload and are readable from another page', async ({ page }) => {

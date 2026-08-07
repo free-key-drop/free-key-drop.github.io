@@ -124,6 +124,27 @@
     setHistory(hist);
   }
 
+  // ── Disposition (account-history-view S-15 Phase 1) ─────────────────────
+  // Marks a history entry's fate exactly once, found by loser_id. Guarded
+  // so a second call for the same entry is a no-op — disposition, once
+  // set, is terminal and never overwritten, keeping the original award
+  // facts (title, price, case, wonAt) append-only while still letting the
+  // entry record what later happened to it. Internal only: not exposed via
+  // window.__simWallet, since only this file's own handlers (handleSell,
+  // handleSellAll, handleUpgrade) ever need to call it.
+  function markDisposition(loserId, disposition) {
+    var hist = getHistory();
+    var changed = false;
+    for (var i = 0; i < hist.length; i++) {
+      if (String(hist[i].loser_id) === String(loserId) && !hist[i].disposition) {
+        hist[i].disposition = disposition;
+        changed = true;
+        break;
+      }
+    }
+    if (changed) setHistory(hist);
+  }
+
   // One id per handleOpen() call (not per roll), so a skins page's
   // maxRollsLength:5 multi-roll open produces 5 history entries that all
   // carry the same actionId — the "shared action identifier" the plan
@@ -1241,7 +1262,9 @@
     if (idx === -1 || !inv[idx].sellable) {
       return { status: 200, body: { status: true, refused: true } };
     }
-    setBalance(getBalance() + parseFloat(inv[idx].price || 0));
+    var price = parseFloat(inv[idx].price || 0);
+    setBalance(getBalance() + price);
+    markDisposition(inv[idx].loser_id, { type: 'sold', at: Date.now(), credited: price });
     inv.splice(idx, 1);
     setInventory(inv);
     return { status: 200, body: { status: true } };
@@ -1253,7 +1276,9 @@
     var remaining = [];
     for (var i = 0; i < inv.length; i++) {
       if (inv[i].sellable) {
-        total += parseFloat(inv[i].price || 0);
+        var price = parseFloat(inv[i].price || 0);
+        total += price;
+        markDisposition(inv[i].loser_id, { type: 'sold', at: Date.now(), credited: price });
       } else {
         remaining.push(inv[i]);
       }
@@ -1611,21 +1636,45 @@
     setInventory(inv);
     if (balanceStaked > 0) setBalance(getBalance() - balanceStaked);
 
+    // Every staked item's history entry is marked 'staked' here, before the
+    // roll — the stake is consumed regardless of whether the upgrade is
+    // ultimately won or lost, so the mark can't depend on the outcome below
+    // (account-history-view/plan.md Phase 1 #3).
+    stakedRecords.forEach(function (r) {
+      markDisposition(r.loser_id, { type: 'staked', at: Date.now() });
+    });
+
     var won = Math.random() < chance;
     var winnerId = null;
     if (won) {
       winnerId = nextLoserId();
+      var targetImage = localImageUrl(target.itemImg);
       appendInventoryRecord({
         loser_id: winnerId,
         id: winnerId,
         title: itemDisplayTitle(target),
-        image: localImageUrl(target.itemImg),
+        image: targetImage,
         color: target.color || null,
         price: parseFloat(target.price) || 0,
         caseTitle: 'Upgrader',
         wonAt: Date.now(),
         sellable: true
       });
+      // Upgrade wins never wrote a history entry before this change — this
+      // closes that gap so a won target shows up in the permanent record
+      // the same as any case-won item. `awardedTarget` mirrors `target`'s
+      // own title/subtitle shape (buildHistoryRecord's itemDisplayTitle
+      // read falls back to fullTitle || title+subtitle, the same shape the
+      // inventory record just above was built from). caseData.price
+      // carries the total stake risked (skins + balance) — the closest
+      // analogue to a case's own cost, since an upgrade has no case price
+      // of its own.
+      var awardedTarget = Object.assign({}, target, {
+        loser_id: winnerId,
+        id: winnerId,
+        icon: targetImage
+      });
+      appendHistoryRecord(buildHistoryRecord(awardedTarget, { title: 'Upgrader', price: stake }, nextActionId(), 'points'));
     }
 
     // Root-level upgrade/winner_id/user duplicate the nested data.* fields
