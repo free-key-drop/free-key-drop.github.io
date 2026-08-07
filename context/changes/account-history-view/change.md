@@ -1,7 +1,7 @@
 ---
 change_id: account-history-view
 title: Permanent item history on My Account, with real triangle-pattern background chrome
-status: implementing
+status: implemented
 created: 2026-08-07
 updated: 2026-08-07
 archived_at: null

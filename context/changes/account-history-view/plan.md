@@ -210,8 +210,8 @@ No migration needed. Existing `kd_history` entries simply have no `disposition` 
 
 #### Automated
 
-- [x] 3.1 `npm run verify` (full suite) passes end to end
+- [x] 3.1 `npm run verify` (full suite) passes end to end — 61295c9
 
 #### Manual
 
-- [x] 3.2 End-to-end pass: open → win → sell → SOLD; stake → win/lose → UPGRADE tags; totals still correct
+- [x] 3.2 End-to-end pass: open → win → sell → SOLD; stake → win/lose → UPGRADE tags; totals still correct — 61295c9
