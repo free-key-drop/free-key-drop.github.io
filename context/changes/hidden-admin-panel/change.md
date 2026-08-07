@@ -1,9 +1,9 @@
 ---
 change_id: hidden-admin-panel
 title: Add hidden admin page for balance set, top-up, and reset
-status: impl_reviewed
+status: implemented
 created: 2026-08-04
-updated: 2026-08-05
+updated: 2026-08-06
 archived_at: null
 ---
 
