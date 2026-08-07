@@ -195,17 +195,17 @@ Existing players' point balances are untouched. Gold starts at zero. The new key
 
 #### Automated
 
-- [ ] 1.1 Gold persists across reloads independently of points
-- [ ] 1.2 Setting gold does not alter points, and vice versa
-- [ ] 1.3 Gold appears in the balance payload's `coin` field
-- [ ] 1.4 Admin add and set produce exact values, negatives clamped
-- [ ] 1.5 Admin reset zeroes both balances
-- [ ] 1.6 No code path converts gold to points or spends gold
+- [x] 1.1 Gold persists across reloads independently of points
+- [x] 1.2 Setting gold does not alter points, and vice versa
+- [x] 1.3 Gold appears in the balance payload's `coin` field
+- [x] 1.4 Admin add and set produce exact values, negatives clamped
+- [x] 1.5 Admin reset zeroes both balances
+- [x] 1.6 No code path converts gold to points or spends gold
 
 #### Manual
 
-- [ ] 1.7 Gold visible in the header alongside points
-- [ ] 1.8 Admin gold controls behave like the points controls
+- [x] 1.7 Gold visible in the header alongside points
+- [x] 1.8 Admin gold controls behave like the points controls
 
 ### Phase 2: Opening the daily case
 

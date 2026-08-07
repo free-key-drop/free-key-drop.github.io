@@ -105,9 +105,29 @@
   <div class="msg" data-admin="set-msg"></div>
 </fieldset>
 
+<!-- ── Gold (daily-free-case, S-10 Phase 1) ─────────────────────────────
+     Sibling controls to the points balance above, same UI pattern (add /
+     set / display), but writing through wallet().setGold — a completely
+     separate localStorage key, never the points one. -->
+<div class="balance"><span data-admin="gold-balance" data-sim-gold>0.00</span><span class="unit">GOLD</span></div>
+
+<fieldset>
+  <legend>Add to gold</legend>
+  <input type="text" inputmode="decimal" placeholder="Amount to add, e.g. 50" data-admin="gold-add-input">
+  <button type="button" data-admin="gold-add-btn">Add</button>
+  <div class="msg" data-admin="gold-add-msg"></div>
+</fieldset>
+
+<fieldset>
+  <legend>Set gold</legend>
+  <input type="text" inputmode="decimal" placeholder="New gold balance, e.g. 100" data-admin="gold-set-input">
+  <button type="button" data-admin="gold-set-btn">Set</button>
+  <div class="msg" data-admin="gold-set-msg"></div>
+</fieldset>
+
 <fieldset>
   <legend>Reset</legend>
-  <p class="hint">Wipes the balance to 0. Cannot be undone.</p>
+  <p class="hint">Wipes the points and gold balances to 0. Cannot be undone.</p>
   <button type="button" class="danger" data-admin="reset-btn">Reset everything</button>
   <div class="confirm" data-admin="reset-confirm">
     <p class="hint">Are you sure? This cannot be undone.</p>
@@ -137,6 +157,7 @@
 
   function render() {
     document.querySelector('[data-admin="balance"]').textContent = wallet().getBalance().toFixed(2);
+    document.querySelector('[data-admin="gold-balance"]').textContent = wallet().getGold().toFixed(2);
   }
 
   // ── History and stats (opening-history-stats, S-06 Phase 2) ────────────
@@ -485,6 +506,37 @@
     input.value = '';
   });
 
+  // ── Gold controls (daily-free-case, S-10 Phase 1) ──────────────────────
+  // Same add/set pattern as points above, writing through wallet().setGold
+  // — a completely separate key, never touching kd_balance.
+  document.querySelector('[data-admin="gold-add-btn"]').addEventListener('click', function () {
+    var input = document.querySelector('[data-admin="gold-add-input"]');
+    var msg = document.querySelector('[data-admin="gold-add-msg"]');
+    var amount = parseAmount(input.value);
+    if (isNaN(amount)) {
+      msg.textContent = 'Enter a number.';
+      return;
+    }
+    msg.textContent = '';
+    wallet().setGold(wallet().getGold() + amount);
+    render();
+    input.value = '';
+  });
+
+  document.querySelector('[data-admin="gold-set-btn"]').addEventListener('click', function () {
+    var input = document.querySelector('[data-admin="gold-set-input"]');
+    var msg = document.querySelector('[data-admin="gold-set-msg"]');
+    var amount = parseAmount(input.value);
+    if (isNaN(amount)) {
+      msg.textContent = 'Enter a number.';
+      return;
+    }
+    msg.textContent = '';
+    wallet().setGold(amount);
+    render();
+    input.value = '';
+  });
+
   // Reset scope — one place to extend. Each entry writes an explicit value
   // rather than deleting its key: a missing kd_balance reads back as the
   // 100 default (simulator.js getBalance), not 0, and a missing
@@ -498,7 +550,11 @@
     // opening-history-stats (S-06): history is append-only everywhere else
     // in the simulator (see simulator.js's "Opening history" section) — this
     // reset button is the one deliberate exception.
-    { key: wallet().HISTORY_KEY, reset: function () { wallet().resetHistory(); } }
+    { key: wallet().HISTORY_KEY, reset: function () { wallet().resetHistory(); } },
+    // daily-free-case (S-10 Phase 1): gold joins the single reset action,
+    // written explicitly to 0 (not deleted) for the same reason kd_balance
+    // is — a missing key must never be mistaken for "reset already ran".
+    { key: wallet().GOLD_KEY, reset: function () { wallet().setGold(0); } }
   ];
 
   function doReset() {

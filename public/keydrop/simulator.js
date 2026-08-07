@@ -4,6 +4,14 @@
   var LOSER_ID_KEY = 'kd_next_loser_id';
   var INVENTORY_KEY = 'kd_inventory';
   var HISTORY_KEY = 'kd_history';
+  // ── Gold (daily-free-case, S-10 Phase 1) ─────────────────────────────────
+  // A sibling balance to points, never the same one: its own localStorage
+  // key, its own read/write helpers, no code path converts between the two
+  // (plan.md "Gold must not become spendable by accident"). Absent means 0,
+  // not points' 100 — gold is a bonus currency a fresh session hasn't
+  // earned any of yet, unlike the starting wallet.
+  var GOLD_KEY = 'kd_gold';
+  var STARTING_GOLD = 0;
 
   function getBalance() {
     var v = parseFloat(localStorage.getItem(BALANCE_KEY));
@@ -15,6 +23,22 @@
     if (rounded < 0) rounded = 0;
     localStorage.setItem(BALANCE_KEY, rounded);
     refreshBalanceUI(rounded);
+  }
+
+  function getGold() {
+    var v = parseFloat(localStorage.getItem(GOLD_KEY));
+    return isNaN(v) ? STARTING_GOLD : v;
+  }
+
+  // Mirrors setBalance's rounding-then-clamp rule exactly (CLAUDE.md: "Any
+  // second writer ... must reproduce this exactly") — round to 2dp, then
+  // clamp negatives to zero. Refreshes through the same refreshBalanceUI
+  // path setBalance uses, rather than a second, parallel UI-sync function.
+  function setGold(val) {
+    var rounded = Math.round(val * 100) / 100;
+    if (rounded < 0) rounded = 0;
+    localStorage.setItem(GOLD_KEY, rounded);
+    refreshBalanceUI();
   }
 
   function nextLoserId() {
@@ -125,6 +149,14 @@
     document.querySelectorAll('[data-sim-bal]').forEach(function (el) {
       el.textContent = bal.toFixed(2);
     });
+    // Gold is always re-read fresh here (never passed in), so any caller of
+    // this single refresh path — setBalance, setGold, the storage-event
+    // handler, the boot sequence — keeps the header's gold figure in sync
+    // even when only the points side actually changed.
+    var gold = getGold();
+    document.querySelectorAll('[data-sim-gold]').forEach(function (el) {
+      el.textContent = gold.toFixed(2);
+    });
   }
 
   // Exposed so a second writer (the admin panel, hidden-admin-panel/S-04)
@@ -136,8 +168,12 @@
     LOSER_ID_KEY: LOSER_ID_KEY,
     INVENTORY_KEY: INVENTORY_KEY,
     HISTORY_KEY: HISTORY_KEY,
+    GOLD_KEY: GOLD_KEY,
+    STARTING_GOLD: STARTING_GOLD,
     getBalance: getBalance,
     setBalance: setBalance,
+    getGold: getGold,
+    setGold: setGold,
     refreshBalanceUI: refreshBalanceUI,
     getInventory: getInventory,
     resetInventory: function () { setInventory([]); },
@@ -943,7 +979,10 @@
     // ("Invalid currency code") on the undefined that produced, which
     // React's production build unmounts the whole tree for with no visible
     // error — the archive is PLN-only throughout, so this is never a guess.
-    return { status: 200, body: { pkt: bal, price: bal, PLN: bal, currency: 'PLN' } };
+    // `coin` carries gold (daily-free-case, S-10 Phase 1) — the field
+    // already existed as a vestigial `0` in the real payload shape; it now
+    // reflects the actual gold balance rather than a hardcoded literal.
+    return { status: 200, body: { pkt: bal, price: bal, PLN: bal, currency: 'PLN', coin: getGold() } };
   }
 
   function handleOpen(rawBody) {
@@ -1398,7 +1437,10 @@
     window.$.ajaxPrefilter(function (options, originalOptions, jqXHR) {
       if (/\/balance/.test(options.url) && !/simulator/.test(options.url)) {
         var bal = getBalance();
-        var payload = JSON.stringify({ pkt: bal, price: bal, PLN: bal, coin: 0 });
+        // coin mirrors handleBalance()'s payload shape — actual gold, not
+        // the old hardcoded 0, so the jQuery-ajax path never disagrees with
+        // the fetch/XHR one about the same balance.
+        var payload = JSON.stringify({ pkt: bal, price: bal, PLN: bal, coin: getGold() });
         jqXHR.abort();
         var cb = options.success || originalOptions.success;
         if (typeof cb === 'function') setTimeout(function () { cb(payload, 'success', {}); }, 0);
@@ -1427,9 +1469,18 @@
     var div = document.createElement('div');
     div.id = 'sim-header-balance';
     div.className = 'flex items-center h-full ml-4 font-bold font-display text-gold whitespace-nowrap';
+    // Gold (daily-free-case, S-10 Phase 1) is appended as a second
+    // icon+figure pair in the same element, reusing the exact construction
+    // approach wallet-session-integrity (S-03) established for points —
+    // not a separate host, not a separate mechanism. `star` stands in for
+    // a coin glyph since the archive's icon sprite has no literal coin
+    // symbol (confirmed by grepping icons.svg's symbol ids), keeping it
+    // visually distinct from points' `dollars` icon.
     div.innerHTML =
       '<svg class="flex-shrink-0 w-5 h-5 mr-2 fill-current"><use xlink:href="/keydrop/web/KD/static/icons.svg#dollars"></use></svg>' +
-      '<span data-sim-bal>' + getBalance().toFixed(2) + '</span>';
+      '<span data-sim-bal>' + getBalance().toFixed(2) + '</span>' +
+      '<svg class="flex-shrink-0 w-5 h-5 mr-2 ml-4 fill-current"><use xlink:href="/keydrop/web/KD/static/icons.svg#star"></use></svg>' +
+      '<span data-sim-gold>' + getGold().toFixed(2) + '</span>';
     host.appendChild(div);
   }
 

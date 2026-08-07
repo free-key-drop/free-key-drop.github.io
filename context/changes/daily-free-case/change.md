@@ -1,9 +1,9 @@
 ---
 change_id: daily-free-case
 title: Open the daily free case and add gold currency
-status: planned
+status: implementing
 created: 2026-08-04
-updated: 2026-08-04
+updated: 2026-08-07
 archived_at: null
 ---
 
