@@ -205,27 +205,27 @@ Purely additive. Deleting the 3 target files reverts to the pre-existing silent-
 
 #### Automated
 
-- [x] 2.1 All 3 target files exist after a full run, regardless of Wayback's outcome
-- [x] 2.2 Every non-`'recovered'` file has provenance status `'fallback'` with `reusedFrom`
-- [x] 2.3 Re-running does not overwrite `'recovered'` files or needlessly re-copy `'fallback'` ones
-- [x] 2.4 Deleting the 3 files and re-running restores all 3
-- [x] 2.5 `git status` shows only sounds/script/change-folder files touched
+- [x] 2.1 All 3 target files exist after a full run, regardless of Wayback's outcome — 7bbe6ed
+- [x] 2.2 Every non-`'recovered'` file has provenance status `'fallback'` with `reusedFrom` — 7bbe6ed
+- [x] 2.3 Re-running does not overwrite `'recovered'` files or needlessly re-copy `'fallback'` ones — 7bbe6ed
+- [x] 2.4 Deleting the 3 files and re-running restores all 3 — 7bbe6ed
+- [x] 2.5 `git status` shows only sounds/script/change-folder files touched — 7bbe6ed
 
 #### Manual
 
-- [x] 2.6 All 3 resulting files are audible, non-corrupted audio
+- [x] 2.6 All 3 resulting files are audible, non-corrupted audio — 7bbe6ed
 
 ### Phase 3: Fidelity verification
 
 #### Automated
 
-- [ ] 3.1 Forced-win run asserts `upgrader-tick` and `upgrader-won` played
-- [ ] 3.2 Forced-loss run asserts `upgrader-tick` and `upgrader-lost` played
-- [ ] 3.3 Both specs report PENDING while `upgrader-sound` is not yet `implemented`
-- [ ] 3.4 `npm run verify` green after `status:` flips to `implemented`
-- [ ] 3.5 No other Tier's specs or the case-opening sound assertion were modified
+- [x] 3.1 Forced-win run asserts `upgrader-tick` and `upgrader-won` played
+- [x] 3.2 Forced-loss run asserts `upgrader-tick` and `upgrader-lost` played
+- [x] 3.3 Both specs report PENDING while `upgrader-sound` is not yet `implemented`
+- [x] 3.4 `npm run verify` green after `status:` flips to `implemented`
+- [x] 3.5 No other Tier's specs or the case-opening sound assertion were modified
 
 #### Manual
 
-- [ ] 3.6 Real upgrader page audibly plays tick + settle sound on a live upgrade
-- [ ] 3.7 Case-opening sound is unaffected
+- [x] 3.6 Real upgrader page audibly plays tick + settle sound on a live upgrade
+- [x] 3.7 Case-opening sound is unaffected

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 import { pendingUnless } from './ownership.js';
 import { seedWallet, getBalance, expectedBalance } from './wallet.js';
+import { seedInventory } from './inventory.js';
 import { captureSyntheticResponses, getCapturedResponses, findRevealedItemResponse } from './helpers.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -212,6 +213,134 @@ test.describe('fidelity: spin, sound, and item reveal', () => {
     // behavior instead of the untested guess.
     expect(elapsedMs).toBeGreaterThan(500);
     expect(elapsedMs).toBeLessThan(12000);
+  });
+});
+
+// Owner: upgrader-sound. Fixture is Upgrader.html — the first UI-driven
+// upgrader spec in this codebase (every test in upgrader.spec.js calls
+// window.__upgraderEndpoints.upgrade directly via fetch, bypassing the
+// bundle's own Sound.play() calls entirely). Stakes a skin priced at half
+// the cheapest catalogue target's price — the same safe fixture
+// upgrader.spec.js's settlement tests use: comfortably clears
+// minMultiplier (1.1) and lands chance at a constant 45%, clear of both
+// minChance (0.01) and the maxChance cap (0.8), regardless of what the
+// cheapest catalogue price happens to be.
+async function stakeCheapestUpgrade(page, { loserId }) {
+  await page.addInitScript(() => {
+    window.__howlPlays = [];
+    const armHowl = () => {
+      if (window.Howl && !window.Howl.prototype.__patched) {
+        const origPlay = window.Howl.prototype.play;
+        window.Howl.prototype.play = function (...args) {
+          window.__howlPlays.push({ src: this._src, sprite: args[0] });
+          return origPlay.apply(this, args);
+        };
+        window.Howl.prototype.__patched = true;
+      }
+    };
+    document.addEventListener('DOMContentLoaded', armHowl);
+  });
+
+  await seedWallet(page, { balance: 100 });
+  await page.goto('/keydrop/en/skins/Upgrader.html', { waitUntil: 'networkidle' });
+
+  const target = await page.evaluate(() => {
+    const cat = window.__upgradeCatalogue;
+    return cat.reduce((min, it) => (it.price < min.price ? it : min), cat[0]);
+  });
+  const stakePrice = target.price / 2;
+  await seedInventory(page, [
+    { loser_id: loserId, id: loserId, title: 'Stake Skin', image: '', color: 'red', price: stakePrice, sellable: true },
+  ]);
+  // Reload to pick up the freshly-seeded inventory, matching
+  // upgrader.spec.js's own seedInventory-then-reload convention.
+  await page.reload({ waitUntil: 'networkidle' });
+
+  // Real UI, real selectors — discovered by driving the actual page (no
+  // selectors for this flow existed anywhere in the codebase beforehand).
+  // The stake card and every catalogue target card share the same
+  // `div.cursor-pointer` item-card component; "Stake Skin" is the only
+  // entry in the user's items panel, so it's unambiguous.
+  await page.locator('div.cursor-pointer', { hasText: 'Stake Skin' }).first().click();
+
+  // The catalogue browser shows 12 of 154 items per page sorted by price;
+  // the cheapest target is very unlikely to be on the default page, so the
+  // page's own "Find skin" search box narrows it down. Playwright's click
+  // auto-waits for the filtered card to actually appear — no fixed sleep
+  // for the search round-trip.
+  const searchTerm = (target.subtitle || target.title).trim();
+  await page.locator('input[placeholder="Find skin"]').fill(searchTerm);
+  await page.locator('div.cursor-pointer', { hasText: searchTerm }).first().click();
+
+  // Exact match (not a substring): the page's own nav also renders
+  // "UPGRADER" text elsewhere, which Playwright's default case-insensitive
+  // substring hasText would also match.
+  const upgradeBtn = page.locator('button').filter({ hasText: /^Upgrade$/ });
+  return { upgradeBtn };
+}
+
+test.describe('fidelity: upgrader sound', () => {
+  // Higher than the global 15000ms default: a real upgrade roll runs a
+  // ~7s GSAP timeline (observed directly, matching the case-opening
+  // fidelity tests' own measured-not-guessed timing discipline) before the
+  // settle sound plays, plus page-load/search-round-trip margin.
+  test.setTimeout(30000);
+
+  test('a forced win plays the tick and won sounds', async ({ page }) => {
+    pendingUnless(test, 'upgrader-sound');
+
+    const { upgradeBtn } = await stakeCheapestUpgrade(page, { loserId: 5101 });
+    await page.evaluate(() => {
+      Math.random = () => 0; // 0 < any positive chance → guaranteed win (upgrader.spec.js's own forceRandom technique)
+    });
+    await upgradeBtn.click();
+
+    // Completion signal is both sprites having played, not a sleep.
+    await page
+      .waitForFunction(
+        () =>
+          window.__howlPlays &&
+          ['upgrader-tick', 'upgrader-won'].every((s) => window.__howlPlays.some((p) => JSON.stringify(p.src).includes(s))),
+        undefined,
+        { timeout: 15000 }
+      )
+      .catch(() => {}); // let the assertions below report exactly which sound(s) are missing
+
+    const plays = await page.evaluate(() => window.__howlPlays);
+    const srcsPlayed = plays.map((p) => JSON.stringify(p.src));
+    for (const sound of ['upgrader-tick', 'upgrader-won']) {
+      expect(srcsPlayed.some((s) => s.includes(sound)), `expected a Howl instance carrying "${sound}" to have played`).toBe(
+        true
+      );
+    }
+  });
+
+  test('a forced loss plays the tick and lost sounds', async ({ page }) => {
+    pendingUnless(test, 'upgrader-sound');
+
+    const { upgradeBtn } = await stakeCheapestUpgrade(page, { loserId: 5102 });
+    await page.evaluate(() => {
+      Math.random = () => 0.999999; // ≥ any legitimate chance (capped at maxChance 0.8) → guaranteed loss
+    });
+    await upgradeBtn.click();
+
+    await page
+      .waitForFunction(
+        () =>
+          window.__howlPlays &&
+          ['upgrader-tick', 'upgrader-lost'].every((s) => window.__howlPlays.some((p) => JSON.stringify(p.src).includes(s))),
+        undefined,
+        { timeout: 15000 }
+      )
+      .catch(() => {});
+
+    const plays = await page.evaluate(() => window.__howlPlays);
+    const srcsPlayed = plays.map((p) => JSON.stringify(p.src));
+    for (const sound of ['upgrader-tick', 'upgrader-lost']) {
+      expect(srcsPlayed.some((s) => s.includes(sound)), `expected a Howl instance carrying "${sound}" to have played`).toBe(
+        true
+      );
+    }
   });
 });
 

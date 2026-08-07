@@ -951,10 +951,27 @@
       });
     }
 
+    // Root-level upgrade/winner_id/user duplicate the nested data.* fields
+    // below (upgrader-sound Phase 3 finding, 2026-08-07): the real
+    // upgrader.bundle.js reads e.result.upgrade / e.result.winner_id /
+    // e.result.user straight off the fetch response body, never through a
+    // `.data` wrapper — confirmed by driving the actual Upgrade button in a
+    // browser, the first test in this codebase to do so. With only the
+    // nested shape (upgrader/plan.md's originally-verified request/response
+    // contract), the bundle's own result.upgrade read is always undefined,
+    // so the UI silently displays "LOST" and plays the lost sound on every
+    // outcome, win or lose — invisible to upgrader.spec.js because none of
+    // its tests render the bundle, only the raw endpoint. Keeping the
+    // nested data.* copy too (untouched, same shape as before) so
+    // upgrader.spec.js's existing result.data.* assertions keep passing
+    // unchanged.
     return {
       status: 200,
       body: {
         status: true,
+        upgrade: won,
+        winner_id: won ? [winnerId] : [],
+        user: { balance: getBalance() },
         data: {
           status: true,
           upgrade: won,
