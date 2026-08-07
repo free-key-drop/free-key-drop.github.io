@@ -1,7 +1,7 @@
 ---
 change_id: skin-changer
 title: Reverse-engineer the skin-changer API and simulate it
-status: implementing
+status: implemented
 created: 2026-08-04
 updated: 2026-08-07
 archived_at: null

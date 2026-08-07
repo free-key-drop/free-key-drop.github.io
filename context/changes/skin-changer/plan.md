@@ -227,15 +227,15 @@ No migration. The slice reads and writes the existing inventory and adds only tr
 
 #### Automated
 
-- [x] 2.1 Valid swap consumes the sources and adds one target
-- [x] 2.2 Target above source × 1.1 is refused with no inventory change
-- [x] 2.3 Zero-value on either side is refused
-- [x] 2.4 Constraint enforced even when the UI filter is bypassed
-- [x] 2.5 `createOrder` returns an id that `orderStatus/{id}` resolves
-- [x] 2.6 `latestOrderStatus` reflects the most recent order
-- [x] 2.7 Unknown order id returns a clean error
-- [x] 2.8 No swap sequence exceeds the ×1.1 bound per swap
-- [x] 2.9 No request reaches `key-drop.io`
+- [x] 2.1 Valid swap consumes the sources and adds one target — a5962f0
+- [x] 2.2 Target above source × 1.1 is refused with no inventory change — a5962f0
+- [x] 2.3 Zero-value on either side is refused — a5962f0
+- [x] 2.4 Constraint enforced even when the UI filter is bypassed — a5962f0
+- [x] 2.5 `createOrder` returns an id that `orderStatus/{id}` resolves — a5962f0
+- [x] 2.6 `latestOrderStatus` reflects the most recent order — a5962f0
+- [x] 2.7 Unknown order id returns a clean error — a5962f0
+- [x] 2.8 No swap sequence exceeds the ×1.1 bound per swap — a5962f0
+- [x] 2.9 No request reaches `key-drop.io` — a5962f0
 
 #### Manual
 
