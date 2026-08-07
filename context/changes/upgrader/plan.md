@@ -217,19 +217,19 @@ No migration. The upgrader reads the existing inventory and wallet and adds no n
 
 #### Automated
 
-- [x] 2.1 Chance matches the formula across stake/target combinations, including the cap
-- [x] 2.2 Balance-only, skins-only, and combined stakes all compute correctly
-- [x] 2.3 A win removes all staked skins and adds one target instance
-- [x] 2.4 A loss removes all staked skins and adds nothing
-- [x] 2.5 Staked balance is deducted in both outcomes with correct rounding
-- [x] 2.6 Below `minMultiplier` is refused with no state change
-- [x] 2.7 Below `minChance` is refused with no state change
-- [x] 2.8 Over `maxSelectionCount` is refused
-- [x] 2.9 Observed win rate matches computed chance within tolerance
-- [x] 2.10 No attempt sequence increases holdings without a win
+- [x] 2.1 Chance matches the formula across stake/target combinations, including the cap — e09dde4
+- [x] 2.2 Balance-only, skins-only, and combined stakes all compute correctly — e09dde4
+- [x] 2.3 A win removes all staked skins and adds one target instance — e09dde4
+- [x] 2.4 A loss removes all staked skins and adds nothing — e09dde4
+- [x] 2.5 Staked balance is deducted in both outcomes with correct rounding — e09dde4
+- [x] 2.6 Below `minMultiplier` is refused with no state change — e09dde4
+- [x] 2.7 Below `minChance` is refused with no state change — e09dde4
+- [x] 2.8 Over `maxSelectionCount` is refused — e09dde4
+- [x] 2.9 Observed win rate matches computed chance within tolerance — e09dde4
+- [x] 2.10 No attempt sequence increases holdings without a win — e09dde4
 
 #### Manual
 
-- [x] 2.11 Displayed chance matches outcomes over repeated play
-- [x] 2.12 Wins and losses visibly settle against the inventory
-- [ ] 2.13 The upgrader feels equivalent to the real site
+- [x] 2.11 Displayed chance matches outcomes over repeated play — e09dde4
+- [x] 2.12 Wins and losses visibly settle against the inventory — e09dde4
+- [x] 2.13 The upgrader feels equivalent to the real site — e09dde4
