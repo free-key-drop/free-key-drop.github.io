@@ -56,7 +56,7 @@ The archive already contains everything needed. The work is not to build a case 
 | S-04 | `hidden-admin-panel`       | set, top up, and reset the virtual balance from a secret URL      | F-01             | FR-009, FR-010, FR-011, FR-013                 | implemented  |
 | S-05 | `graceful-missing-art`     | see a styled, named card instead of a broken image                | F-01             | FR-004, §Guardrails                            | implemented  |
 | S-07 | `inventory`                | keep, view, and sell the skins won from cases                     | S-01, S-02       | FR-014, FR-015, FR-016                         | implemented  |
-| S-06 | `opening-history-stats`    | review past openings and stats in the admin panel                 | S-03, S-04, S-07 | FR-012                                         | planned  |
+| S-06 | `opening-history-stats`    | review past openings and stats in the admin panel                 | S-03, S-04, S-07 | FR-012                                         | implemented  |
 | S-08 | `upgrader`                 | stake owned skins on an upgrade and win or lose them              | S-07             | FR-017, FR-018, FR-019                         | implemented  |
 | S-09 | `livedrop-ticker`          | see a live-drop ticker with plausible local drops                 | F-01             | FR-021                                         | planned  |
 | S-10 | `daily-free-case`          | open the daily free case and receive gold                         | S-03             | FR-020, FR-022                                 | planned  |
@@ -217,7 +217,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Unknowns:**
   - Record every roll individually, or aggregate per opening for multi-roll? — Owner: builder. Block: no.
 - **Risk:** Explicitly nice-to-have; the simulator is fully usable without it, so it is the safest thing to drop if the window tightens.
-- **Status:** planned
+- **Status:** implemented
 
 ### S-08: Upgrader
 
