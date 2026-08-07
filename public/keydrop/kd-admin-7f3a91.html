@@ -137,7 +137,11 @@
   var RESET_TARGETS = [
     { key: wallet().BALANCE_KEY, reset: function () { wallet().setBalance(0); } },
     { key: wallet().LOSER_ID_KEY, reset: function () { localStorage.setItem(wallet().LOSER_ID_KEY, '1000'); } },
-    { key: wallet().INVENTORY_KEY, reset: function () { wallet().resetInventory(); } }
+    { key: wallet().INVENTORY_KEY, reset: function () { wallet().resetInventory(); } },
+    // opening-history-stats (S-06): history is append-only everywhere else
+    // in the simulator (see simulator.js's "Opening history" section) — this
+    // reset button is the one deliberate exception.
+    { key: wallet().HISTORY_KEY, reset: function () { wallet().resetHistory(); } }
   ];
 
   function doReset() {

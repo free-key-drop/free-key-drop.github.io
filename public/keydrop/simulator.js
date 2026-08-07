@@ -3,6 +3,7 @@
   var STARTING_BALANCE = 100;
   var LOSER_ID_KEY = 'kd_next_loser_id';
   var INVENTORY_KEY = 'kd_inventory';
+  var HISTORY_KEY = 'kd_history';
 
   function getBalance() {
     var v = parseFloat(localStorage.getItem(BALANCE_KEY));
@@ -48,6 +49,70 @@
     setInventory(inv);
   }
 
+  // ── Opening history (S-06) ──────────────────────────────────────────────
+  // Append-only durable log of every award, independent of inventory:
+  // inventory removes a record on sell (it models holdings), history never
+  // does (it models "what happened"). The two stores are deliberately not
+  // shared — reusing appendInventoryRecord/setInventory here would silently
+  // reintroduce the removal-on-sell behaviour history must not have
+  // (opening-history-stats/plan.md "Critical Implementation Details").
+  // Only doReset() in the admin panel (via resetHistory below) ever
+  // shrinks this array.
+  function getHistory() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function setHistory(arr) {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(arr));
+  }
+
+  function appendHistoryRecord(record) {
+    var hist = getHistory();
+    hist.push(record);
+    setHistory(hist);
+  }
+
+  // One id per handleOpen() call (not per roll), so a skins page's
+  // maxRollsLength:5 multi-roll open produces 5 history entries that all
+  // carry the same actionId — the "shared action identifier" the plan
+  // requires. Not a persisted counter like nextLoserId(): there is nothing
+  // to keep monotonic across sessions, only unique within one, so a
+  // timestamp+random string avoids adding another stateful localStorage key
+  // that reset would also have to know about.
+  function nextActionId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  }
+
+  // Mirrors buildInventoryRecord's self-contained-snapshot shape (same
+  // reasoning: __case is page-scoped and unavailable wherever history is
+  // later read from). `currency` is an explicit parameter, never inferred,
+  // so a second caller — e.g. daily-free-case (S-10), which awards gold
+  // rather than points — can tag its own entries correctly without this
+  // helper guessing. Never sum a 'gold' entry's price into a 'points'
+  // total (opening-history-stats/plan.md "Critical Implementation
+  // Details") — that's Phase 2's concern, but the tag has to exist here
+  // for Phase 2 to key off.
+  function buildHistoryRecord(awarded, caseData, actionId, currency) {
+    return {
+      actionId: actionId,
+      loser_id: awarded.loser_id,
+      id: awarded.id,
+      title: itemDisplayTitle(awarded),
+      image: awarded.icon || awarded.cover || awarded.photo || '',
+      color: awarded.color || null,
+      price: parseFloat(awarded.price) || 0,
+      caseTitle: caseData.title || '',
+      casePrice: parseFloat(caseData.price) || 0,
+      currency: currency || 'points',
+      wonAt: Date.now()
+    };
+  }
+
   function refreshBalanceUI(bal) {
     if (typeof bal === 'undefined') bal = getBalance();
     if (window.updateBalanceNumbers) {
@@ -70,11 +135,21 @@
     STARTING_BALANCE: STARTING_BALANCE,
     LOSER_ID_KEY: LOSER_ID_KEY,
     INVENTORY_KEY: INVENTORY_KEY,
+    HISTORY_KEY: HISTORY_KEY,
     getBalance: getBalance,
     setBalance: setBalance,
     refreshBalanceUI: refreshBalanceUI,
     getInventory: getInventory,
-    resetInventory: function () { setInventory([]); }
+    resetInventory: function () { setInventory([]); },
+    getHistory: getHistory,
+    resetHistory: function () { setHistory([]); },
+    // Exposed (not just used internally by handleOpen below) so a future
+    // second writer — daily-free-case (S-10), which awards gold instead of
+    // points — can append through the exact same append-only helper
+    // instead of restating the localStorage read/push/write, the same
+    // "one canonical helper" discipline setBalance's rounding rule models.
+    appendHistoryRecord: appendHistoryRecord,
+    buildHistoryRecord: buildHistoryRecord
   };
 
   function weightedDrawBy(items, key) {
@@ -673,6 +748,10 @@
     }
 
     var wonItems = [];
+    // One id for the whole call, not per roll — every award a single
+    // count>1 open produces (skins pages allow maxRollsLength:5) shares
+    // this actionId in the history log, per opening-history-stats/plan.md.
+    var actionId = nextActionId();
     for (var k = 0; k < count; k++) {
       var won = weightedDraw(items);
       var lid = nextLoserId();
@@ -690,6 +769,12 @@
       }
       wonItems.push(awarded);
       appendInventoryRecord(buildInventoryRecord(awarded, caseData));
+      // Every case page this handler serves (game-key and skins) prices
+      // its opens in points/PLN, so 'points' is hardcoded here rather than
+      // threaded through as a parameter — 'gold' only enters via
+      // daily-free-case's own future handler (window.__simWallet.
+      // appendHistoryRecord above), which never routes through handleOpen.
+      appendHistoryRecord(buildHistoryRecord(awarded, caseData, actionId, 'points'));
       setBalance(getBalance() - price);
     }
     return { status: 200, body: { status: true, data: wonItems } };
