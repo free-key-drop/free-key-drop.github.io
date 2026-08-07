@@ -1,7 +1,7 @@
 ---
 change_id: livedrop-ticker
 title: Drive the live-drop ticker from local data and stub the dead socket
-status: implementing
+status: implemented
 created: 2026-08-04
 updated: 2026-08-07
 archived_at: null
