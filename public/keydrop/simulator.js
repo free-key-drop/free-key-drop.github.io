@@ -1028,6 +1028,21 @@
     // real escape of the offline guarantee (CLAUDE.md rule 2) on all 111
     // en/ pages, not just this one.
     if (/\/Help\/new_message/.test(url)) return { type: 'newMessage' };
+    // A bundled, private copy of socket.io-client inside
+    // skinChanger.<hash>.bundle.js (found 2026-08-07, skin-changer S-12):
+    // that bundle embeds its own engine.io/socket.io-client instead of using
+    // the page's shared `window.io` global — the only thing the S-09 stub
+    // above can intercept — and opens a connection to
+    // `__skinChanger.API_BASE_URL` unconditionally at bundle-eval time,
+    // calling XHR.open directly on its own polling transport. Matched here
+    // the same host-agnostic way as the other literal patterns below.
+    // Answering with a failing status (rather than emulating the engine.io
+    // wire protocol byte-for-byte) is enough: the client's own Manager
+    // already backs off on a failed handshake (reconnectionDelay 1000ms ..
+    // reconnectionDelayMax 5000ms, read straight out of the bundle), so this
+    // alone keeps retries slow and entirely local — no page ever subscribes
+    // to this socket's events, so there is nothing to actually emulate.
+    if (pathname === '/socket.io/') return { type: 'deadSocket' };
     // Gold area promo-code form (gold-area S-11): __promoCode.endpoints is a
     // separate global from __case.endpoints/__upgraderEndpoints, and the same
     // block (same two absolute URLs) appears verbatim on Gold.html,
@@ -1037,6 +1052,19 @@
     // page-specific to key off.
     if (/\/Api\/activation_code/.test(url)) return { type: 'promoSubmit' };
     if (/\/Api\/promocode_history/.test(url)) return { type: 'promoHistory' };
+    // Skin changer (skin-changer S-12): skinChanger.<hash>.bundle.js resolves
+    // every call except /token against window.__skinChanger.API_BASE_URL
+    // ('https://key-drop.io:3000', never overridden by the page config) via
+    // its own N/S/T URL builders (skin-changer/research.md) — matched here
+    // by pathname alone, the same host-agnostic approach /Free_money/odbierz
+    // above uses, since the request's host is always the dead one.
+    if (pathname === '/token') return { type: 'scToken' };
+    if (pathname === '/UserInventoryItem') return { type: 'scUserInventory' };
+    if (pathname === '/InventoryItem') return { type: 'scCatalogue', url: url };
+    // Order-flow endpoints (createOrder, orderStatus/{id}, latestOrderStatus)
+    // are matched in Phase 2, alongside the handlers that serve them — see
+    // dispatchResolved() below, which must never be handed a type it can't
+    // dispatch.
     return null;
   }
 
@@ -1315,6 +1343,12 @@
     return { status: 200, body: 0 };
   }
 
+  // A failing status is the whole fix — see the `deadSocket` resolveEndpoint
+  // comment above. Body content is irrelevant; nothing ever parses it.
+  function handleDeadSocket() {
+    return { status: 400, body: {} };
+  }
+
   // ── Gold area promo-code form (gold-area S-11) ──────────────────────────
   // Both endpoints were account-bound server APIs; the archive holds no code
   // list, so any local behaviour here is invented (research.md "Open
@@ -1583,6 +1617,142 @@
     };
   }
 
+  // ── Skin changer (S-12) ──────────────────────────────────────────────────
+  //
+  // ARCHIVE CORRECTION (found 2026-08-07, verified in-browser): both
+  // research.md and plan.md's Current State Analysis claim
+  // `en/skin-changer.html` "does not load its own bundle". It does —
+  // `<script src="skinChanger.<hash>.bundle.js?v10">` has been present since
+  // commit 8ef26042 (2026-06-30), predating that research. Confirmed live:
+  // the bundle mounts into #skinChanger-root and renders real content; what
+  // was actually stuck is only the auth gate — `getUserToken()` against the
+  // unstubbed `/token` resolved to the local server's empty 404 body, so
+  // `hasToken` was false and the machine parked in `manageToken.loggedOut`,
+  // rendering "Please Login to Use Skin Changer". So there was never a
+  // page-wiring step to do here, only the endpoint interception below.
+  //
+  // Response shapes are read directly out of the bundle's own guards/actions
+  // (research.md flagged the exact field names as an open question):
+  //   - list endpoints: {success, data:{elements, countElements}} — the
+  //     `hasResults`/`assignItems` guards read `e.data.data.elements`, and
+  //     `e.data` is the resolved fetch body, i.e. `body.data.elements`.
+  //   - createOrder: {success, idOrder} — `assignOrder` reads `e.data.idOrder`.
+  //   - latestOrderStatus: {success, data:{open, id, offers, userItems,
+  //     amountUser, amountBots}} — `assignLatestOrder`/`isOrderOpen`.
+  //   - orderStatus/{id}: {data:{open, offers}} — read with no `success`
+  //     check at all; `waitForOrderUpdates()` inlines its own fetch and
+  //     never goes through the shared service wrapper the other four do.
+
+  // CS:GO weapon/knife/glove title -> the page's own 8-value `types` taxonomy
+  // (`__skinChanger.types`, skin-changer.html). Built by reading every
+  // distinct `title` in the shared `window.__upgradeCatalogue` (upgrader S-08
+  // Phase 1) and classifying the ones that are actually CS:GO items — that
+  // catalogue is built from *all* 101 case pages, so ~180 of its 239 titles
+  // are game-key titles (video games, not skins), which have no place in a
+  // skin changer and are filtered out below by simply not appearing in this
+  // map. Never guessed: every key is a title measured directly out of the
+  // generated catalogue (`scripts/build-upgrade-catalogue.js` output).
+  var SC_WEAPON_TYPE_BY_TITLE = {
+    'AK-47': 'rifle', 'M4A4': 'rifle', 'M4A1-S': 'rifle', 'AUG': 'rifle',
+    'FAMAS': 'rifle', 'Galil AR': 'rifle', 'SG 553': 'rifle',
+    'AWP': 'sniper-rifle', 'SSG 08': 'sniper-rifle', 'SCAR-20': 'sniper-rifle', 'G3SG1': 'sniper-rifle',
+    'Desert Eagle': 'pistol', 'Glock-18': 'pistol', 'P250': 'pistol', 'P2000': 'pistol',
+    'Tec-9': 'pistol', 'Five-SeveN': 'pistol', 'CZ75-Auto': 'pistol', 'Dual Berettas': 'pistol',
+    'R8 Revolver': 'pistol', 'USP-S': 'pistol',
+    'M249': 'machinegun', 'Negev': 'machinegun',
+    'MAC-10': 'smg', 'MP9': 'smg', 'MP7': 'smg', 'MP5-SD': 'smg', 'Souvenir MP5-SD': 'smg',
+    'UMP-45': 'smg', 'PP-Bizon': 'smg', 'P90': 'smg',
+    'Nova': 'shotgun', 'XM1014': 'shotgun', 'Sawed-Off': 'shotgun', 'MAG-7': 'shotgun',
+    '★ Bayonet': 'knife', '★ Bowie Knife': 'knife', '★ Butterfly Knife': 'knife', '★ Classic Knife': 'knife',
+    '★ Falchion Knife': 'knife', '★ Flip Knife': 'knife', '★ Gut Knife': 'knife', '★ Huntsman Knife': 'knife',
+    '★ Karambit': 'knife', '★ M9 Bayonet': 'knife', '★ Navaja Knife': 'knife', '★ Nomad Knife': 'knife',
+    '★ Paracord Knife': 'knife', '★ Shadow Daggers': 'knife', '★ Skeleton Knife': 'knife', '★ Stiletto Knife': 'knife',
+    '★ Survival Knife': 'knife', '★ Talon Knife': 'knife', '★ Ursus Knife': 'knife',
+    // Gloves have no weapon-type band in the page's own taxonomy — 'other'
+    // is that taxonomy's own catch-all, not an invented bucket.
+    '★ Bloodhound Gloves': 'other', '★ Driver Gloves': 'other', '★ Hand Wraps': 'other',
+    '★ Hydra Gloves': 'other', '★ Moto Gloves': 'other', '★ Specialist Gloves': 'other', '★ Sport Gloves': 'other'
+  };
+
+  // Built once per page load (the source catalogue is static after script
+  // load) and cached, since /InventoryItem is queried on every filter/search
+  // keystroke (plan.md "Performance Considerations").
+  var __skinChangerCatalogueCache = null;
+  function getSkinChangerCatalogue() {
+    if (__skinChangerCatalogueCache) return __skinChangerCatalogueCache;
+    var source = (window.__upgradeCatalogue && window.__upgradeCatalogue.length) ? window.__upgradeCatalogue : [];
+    var out = [];
+    for (var i = 0; i < source.length; i++) {
+      var it = source[i];
+      var type = SC_WEAPON_TYPE_BY_TITLE[(it.title || '').trim()];
+      if (!type) continue; // not a recognised CS:GO weapon/knife/glove title
+      var localUrl = localImageUrl(it.itemImg);
+      registerForPlaceholder(localUrl, { fullTitle: (it.title || '') + (it.subtitle || ''), color: it.color });
+      out.push({
+        id: it.id, title: it.title, subtitle: it.subtitle, itemImg: localUrl,
+        price: it.price, color: it.color, type: type, availableCount: 1
+      });
+    }
+    __skinChangerCatalogueCache = out;
+    return out;
+  }
+
+  function handleScToken() {
+    // Plain text, not JSON — getUserToken() does fetch("/token").then(t =>
+    // t.text()), and never inspects the value beyond truthiness.
+    return { status: 200, body: 'sim-token', raw: true };
+  }
+
+  function handleScUserInventory() {
+    var elements = getInventory().filter(function (r) { return r.sellable; }).map(function (r) {
+      var localUrl = localImageUrl(r.image);
+      var entry = { id: r.loser_id, title: r.title, subtitle: '', itemImg: localUrl, price: r.price, color: r.color };
+      registerForPlaceholder(localUrl, { fullTitle: r.title, color: r.color });
+      return entry;
+    });
+    return { status: 200, body: { success: true, data: { elements: elements, countElements: elements.length } } };
+  }
+
+  // Honours itemsPerPage/page/text/minPrice/maxPrice/rarity/type/order —
+  // exactly the parameter set plan.md's Phase 1 contract lists. exterior[]
+  // and feature[] are sent by the bundle but deliberately not filtered on:
+  // the archive never captured per-item wear-condition or StatTrak/sticker
+  // data (only price and color survive per catalogue entry), and plan.md's
+  // own contract omits them too — filtering on data that doesn't exist would
+  // either no-op or, worse, zero out every result the instant a checkbox is
+  // touched.
+  function handleScCatalogue(url) {
+    var params;
+    try { params = new URL(url, location.href).searchParams; } catch (e) { params = new URLSearchParams(); }
+    var text = (params.get('text') || '').toLowerCase();
+    var minPrice = parseFloat(params.get('minPrice'));
+    var maxPrice = parseFloat(params.get('maxPrice'));
+    var rarities = params.getAll('rarity');
+    var types = params.getAll('type');
+    var order = params.get('order') === 'asc' ? 'asc' : 'desc';
+    var itemsPerPage = parseInt(params.get('itemsPerPage'), 10) || 20;
+    var page = parseInt(params.get('page'), 10) || 0;
+
+    var filtered = getSkinChangerCatalogue().filter(function (it) {
+      if (text) {
+        var hay = ((it.title || '') + ' ' + (it.subtitle || '')).toLowerCase();
+        if (hay.indexOf(text) === -1) return false;
+      }
+      if (!isNaN(minPrice) && it.price < minPrice) return false;
+      if (!isNaN(maxPrice) && it.price > maxPrice) return false;
+      if (rarities.length && rarities.indexOf(it.color) === -1) return false;
+      if (types.length && types.indexOf(it.type) === -1) return false;
+      return true;
+    });
+    filtered.sort(function (a, b) { return order === 'asc' ? a.price - b.price : b.price - a.price; });
+
+    var pageItems = filtered.slice(page * itemsPerPage, page * itemsPerPage + itemsPerPage);
+    return {
+      status: 200,
+      body: { success: true, data: { elements: pageItems, countElements: filtered.length } }
+    };
+  }
+
   function dispatchResolved(resolved, rawBody) {
     if (resolved.type === 'balance') return handleBalance();
     if (resolved.type === 'open') return handleOpen(rawBody);
@@ -1593,8 +1763,12 @@
     if (resolved.type === 'upgraderCatalogue') return handleUpgraderCatalogue(resolved.url);
     if (resolved.type === 'upgraderUpgrade') return handleUpgrade(rawBody);
     if (resolved.type === 'newMessage') return handleNewMessage();
+    if (resolved.type === 'deadSocket') return handleDeadSocket();
     if (resolved.type === 'promoSubmit') return handlePromoSubmit();
     if (resolved.type === 'promoHistory') return handlePromoHistory();
+    if (resolved.type === 'scToken') return handleScToken();
+    if (resolved.type === 'scUserInventory') return handleScUserInventory();
+    if (resolved.type === 'scCatalogue') return handleScCatalogue(resolved.url);
     return null;
   }
 
@@ -1607,8 +1781,13 @@
 
     if (resolved) {
       var result = dispatchResolved(resolved, init && init.body);
-      return Promise.resolve(new Response(JSON.stringify(result.body), {
-        status: result.status, headers: { 'Content-Type': 'application/json' }
+      // `raw` (skin changer's /token, S-12): the real endpoint returns plain
+      // text, not JSON — JSON.stringify()-ing it would bake literal quote
+      // characters into the token string.
+      var body = result.raw ? result.body : JSON.stringify(result.body);
+      var contentType = result.raw ? 'text/plain' : 'application/json';
+      return Promise.resolve(new Response(body, {
+        status: result.status, headers: { 'Content-Type': contentType }
       }));
     }
 
@@ -1644,7 +1823,7 @@
       if (resolved) {
         setTimeout(function () {
           var result = dispatchResolved(resolved, body);
-          var responseText = JSON.stringify(result.body);
+          var responseText = result.raw ? result.body : JSON.stringify(result.body);
           // readyState/status/response* are getter-only on the native
           // prototype; shadow them with own properties on the instance so
           // both jQuery and native consumers reading xhr.status /

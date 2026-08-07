@@ -207,15 +207,15 @@ No migration. The slice reads and writes the existing inventory and adds only tr
 
 #### Automated
 
-- [ ] 1.1 Page loads the changer bundle and renders its UI
-- [ ] 1.2 `/token` returns a token with no auth error
-- [ ] 1.3 Player inventory appears; game-key awards excluded
-- [ ] 1.4 Target catalogue non-empty and paginates
-- [ ] 1.5 Text search narrows the catalogue
-- [ ] 1.6 Price filtering respects `minPrice` and `maxPrice`
-- [ ] 1.7 Max-price filter defaults to source value × 1.1
-- [ ] 1.8 No request reaches `key-drop.io` or `key-drop.com`
-- [ ] 1.9 Empty inventory shows the page's own empty state
+- [x] 1.1 Page loads the changer bundle and renders its UI
+- [x] 1.2 `/token` returns a token with no auth error
+- [x] 1.3 Player inventory appears; game-key awards excluded
+- [x] 1.4 Target catalogue non-empty and paginates
+- [x] 1.5 Text search narrows the catalogue
+- [x] 1.6 Price filtering respects `minPrice` and `maxPrice`
+- [x] 1.7 Max-price filter defaults to source value × 1.1
+- [x] 1.8 No request reaches `key-drop.io` or `key-drop.com`
+- [x] 1.9 Empty inventory shows the page's own empty state
 
 #### Manual
 
