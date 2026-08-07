@@ -58,7 +58,7 @@ The archive already contains everything needed. The work is not to build a case 
 | S-07 | `inventory`                | keep, view, and sell the skins won from cases                     | S-01, S-02       | FR-014, FR-015, FR-016                         | implemented  |
 | S-06 | `opening-history-stats`    | review past openings and stats in the admin panel                 | S-03, S-04, S-07 | FR-012                                         | implemented  |
 | S-08 | `upgrader`                 | stake owned skins on an upgrade and win or lose them              | S-07             | FR-017, FR-018, FR-019                         | implemented  |
-| S-09 | `livedrop-ticker`          | see a live-drop ticker with plausible local drops                 | F-01             | FR-021                                         | planned  |
+| S-09 | `livedrop-ticker`          | see a live-drop ticker with plausible local drops                 | F-01             | FR-021                                         | implemented  |
 | S-10 | `daily-free-case`          | open the daily free case and receive gold                         | S-03             | FR-020, FR-022                                 | planned  |
 | S-11 | `gold-area`                | use the gold area page without dead calls                         | S-10             | FR-023                                         | planned  |
 | S-12 | `skin-changer`             | use the skin changer against a simulated API                      | S-07             | FR-024                                         | planned  |
@@ -242,7 +242,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Purely cosmetic but visible on every page — the ticker currently shows frozen seed rows and attempts a socket connection to a dead host (222 references across `en/`). Highly parallel: needs only F-01.
-- **Status:** planned
+- **Status:** implemented
 
 ### S-10: Daily free case
 
