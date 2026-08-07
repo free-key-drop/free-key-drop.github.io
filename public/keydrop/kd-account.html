@@ -5,163 +5,280 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Keydrop Simulator — My Account</title>
 <style>
+  /* Palette lifted from the real key-drop.com account page (matched against
+     user-supplied screenshots): dark navy chrome, gold/green/purple accents.
+     No remote font — this mirror has no local copy of the real site's
+     webfonts either (CLAUDE.md: known, permanent fidelity gap), so this
+     page uses the same system-font fallback every other hand-authored page
+     here already uses, rather than fetching one. */
   * { box-sizing: border-box; }
   body {
-    font-family: -apple-system, system-ui, sans-serif;
-    background: #0b1120;
-    color: #e8ecf5;
-    max-width: 1040px;
-    margin: 48px auto;
-    padding: 0 16px 64px;
+    font-family: -apple-system, system-ui, 'Segoe UI', sans-serif;
+    background: #161722;
+    color: #ffffff;
+    margin: 0;
+    padding: 0 24px 64px;
   }
-  h1 { font-size: 20px; margin-bottom: 4px; }
-  p.hint { color: #8a93a8; font-size: 13px; margin-top: 0; }
+  a { color: inherit; text-decoration: none; }
+  main { max-width: 1400px; margin: 0 auto; padding-top: 24px; }
 
-  /* ── Profile card ────────────────────────────────────────────────────── */
-  .profile-card {
+  .topbar {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 24px;
-    border: 1px solid #2a3450;
-    border-radius: 12px;
-    padding: 20px 24px;
-    margin: 24px 0 32px;
-    background: linear-gradient(135deg, #131b30 0%, #0f1626 100%);
+    justify-content: space-between;
+    margin-bottom: 32px;
+    position: relative;
   }
-  .profile-avatar {
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: #1c2438;
+  .topbar .back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #9a9cb0;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .topbar .back:hover { color: #ffffff; }
+  .topbar h1 {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+
+  /* ── Profile section ─────────────────────────────────────────────────── */
+  .profile-section {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 32px;
+    align-items: center;
+    margin-bottom: 32px;
+  }
+  .profile-left { display: flex; flex-direction: column; gap: 12px; }
+  .free-case-btn {
+    height: 52px;
+    border-radius: 6px;
+    border: 1px solid rgba(45, 212, 191, 0.5);
+    background: rgba(45, 212, 191, 0.1);
+    color: #5eead4;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.08em;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 24px;
-    font-weight: 700;
-    color: #f0c040;
-    flex-shrink: 0;
-    border: 2px solid #f0c040;
-  }
-  .profile-identity { flex: 1; min-width: 160px; }
-  .profile-name-row { display: flex; align-items: center; gap: 8px; }
-  .profile-name {
-    font-size: 18px;
-    font-weight: 700;
-    color: #e8ecf5;
-  }
-  .profile-name-input {
-    font-size: 18px;
-    font-weight: 700;
-    color: #e8ecf5;
-    background: #0f1626;
-    border: 1px solid #f0c040;
-    border-radius: 6px;
-    padding: 4px 8px;
-    width: 220px;
-    max-width: 100%;
-  }
-  .profile-edit-btn {
-    width: auto;
-    background: transparent;
-    border: 1px solid #2a3450;
-    color: #8a93a8;
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-size: 12px;
-    font-weight: 600;
+    gap: 10px;
     cursor: pointer;
+    transition: background 0.15s;
   }
-  .profile-edit-btn:hover { color: #f0c040; border-color: #f0c040; }
-  .profile-sub { font-size: 12px; color: #8a93a8; margin-top: 4px; }
+  .free-case-btn:hover { background: rgba(45, 212, 191, 0.2); }
 
-  .profile-balances { display: flex; gap: 16px; flex-wrap: wrap; }
-  .balance-pill {
+  .profile-avatar-col {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
-    border: 1px solid #2a3450;
-    border-radius: 8px;
-    padding: 10px 18px;
-    min-width: 120px;
+    align-items: center;
+    gap: 12px;
   }
-  .balance-pill .label { font-size: 11px; color: #8a93a8; text-transform: uppercase; letter-spacing: 0.04em; }
-  .balance-pill .value { font-size: 22px; font-weight: 700; }
-  .balance-pill.points .value { color: #f0c040; }
-  .balance-pill.gold .value { color: #e4ae39; }
+  .profile-avatar-ring {
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    padding: 6px;
+    border: 1px solid rgba(140, 82, 255, 0.5);
+    box-shadow: 0 0 30px rgba(140, 82, 255, 0.2);
+  }
+  .profile-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #2a1b54 0%, #1a1136 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 700;
+    color: #ffffff;
+    border: 2px solid rgba(140, 82, 255, 0.5);
+  }
+  .profile-avatar-label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #9a9cb0; }
+
+  .profile-right { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+  .profile-name-block { text-align: right; }
+  .profile-name-block .kicker {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #74768a;
+    margin-bottom: 4px;
+  }
+  .profile-name-row { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .profile-name {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  .profile-name-input {
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffffff;
+    background: #161722;
+    border: 1px solid #f6c36f;
+    border-radius: 6px;
+    padding: 4px 10px;
+    width: 220px;
+    max-width: 60vw;
+  }
+  .profile-edit-btn {
+    background: transparent;
+    border: 1px solid #2a2b3d;
+    color: #9a9cb0;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+  }
+  .profile-edit-btn:hover { color: #f6c36f; border-color: #f6c36f; }
+
+  .balances-row { display: flex; align-items: center; gap: 12px; }
+  .balance-pill {
+    height: 52px;
+    padding: 0 20px;
+    background: #11121a;
+    border: 1px solid #2a2b3d;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .balance-pill .label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #9a9cb0; }
+  .balance-pill .value { font-size: 15px; font-weight: 700; color: #f6c36f; }
+  .balance-pill.gold .value { color: #ffffff; }
+  .balance-pill.gold .coin { width: 14px; height: 14px; border-radius: 50%; background: #f6c36f; display: inline-block; }
+
+  /* ── Nav tabs (visual chrome, matches the real account page's tab bar —
+     only "My account" and "Free Gold" go anywhere; the rest have no real
+     local behaviour to back them, so they render inert, same as this
+     project already does for gold-area's untestable endpoints) ─────────── */
+  .account-nav {
+    background: #11121a;
+    border: 1px solid #2a2b3d;
+    border-radius: 8px;
+    margin-bottom: 32px;
+    display: flex;
+  }
+  .account-nav a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 60px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #74768a;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+  }
+  .account-nav a:hover { color: #ffffff; }
+  .account-nav a.active {
+    color: #f6c36f;
+    border-bottom-color: #f6c36f;
+  }
 
   /* ── Item grid ───────────────────────────────────────────────────────── */
-  .grid-header {
+  .items-toolbar {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    margin-bottom: 12px;
+    margin-bottom: 24px;
+    position: relative;
     flex-wrap: wrap;
     gap: 12px;
   }
-  .grid-header h2 { font-size: 15px; margin: 0; color: #c7cede; }
-  .grid-header .total { font-size: 13px; color: #8a93a8; }
-  .grid-header .total strong { color: #f0c040; font-size: 16px; }
-
-  button.sell-all-btn {
-    padding: 10px 18px;
-    border-radius: 6px;
-    border: none;
-    background: #f0c040;
-    color: #0f1626;
+  .items-toolbar-left { display: flex; gap: 12px; }
+  .items-toolbar h2 {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    font-size: 17px;
     font-weight: 700;
-    font-size: 13px;
-    cursor: pointer;
+    letter-spacing: 0.1em;
+    border-bottom: 2px solid #f6c36f;
+    padding-bottom: 4px;
   }
+  button.sell-all-btn {
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 6px;
+    border: 1px solid #9ce024;
+    background: transparent;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  button.sell-all-btn:hover:not(:disabled) { background: rgba(156, 224, 36, 0.1); }
   button.sell-all-btn:disabled { opacity: 0.4; cursor: default; }
+  button.sell-all-btn .cash { color: #9ce024; }
+  .total-hint { font-size: 12px; color: #9a9cb0; }
+  .total-hint strong { color: #f6c36f; }
 
   [data-inv="empty"] {
     display: none;
     text-align: center;
-    color: #8a93a8;
+    color: #74768a;
     padding: 64px 0;
-    border: 1px dashed #2a3450;
+    border: 1px dashed #2a2b3d;
     border-radius: 8px;
   }
 
   [data-inv="list"] {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
     gap: 14px;
   }
 
   .item-card {
-    position: relative;
     display: flex;
     flex-direction: column;
     border-radius: 10px;
-    background: #131b30;
-    border: 1px solid #232c47;
+    background: #1e1f2e;
+    border: 1px solid #2a2b3d;
+    border-top: 3px solid var(--accent, #5a6472);
     overflow: hidden;
-    /* Rarity accent applied inline per-card via --accent, set from
-       window.__simArt.RARITY_COLORS keyed by item.color (my-account-page
-       Phase 2 contract) — never a second copy of the palette. */
-    box-shadow: inset 0 3px 0 0 var(--accent, #5a6472);
+    transition: border-color 0.15s;
   }
-  .item-card__glow {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 50% -10%, var(--accent, #5a6472) 0%, transparent 60%);
-    opacity: 0.16;
-    pointer-events: none;
+  .item-card:hover { border-color: var(--accent, #5a6472); }
+  .item-card__price-row {
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px 12px 0;
   }
+  .item-card__price { font-size: 13px; font-weight: 700; color: #f6c36f; }
   .item-card__img-wrap {
-    position: relative;
-    padding: 14px 10px 6px;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 96px;
+    height: 92px;
+    padding: 6px 12px;
   }
   .item-card__img { max-width: 100%; max-height: 100%; object-fit: contain; }
-  .item-card__body { position: relative; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .item-card__body { padding: 0 12px 6px; text-align: center; }
   .item-card__title {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     line-height: 1.25;
     overflow: hidden;
@@ -170,73 +287,108 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
   }
-  .item-card__case { font-size: 11px; color: #8a93a8; }
+  .item-card__case { font-size: 10px; color: #74768a; margin-top: 2px; }
   .item-card__footer {
-    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 0 12px 12px;
+    justify-content: center;
+    padding: 8px 12px 12px;
     gap: 8px;
   }
-  .item-card__price { font-size: 13px; font-weight: 700; color: #f0c040; }
   button[data-inv="sell-btn"] {
     background: transparent;
-    color: var(--accent, #f0c040);
-    border: 1px solid var(--accent, #f0c040);
+    color: var(--accent, #f6c36f);
+    border: 1px solid var(--accent, #f6c36f);
     border-radius: 6px;
-    padding: 6px 12px;
-    font-size: 12px;
+    padding: 6px 16px;
+    font-size: 11px;
     font-weight: 700;
+    letter-spacing: 0.06em;
     cursor: pointer;
+    width: 100%;
   }
-  button[data-inv="sell-btn"]:hover { background: var(--accent, #f0c040); color: #0f1626; }
+  button[data-inv="sell-btn"]:hover { background: var(--accent, #f6c36f); color: #11121a; }
   .item-card__tag {
     font-size: 10px;
-    color: #8a93a8;
-    border: 1px solid #2a3450;
+    color: #74768a;
+    border: 1px solid #2a2b3d;
     border-radius: 4px;
-    padding: 5px 8px;
+    padding: 6px 10px;
     white-space: nowrap;
+    text-align: center;
+    width: 100%;
   }
 </style>
 </head>
 <body>
 <header style="display:none"></header>
 
-<h1>My Account</h1>
-<p class="hint">Your profile, balances, and everything you've won and haven't sold yet.</p>
-
-<div class="profile-card">
-  <div class="profile-avatar" data-account="avatar-initial">S</div>
-  <div class="profile-identity">
-    <div class="profile-name-row">
-      <span class="profile-name" data-account="nickname">Simulator Player</span>
-      <input class="profile-name-input" type="text" data-account="nickname-input" style="display:none" maxlength="40">
-      <button type="button" class="profile-edit-btn" data-account="nickname-edit-btn">Edit</button>
-    </div>
-    <div class="profile-sub">Local profile — no real Steam login involved.</div>
+<main>
+  <div class="topbar">
+    <a class="back" href="/keydrop/en/index.htm">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      RETURN TO HOME PAGE
+    </a>
+    <h1>MY ACCOUNT</h1>
   </div>
-  <div class="profile-balances">
-    <div class="balance-pill points">
-      <span class="label">Points</span>
-      <span class="value" data-account="balance" data-sim-bal>0.00</span>
+
+  <div class="profile-section">
+    <div class="profile-left">
+      <a class="free-case-btn" href="/keydrop/en/Daily_free.html">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v13M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        OPEN A FREE CASE!
+      </a>
     </div>
-    <div class="balance-pill gold">
-      <span class="label">Gold</span>
-      <span class="value" data-account="gold" data-sim-gold>0.00</span>
+
+    <div class="profile-avatar-col">
+      <div class="profile-avatar-ring">
+        <div class="profile-avatar" data-account="avatar-initial">S</div>
+      </div>
+      <span class="profile-avatar-label">KEY-DROP PROFILE</span>
+    </div>
+
+    <div class="profile-right">
+      <div class="profile-name-block">
+        <span class="kicker">YOUR KEY-DROP NICKNAME:</span>
+        <div class="profile-name-row">
+          <span class="profile-name" data-account="nickname">Simulator Player</span>
+          <input class="profile-name-input" type="text" data-account="nickname-input" style="display:none" maxlength="40">
+          <button type="button" class="profile-edit-btn" data-account="nickname-edit-btn">Edit</button>
+        </div>
+      </div>
+      <div class="balances-row">
+        <div class="balance-pill">
+          <span class="label">YOUR BALANCE:</span>
+          <span class="value" data-account="balance" data-sim-bal>0.00</span>
+        </div>
+        <div class="balance-pill gold">
+          <span class="value" data-account="gold" data-sim-gold>0.00</span>
+          <span class="coin"></span>
+        </div>
+      </div>
     </div>
   </div>
-</div>
 
-<div class="grid-header">
-  <h2>Your items</h2>
-  <div class="total">Total held value <strong>$<span data-inv="total">0.00</span></strong></div>
-  <button type="button" class="sell-all-btn" data-inv="sell-all-btn">Sell all</button>
-</div>
+  <nav class="account-nav">
+    <a class="active" href="/keydrop/kd-account.html">MY ACCOUNT</a>
+    <a href="#" onclick="return false;">DEPOSIT</a>
+    <a href="/keydrop/en/Gold.html">FREE GOLD</a>
+    <a href="#" onclick="return false;">AFFILIATE SYSTEM</a>
+    <a href="#" onclick="return false;">SUPPORT</a>
+    <a href="#" onclick="return false;">SETTINGS</a>
+  </nav>
 
-<div data-inv="empty">Your inventory is empty. Open a case to win something.</div>
-<div data-inv="list"></div>
+  <div class="items-toolbar">
+    <div class="items-toolbar-left">
+      <button type="button" class="sell-all-btn" data-inv="sell-all-btn"><span class="cash">$$$</span> SELL ALL</button>
+    </div>
+    <h2>YOUR ITEMS</h2>
+    <div class="total-hint">Total held value <strong>$<span data-inv="total">0.00</span></strong></div>
+  </div>
+
+  <div data-inv="empty">Your inventory is empty. Open a case to win something.</div>
+  <div data-inv="list"></div>
+</main>
 
 <script src="/keydrop/simulator.js"></script>
 <script>
@@ -331,9 +483,13 @@
     card.setAttribute('data-inv-item', '');
     card.setAttribute('data-loser-id', item.loser_id);
 
-    var glow = document.createElement('div');
-    glow.className = 'item-card__glow';
-    card.appendChild(glow);
+    var priceRow = document.createElement('div');
+    priceRow.className = 'item-card__price-row';
+    var price = document.createElement('span');
+    price.className = 'item-card__price';
+    price.textContent = '$' + (parseFloat(item.price) || 0).toFixed(2);
+    priceRow.appendChild(price);
+    card.appendChild(priceRow);
 
     var imgWrap = document.createElement('div');
     imgWrap.className = 'item-card__img-wrap';
@@ -356,11 +512,6 @@
 
     var footer = document.createElement('div');
     footer.className = 'item-card__footer';
-
-    var price = document.createElement('div');
-    price.className = 'item-card__price';
-    price.textContent = '$' + (parseFloat(item.price) || 0).toFixed(2);
-    footer.appendChild(price);
 
     if (item.sellable) {
       var btn = document.createElement('button');

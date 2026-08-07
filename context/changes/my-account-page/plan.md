@@ -231,25 +231,25 @@ No data migration needed — `kd_nickname` is a new key that's simply absent (an
 
 #### Automated
 
-- [x] 2.1 `npm run verify:audit` passes (no broken internal links)
-- [x] 2.2 Ported `inventory-page.spec.js` suite passes against `kd-account.html`
-- [x] 2.3 Redirect from `kd-inventory.html` to `kd-account.html` confirmed by test
+- [x] 2.1 `npm run verify:audit` passes (no broken internal links) — e6ebecf
+- [x] 2.2 Ported `inventory-page.spec.js` suite passes against `kd-account.html` — e6ebecf
+- [x] 2.3 Redirect from `kd-inventory.html` to `kd-account.html` confirmed by test — e6ebecf
 
 #### Manual
 
-- [x] 2.4 Account page visually resembles the real site's screenshots (profile card + rarity-coloured item grid, no layout breakage)
-- [x] 2.5 Nickname edit persists across reload
-- [x] 2.6 Sell and Sell all both work and visibly update grid/balance
+- [x] 2.4 Account page visually resembles the real site's screenshots (profile card + rarity-coloured item grid, no layout breakage) — e6ebecf
+- [x] 2.5 Nickname edit persists across reload — e6ebecf
+- [x] 2.6 Sell and Sell all both work and visibly update grid/balance — e6ebecf
 
 ### Phase 3: Site-wide nav repoint and full test coverage
 
 #### Automated
 
-- [ ] 3.1 `npm run verify` (full suite) passes end to end
-- [ ] 3.2 `tests/browser/account-page.spec.js` passes
-- [ ] 3.3 No remaining `en/` page links to `Login_page.html?p=my_winner`
+- [x] 3.1 `npm run verify` (full suite) passes end to end
+- [x] 3.2 `tests/browser/account-page.spec.js` passes
+- [x] 3.3 No remaining `en/` page links to `Login_page.html?p=my_winner`
 
 #### Manual
 
-- [ ] 3.4 "My account" nav link works from at least two different pages
-- [ ] 3.5 End-to-end flow (open case → win item → My Account → see it → sell it → balance updates) feels coherent
+- [x] 3.4 "My account" nav link works from at least two different pages
+- [x] 3.5 End-to-end flow (open case → win item → My Account → see it → sell it → balance updates) feels coherent

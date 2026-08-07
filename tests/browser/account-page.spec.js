@@ -179,3 +179,72 @@ test.describe('account page profile card — smoke coverage (my-account-page Pha
     await expect(page.locator('[data-account="gold"]')).toHaveText('17.25');
   });
 });
+
+// Phase 3: the nickname edge cases Phase 2's smoke coverage deliberately
+// deferred (simulator.js setNickname trims and refuses to persist an
+// empty/whitespace-only value, falling back to the default instead —
+// simulator.js:55-65).
+test.describe('account page profile card — nickname edge cases (my-account-page Phase 3)', () => {
+  test('committing an empty-string nickname resets the display to the default', async ({ page }) => {
+    await seedNickname(page, 'Cool Trader');
+    await gotoAccount(page);
+
+    await page.locator('[data-account="nickname-edit-btn"]').click();
+    const input = page.locator('[data-account="nickname-input"]');
+    await input.fill('');
+    await input.press('Enter');
+
+    await expect(page.locator('[data-account="nickname"]')).toHaveText(DEFAULT_NICKNAME);
+    // No reload re-check here: seedNickname uses page.addInitScript, which
+    // Playwright re-runs on every navigation including reload — a reload
+    // would re-seed 'Cool Trader' before this page's own scripts ever run,
+    // masking the persisted value rather than testing it (the same
+    // addInitScript-vs-reload trap wallet.js's kd_next_loser_id comment
+    // already documents). The direct localStorage read below is the
+    // reload-free way to confirm persistence.
+    expect(await getNicknameDirect(page)).toBe(DEFAULT_NICKNAME);
+  });
+
+  test('committing a whitespace-only nickname is rejected and resets to the default', async ({ page }) => {
+    await seedNickname(page, 'Cool Trader');
+    await gotoAccount(page);
+
+    await page.locator('[data-account="nickname-edit-btn"]').click();
+    const input = page.locator('[data-account="nickname-input"]');
+    await input.fill('   ');
+    await input.press('Enter');
+
+    await expect(page.locator('[data-account="nickname"]')).toHaveText(DEFAULT_NICKNAME);
+    expect(await getNicknameDirect(page)).toBe(DEFAULT_NICKNAME);
+  });
+});
+
+// Phase 3: exercises the site-wide nav repoint itself (scripts/audit.js's
+// no-stale-my-account-link check), not just the account page in isolation
+// — navigates a real site page, opens the mobile nav (the only place the
+// "My account" link exists in the captured markup — the hamburger button
+// is `md:hidden`, so a real user only sees it at a narrow viewport), and
+// clicks the actual link the way a player would.
+test.describe('site-wide "My account" nav link (my-account-page Phase 3)', () => {
+  test('clicking "My account" from the homepage nav lands on kd-account.html', async ({ page }) => {
+    await page.setViewportSize({ width: 480, height: 900 });
+    await page.goto('/keydrop/en/index.htm', { waitUntil: 'networkidle' });
+
+    await page.locator('.js-nav-btn').first().click();
+    await page.locator('a[href="/keydrop/kd-account.html"]').first().click();
+
+    await expect(page).toHaveURL(/kd-account\.html/);
+    await expect(page.locator('[data-account="nickname"]')).toBeVisible();
+  });
+
+  test('clicking "My account" from a case page nav lands on kd-account.html', async ({ page }) => {
+    await page.setViewportSize({ width: 480, height: 900 });
+    await page.goto('/keydrop/en/skins/category/bloodshot.html', { waitUntil: 'networkidle' });
+
+    await page.locator('.js-nav-btn').first().click();
+    await page.locator('a[href="/keydrop/kd-account.html"]').first().click();
+
+    await expect(page).toHaveURL(/kd-account\.html/);
+    await expect(page.locator('[data-account="nickname"]')).toBeVisible();
+  });
+});

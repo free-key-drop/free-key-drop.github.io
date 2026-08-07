@@ -104,6 +104,24 @@ check('login-page-rocket-loader-mangling', 'D1, owned by my-account-page', () =>
   };
 });
 
+// my-account-page Phase 3: the "My account" nav link used to point at
+// Login_page.html?p=my_winner (unconditional static "not logged in"
+// markup) — now repointed at /keydrop/kd-account.html everywhere. Scoped
+// to ALL_EN_PAGES, not just the 9 template pages the plan started from:
+// every one of the 101 case pages shares the same site-wide header and
+// carried the identical link, discovered only by grepping the whole tree.
+check('no-stale-my-account-link', 'my-account-page', () => {
+  const STALE_RE = /href="(?:\.\.\/)*Login_page\.html\?p=my_winner"/;
+  const bad = ALL_EN_PAGES.filter((f) => STALE_RE.test(fs.readFileSync(f, 'utf8'))).map(rel);
+  return {
+    pass: bad.length === 0,
+    summary: bad.length
+      ? `${bad.length} en/ page(s) still link "My account" to Login_page.html?p=my_winner`
+      : 'no en/ page links "My account" to Login_page.html?p=my_winner',
+    details: bad,
+  };
+});
+
 check('simulator-injected', null, () => {
   const missing = CASE_PAGES.filter(
     (f) => !fs.readFileSync(f, 'utf8').includes('/keydrop/simulator.js')
