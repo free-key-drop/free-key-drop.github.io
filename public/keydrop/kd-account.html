@@ -184,7 +184,7 @@
   .balance-pill .label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #9a9cb0; }
   .balance-pill .value { font-size: 15px; font-weight: 700; color: #f6c36f; }
   .balance-pill.gold .value { color: #ffffff; }
-  .balance-pill.gold .coin { width: 14px; height: 14px; border-radius: 50%; background: #f6c36f; display: inline-block; }
+  .balance-pill.gold .coin { width: 16px; height: 16px; object-fit: contain; display: inline-block; }
 
   /* ── Nav tabs (visual chrome, matches the real account page's tab bar —
      only "My account" and "Free Gold" go anywhere; the rest have no real
@@ -475,7 +475,7 @@
         </div>
         <div class="balance-pill gold">
           <span class="value" data-account="gold" data-sim-gold>0.00</span>
-          <span class="coin"></span>
+          <img class="coin" src="/keydrop/web/KD/static/images/gold-coin.png" alt="">
         </div>
       </div>
     </div>

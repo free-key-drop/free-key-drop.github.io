@@ -28,6 +28,8 @@ Every price and balance shown on `kd-account.html` reads in PLN (via the literal
 
 Verification: grep confirms zero remaining `$` price literals in `kd-account.html`; a browser check across the account page and at least one case page confirms the new icons render and the PLN suffix appears correctly formatted.
 
+**Deviation confirmed during Phase 2 manual verification:** the corner wallet's cash icon keeps the original `#dollars` SVG rather than switching to `freemoney.png`. Viewed at the actual ~20px rendered size, `freemoney.png` is a large dark reveal-card image (same family as `freegold.png`, built for the GOLD-item win art) with thin neon line-art — it renders as an illegible washed-out blob at icon size, not a usable small icon. No other small cash/coin/money icon exists anywhere in the archive (confirmed by listing every symbol id in `icons.svg` and every image filename under `static/images/`). The gold icon swap (`#star` → `gold-coin.png`) had no such problem — `gold-coin.png` is itself a small, tightly-cropped, high-contrast icon and renders cleanly at 20px — so it proceeded as planned.
+
 ## What We're NOT Doing
 
 - **Not changing the gold→PLN exchange rate or any numeric value.** This is a separate, already-scoped change (`gold-to-pln-rate`) about the conversion math. This plan only changes labels and icons around numbers that are already correct.
@@ -106,9 +108,9 @@ Replace the generic star/dollar SVG icons in the corner wallet widget (every pag
 
 **File**: `public/keydrop/simulator.js` (`swapHeaderToLoggedIn()`, ~line 2111-2138)
 
-**Intent**: Replace the `#star` icon used for the gold amount with the real gold-coin artwork already used in the daily-free-case win popup, and the `#dollars` icon used for the cash amount with the matching cash-stack artwork. Keep the numeric display (bare `.toFixed(2)`, no unit text) unchanged — this widget stays icon + number only.
+**Intent**: Replace the `#star` icon used for the gold amount with the real gold-coin artwork already used in the daily-free-case win popup. Keep the numeric display (bare `.toFixed(2)`, no unit text) unchanged — this widget stays icon + number only.
 
-**Contract**: Swap the `<svg><use xlink:href="...icons.svg#star">` element for an `<img src="/keydrop/web/KD/static/images/gold-coin.png">` sized to fit the existing icon slot, and the `<svg><use xlink:href="...icons.svg#dollars">` element for `<img src="/keydrop/web/KD/static/images/freemoney.png">`, sized to match. `refreshBalanceUI()` (`simulator.js:184-204`) is untouched — it only ever wrote to the number spans, not the icons.
+**Contract**: Swap the `<svg><use xlink:href="...icons.svg#star">` element for an `<img src="/keydrop/web/KD/static/images/gold-coin.png">` sized to fit the existing icon slot. The `#dollars` SVG for the cash amount is kept as-is (see the deviation note under "Desired End State" — the only candidate replacement asset is illegible at icon size). `refreshBalanceUI()` (`simulator.js:184-204`) is untouched — it only ever wrote to the number spans, not the icons.
 
 #### 2. Account page gold pill icon
 
@@ -168,11 +170,11 @@ Replace the generic star/dollar SVG icons in the corner wallet widget (every pag
 
 #### Automated
 
-- [ ] 2.1 `npm run verify` passes
-- [ ] 2.2 `gold-coin.png` reference count check passes
+- [x] 2.1 `npm run verify` passes — 135/135 browser specs + structural audit, clean after the cash-icon deviation
+- [x] 2.2 `gold-coin.png` reference count check passes — 5 refs in simulator.js, 1 in kd-account.html
 
 #### Manual
 
-- [ ] 2.3 Corner wallet icons render correctly on a case page
-- [ ] 2.4 Account page corner widget + own gold pill both show the coin icon
-- [ ] 2.5 Header fix confirmed site-wide on a third page type
+- [x] 2.3 Corner wallet icons render correctly on a case page — confirmed on `en/skins/category/ak-47.html`: gold-coin icon renders crisply next to gold amount; cash keeps the original crisp `$` SVG (see deviation note)
+- [x] 2.4 Account page corner widget + own gold pill both show the coin icon — confirmed on `kd-account.html`: header widget and the page's own gold balance pill both show `gold-coin.png`
+- [x] 2.5 Header fix confirmed site-wide on a third page type — confirmed on `en/Daily_free.html`, same shared-function fix applies with no per-page edit

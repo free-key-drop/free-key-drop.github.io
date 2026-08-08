@@ -2122,14 +2122,20 @@
     // Gold (daily-free-case, S-10 Phase 1) is appended as a second
     // icon+figure pair in the same element, reusing the exact construction
     // approach wallet-session-integrity (S-03) established for points —
-    // not a separate host, not a separate mechanism. `star` stands in for
-    // a coin glyph since the archive's icon sprite has no literal coin
-    // symbol (confirmed by grepping icons.svg's symbol ids), keeping it
-    // visually distinct from points' `dollars` icon.
+    // not a separate host, not a separate mechanism. The gold icon uses
+    // the game's real artwork (currency-display-consistency, Phase 2) —
+    // the same gold-coin.png shown in the daily-free-case win popup —
+    // instead of the generic `star` sprite glyph previously used as a
+    // stand-in. Points keeps the original `dollars` sprite glyph: the only
+    // other candidate asset, freemoney.png, is a large dark reveal-card
+    // image (designed for the GOLD-item win art, same family as
+    // freegold.png), not a small icon — at this 20px slot it renders as an
+    // illegible washed-out blob, confirmed visually, so it was rejected in
+    // favor of keeping the crisp existing SVG.
     div.innerHTML =
       '<svg class="flex-shrink-0 w-5 h-5 mr-2 fill-current"><use xlink:href="/keydrop/web/KD/static/icons.svg#dollars"></use></svg>' +
       '<span data-sim-bal>' + getBalance().toFixed(2) + '</span>' +
-      '<svg class="flex-shrink-0 w-5 h-5 mr-2 ml-4 fill-current"><use xlink:href="/keydrop/web/KD/static/icons.svg#star"></use></svg>' +
+      '<img class="flex-shrink-0 w-5 h-5 mr-2 ml-4" src="/keydrop/web/KD/static/images/gold-coin.png" alt="">' +
       '<span data-sim-gold>' + getGold().toFixed(2) + '</span>' +
       '<a href="/keydrop/kd-account.html" title="My account" aria-label="My account" class="flex items-center justify-center flex-shrink-0 w-8 h-8 ml-4 transition rounded-full hover:bg-white hover:bg-opacity-10">' +
       '<svg class="flex-shrink-0 w-5 h-5 fill-current"><use xlink:href="/keydrop/web/KD/static/icons.svg#user2"></use></svg>' +
