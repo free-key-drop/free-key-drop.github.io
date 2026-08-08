@@ -1,7 +1,7 @@
 ---
 change_id: currency-display-consistency
 title: Unify currency display to PLN across inventory, balance, and post-open results
-status: implementing
+status: implemented
 created: 2026-08-08
 updated: 2026-08-08
 archived_at: null

@@ -170,11 +170,11 @@ Replace the generic star/dollar SVG icons in the corner wallet widget (every pag
 
 #### Automated
 
-- [x] 2.1 `npm run verify` passes — 135/135 browser specs + structural audit, clean after the cash-icon deviation
-- [x] 2.2 `gold-coin.png` reference count check passes — 5 refs in simulator.js, 1 in kd-account.html
+- [x] 2.1 `npm run verify` passes — 135/135 browser specs + structural audit, clean after the cash-icon deviation — 4891405
+- [x] 2.2 `gold-coin.png` reference count check passes — 5 refs in simulator.js, 1 in kd-account.html — 4891405
 
 #### Manual
 
-- [x] 2.3 Corner wallet icons render correctly on a case page — confirmed on `en/skins/category/ak-47.html`: gold-coin icon renders crisply next to gold amount; cash keeps the original crisp `$` SVG (see deviation note)
-- [x] 2.4 Account page corner widget + own gold pill both show the coin icon — confirmed on `kd-account.html`: header widget and the page's own gold balance pill both show `gold-coin.png`
-- [x] 2.5 Header fix confirmed site-wide on a third page type — confirmed on `en/Daily_free.html`, same shared-function fix applies with no per-page edit
+- [x] 2.3 Corner wallet icons render correctly on a case page — confirmed on `en/skins/category/ak-47.html`: gold-coin icon renders crisply next to gold amount; cash keeps the original crisp `$` SVG (see deviation note) — 4891405
+- [x] 2.4 Account page corner widget + own gold pill both show the coin icon — confirmed on `kd-account.html`: header widget and the page's own gold balance pill both show `gold-coin.png` — 4891405
+- [x] 2.5 Header fix confirmed site-wide on a third page type — confirmed on `en/Daily_free.html`, same shared-function fix applies with no per-page edit — 4891405
