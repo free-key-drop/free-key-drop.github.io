@@ -128,13 +128,13 @@ Fix `handleOpen()` to check and deduct gold (not points) when a case's `priceFro
 
 #### Automated
 
-- [x] 1.1 `npm run verify` passes
+- [x] 1.1 `npm run verify` passes — 6e5ad66
 
 #### Manual
 
-- [x] 1.2 Low gold balance still shows correct disabled "Add funds" state on `ruby.html`
-- [x] 1.3 Gold balance above price enables the Open button on `ruby.html` (the actual bug fix)
-- [x] 1.4 Same enabled-button check confirmed on `wild.html` (game-key type)
+- [x] 1.2 Low gold balance still shows correct disabled "Add funds" state on `ruby.html` — 6e5ad66
+- [x] 1.3 Gold balance above price enables the Open button on `ruby.html` (the actual bug fix) — 6e5ad66
+- [x] 1.4 Same enabled-button check confirmed on `wild.html` (game-key type) — 6e5ad66
 
 ### Phase 2: Charge the correct currency, and keep admin stats honest
 
