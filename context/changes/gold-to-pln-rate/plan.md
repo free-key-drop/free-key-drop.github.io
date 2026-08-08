@@ -140,12 +140,12 @@ Fix `handleOpen()` to check and deduct gold (not points) when a case's `priceFro
 
 #### Automated
 
-- [x] 2.1 `npm run verify` passes
-- [x] 2.2 `priceFrom` branch present in `simulator.js`
+- [x] 2.1 `npm run verify` passes — 03dbf2c
+- [x] 2.2 `priceFrom` branch present in `simulator.js` — 03dbf2c
 
 #### Manual
 
-- [x] 2.3 Opening `ruby.html` deducts gold exactly, leaves points unchanged, item lands in sellable inventory
-- [x] 2.4 Insufficient gold refuses the open with no state change
-- [x] 2.5 Same deduction check confirmed on `wild.html` (game-key type)
-- [x] 2.6 Admin panel Total Spent / Net Profit unaffected by gold-priced opens, still correct for points-priced opens
+- [x] 2.3 Opening `ruby.html` deducts gold exactly, leaves points unchanged, item lands in sellable inventory — 03dbf2c
+- [x] 2.4 Insufficient gold refuses the open with no state change — 03dbf2c
+- [x] 2.5 Same deduction check confirmed on `wild.html` (game-key type) — 03dbf2c
+- [x] 2.6 Admin panel Total Spent / Net Profit unaffected by gold-priced opens, still correct for points-priced opens — 03dbf2c

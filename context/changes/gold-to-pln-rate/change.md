@@ -1,7 +1,7 @@
 ---
 change_id: gold-to-pln-rate
 title: Fix the 15 gold-priced cases, permanently stuck unopenable, and give gold a real PLN-equivalent worth
-status: implementing
+status: implemented
 created: 2026-08-08
 updated: 2026-08-08
 archived_at: null
