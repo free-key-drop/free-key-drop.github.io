@@ -1179,7 +1179,12 @@
     // `coin` carries gold (daily-free-case, S-10 Phase 1) — the field
     // already existed as a vestigial `0` in the real payload shape; it now
     // reflects the actual gold balance rather than a hardcoded literal.
-    return { status: 200, body: { pkt: bal, price: bal, PLN: bal, currency: 'PLN', coin: getGold() } };
+    // `gold` is additive: the case-opening bundle's own client code reads
+    // `balance[case.priceFrom]` — i.e. `balance['gold']` — for the 15
+    // gold-priced cases, and only ever saw `coin`, so the affordability
+    // check always failed regardless of actual balance (gold-to-pln-rate,
+    // Phase 1). `coin` stays for whatever already depends on it.
+    return { status: 200, body: { pkt: bal, price: bal, PLN: bal, currency: 'PLN', coin: getGold(), gold: getGold() } };
   }
 
   function handleOpen(rawBody) {
