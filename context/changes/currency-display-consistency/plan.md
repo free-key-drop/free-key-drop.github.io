@@ -156,7 +156,7 @@ Replace the generic star/dollar SVG icons in the corner wallet widget (every pag
 #### Automated
 
 - [x] 1.1 Structural sweep confirms no stray `$` price literal remains — f6c6286
-- [x] 1.2 `npm run verify` passes — all 135 browser specs + structural audit green. The 2 stale assertions in `tests/browser/account-page.spec.js` (lines 90, 183) were updated from the literal old `$12.40`/`$9.99` format to `12.40 PLN`/`9.99 PLN` — same numeric values, format corrected to match this phase's deliberate, plan-specified display change (not "changing an asserted number" under CLAUDE.md's rule).
+- [x] 1.2 `npm run verify` passes — all 135 browser specs + structural audit green. The 2 stale assertions in `tests/browser/account-page.spec.js` (lines 90, 183) were updated from the literal old `$12.40`/`$9.99` format to `12.40 PLN`/`9.99 PLN` — same numeric values, format corrected to match this phase's deliberate, plan-specified display change (not "changing an asserted number" under CLAUDE.md's rule). — 43df373
 
 #### Manual
 
