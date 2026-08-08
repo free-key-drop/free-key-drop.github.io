@@ -1526,11 +1526,19 @@
     computeUpgradeChance: computeUpgradeChance
   };
 
+  // `id: String(...)` (post-open-upgrader-prompt): the real upgrader
+  // bundle's selectSkinFromQueryString entry action matches its `?item=`
+  // query value — always a string, per URLSearchParams.get() — against
+  // this array's `id` with a strict `===`. Every other loser_id comparison
+  // in this file already coerces both sides to String(...) first
+  // (handleSell, handleUpgrade, handleScCreateOrder above); this was the
+  // one spot still emitting a bare Number, which silently defeated that
+  // match regardless of how correct the navigating URL was.
   function handleUpgraderUserSkins() {
     var elements = getInventory().filter(function (r) { return r.sellable; }).map(function (r) {
       var localUrl = localImageUrl(r.image);
       var entry = {
-        id: r.loser_id,
+        id: String(r.loser_id),
         title: r.title,
         subtitle: '',
         itemImg: localUrl,
@@ -2198,6 +2206,54 @@
     }, true);
   }
 
+  // ── Post-open upgrade links (post-open-upgrader-prompt) ──────────────────
+  // Two broken anchor navigations shown after winning a skin: the shared
+  // case bundle's own "Upgrade all" button (a literal, root-absolute
+  // href="/skins/Upgrader" that only ever resolved via the live server's
+  // routing) and each of the 87 skins pages' own inline per-item win-modal
+  // link (href pointed at the dead https://key-drop.com/en/ host, carrying
+  // a real ?item=<id> the real upgrader bundle already knows how to
+  // pre-select against — see selectSkinFromQueryString in
+  // upgrader.<hash>.bundle.js). Neither is a fetch/XHR/$.ajaxPrefilter
+  // call, so neither is visible to any of this file's other interception
+  // surfaces — this is a delegated click handler, the same shape
+  // wireLoserOpenButton() above uses for a different dead-link class.
+  //
+  // Matched on the clicked anchor's *resolved* `.href` (the DOM property,
+  // which the browser auto-resolves relative to the page's own location) —
+  // never getAttribute('href') or a class selector, since the bundle-
+  // rendered button's classes are generic Tailwind utilities with no
+  // unique identifier (research.md). The header's own working "UPGRADER"
+  // nav link (href="../skins/Upgrader.html") resolves to a local path
+  // ending in "Upgrader.html", which neither match condition below can
+  // ever match — (a) requires the dead key-drop.com/.io host, (b) requires
+  // an exact, extension-less "/skins/Upgrader" pathname on this origin —
+  // so the header link is excluded by construction, not by a special case.
+  function wireUpgradeLinks() {
+    document.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest && ev.target.closest('a');
+      if (!a || !a.href) return;
+      var url;
+      try { url = new URL(a.href); } catch (e) { return; }
+
+      // (a) the per-item win-modal link: dead host, path containing
+      // /skins/Upgrader (the page's own locale prefix, e.g. /en/, sits
+      // between the host and that segment, hence indexOf rather than an
+      // exact match).
+      var deadHostMatch = (url.hostname === 'key-drop.com' || url.hostname === 'key-drop.io') &&
+        url.pathname.indexOf('/skins/Upgrader') !== -1;
+      // (b) the generic "Upgrade all" button: root-absolute, resolves
+      // against this page's own origin, no locale prefix, no extension.
+      var rootAbsoluteMatch = url.hostname === location.hostname && url.pathname === '/skins/Upgrader';
+      if (!deadHostMatch && !rootAbsoluteMatch) return;
+
+      ev.preventDefault();
+      var item = url.searchParams.get('item');
+      var target = '/keydrop/en/skins/Upgrader.html' + (item !== null ? '?item=' + item : '');
+      window.location.href = target;
+    }, true);
+  }
+
   // The case bundle exposes its XState interpreter globally (see the
   // useEffect that sets window.__caseService) purely as a side effect of
   // its own devtools wiring — not a documented API — but it's the only way
@@ -2236,6 +2292,7 @@
     swapHeaderToLoggedIn();
     neutralizeCaptchaGate();
     wireLoserOpenButton();
+    wireUpgradeLinks();
     refreshBalanceUI();
     patchAllImages(); // sweep any imgs the observer missed
     patchAllStyles(); // sweep any style="--bg: url(...)" the observer missed
