@@ -67,18 +67,38 @@ async function forceRandom(page, value) {
 // what lets the win/loss tests below construct a known, deterministic
 // upgrade chance.
 async function seedStakedItemWithHistory(page, loserId, price) {
-  await seedInventory(page, [
-    { loser_id: loserId, id: loserId, title: 'Stake Skin', image: '', color: 'red', price, sellable: true },
-  ]);
-  await page.evaluate(
-    ({ loserId, price }) => {
-      var w = window.__simWallet;
-      var awarded = { loser_id: loserId, id: loserId, fullTitle: 'Stake Skin', color: 'red', price: price };
-      var rec = w.buildHistoryRecord(awarded, { title: 'Test Case', price: 0 }, 'test-stake-' + loserId, 'points');
-      w.appendHistoryRecord(rec);
-    },
-    { loserId, price }
+  await seedStakedItemsWithHistory(page, [{ loserId, price }]);
+}
+
+// Seeds every item in one seedInventory call — seedInventory's underlying
+// page.addInitScript fully replaces kd_inventory on each navigation rather
+// than merging, so two separate seedStakedItemWithHistory calls silently
+// clobber each other (only the last-registered init script's write
+// survives a reload), leaving an earlier-staked item absent from inventory
+// and the whole upgrade request refused with reason 'unknownSkin'. Batching
+// the inventory write here is what lets a multi-item stake test actually
+// stake more than one item.
+async function seedStakedItemsWithHistory(page, items) {
+  await seedInventory(
+    page,
+    items.map(({ loserId, price }) => ({
+      loser_id: loserId,
+      id: loserId,
+      title: 'Stake Skin',
+      image: '',
+      color: 'red',
+      price,
+      sellable: true,
+    }))
   );
+  await page.evaluate((items) => {
+    var w = window.__simWallet;
+    items.forEach(function (item) {
+      var awarded = { loser_id: item.loserId, id: item.loserId, fullTitle: 'Stake Skin', color: 'red', price: item.price };
+      var rec = w.buildHistoryRecord(awarded, { title: 'Test Case', price: 0 }, 'test-stake-' + item.loserId, 'points');
+      w.appendHistoryRecord(rec);
+    });
+  }, items);
 }
 
 test.describe('history disposition: sell marks sold, never removes the entry', () => {
@@ -224,8 +244,10 @@ test.describe('history disposition: upgrader stakes and wins', () => {
     await page.goto(UPGRADER_PATH, { waitUntil: 'networkidle' });
     const target = await cheapestTarget(page);
     const halfEach = target.price / 4; // two stakes summing to target.price/2 — same 45% chance
-    await seedStakedItemWithHistory(page, 6003, halfEach);
-    await seedStakedItemWithHistory(page, 6004, halfEach);
+    await seedStakedItemsWithHistory(page, [
+      { loserId: 6003, price: halfEach },
+      { loserId: 6004, price: halfEach },
+    ]);
     await page.reload({ waitUntil: 'networkidle' });
     await forceRandom(page, 0.999999); // guaranteed loss — simplest case to prove both get marked
 
