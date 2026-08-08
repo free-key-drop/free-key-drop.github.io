@@ -471,7 +471,7 @@
       <div class="balances-row">
         <div class="balance-pill">
           <span class="label">YOUR BALANCE:</span>
-          <span class="value" data-account="balance" data-sim-bal>0.00</span>
+          <span class="value" data-account="balance" data-sim-bal>0.00</span> PLN
         </div>
         <div class="balance-pill gold">
           <span class="value" data-account="gold" data-sim-gold>0.00</span>
@@ -495,7 +495,7 @@
       <button type="button" class="sell-all-btn" data-inv="sell-all-btn"><span class="cash">$$$</span> SELL ALL</button>
     </div>
     <h2>YOUR ITEMS</h2>
-    <div class="total-hint">Total held value <strong>$<span data-inv="total">0.00</span></strong></div>
+    <div class="total-hint">Total held value <strong><span data-inv="total">0.00</span> PLN</strong></div>
   </div>
 
   <div data-inv="empty">You haven't won anything yet. Open a case to get started.</div>
@@ -626,7 +626,7 @@
     priceRow.className = 'item-card__price-row';
     var price = document.createElement('span');
     price.className = 'item-card__price';
-    price.textContent = '$' + (parseFloat(displayItem.price) || 0).toFixed(2);
+    price.textContent = (parseFloat(displayItem.price) || 0).toFixed(2) + ' PLN';
     priceRow.appendChild(price);
     card.appendChild(priceRow);
 
@@ -669,7 +669,7 @@
     } else if (status.state === 'sold') {
       var soldTag = document.createElement('span');
       soldTag.className = 'item-card__tag item-card__tag--sold';
-      soldTag.textContent = 'SOLD — $' + (parseFloat(status.credited) || 0).toFixed(2);
+      soldTag.textContent = 'SOLD — ' + (parseFloat(status.credited) || 0).toFixed(2) + ' PLN';
       footer.appendChild(soldTag);
     } else if (status.state === 'staked') {
       var stakedTag = document.createElement('span');
