@@ -632,6 +632,14 @@
             cover: localImageUrl(item.cover),
             icon:  localImageUrl(item.icon),
             photo: localImageUrl(item.photo),
+            // The compiled bundle's winner-spotlight card and win-results
+            // panel read `data.winPercent` / `f[t].winPercent` — a field the
+            // archive never captures (items only ever carry `pfPercent`),
+            // which renders as "Chance NaN%" on every case once a spin
+            // resolves. Confirmed live: an item's own `pfPercent` already
+            // equals its single `pf[]` variant's `odds`, so this is a
+            // straight mirror, not an aggregation.
+            winPercent: item.pfPercent,
           });
           // A single image URL can be shared by multiple catalogue items
           // (e.g. several wear conditions of the same skin); last writer
