@@ -94,11 +94,11 @@ None.
 
 #### Automated
 
-- [x] 1.1 `npm run verify:audit` passes
-- [x] 1.2 Skins-page test: profile link click lands on `/keydrop/kd-account.html`
-- [x] 1.3 Game-key-page test: profile link click lands on `/keydrop/kd-account.html`
-- [x] 1.4 `npm run verify` (full suite) passes end to end
+- [x] 1.1 `npm run verify:audit` passes — 0c57b12
+- [x] 1.2 Skins-page test: profile link click lands on `/keydrop/kd-account.html` — 0c57b12
+- [x] 1.3 Game-key-page test: profile link click lands on `/keydrop/kd-account.html` — 0c57b12
+- [x] 1.4 `npm run verify` (full suite) passes end to end — 0c57b12
 
 #### Manual
 
-- [x] 1.5 Real case open, "profile" click lands on My Account instead of hard-erroring
+- [x] 1.5 Real case open, "profile" click lands on My Account instead of hard-erroring — 0c57b12
