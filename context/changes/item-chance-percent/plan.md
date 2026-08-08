@@ -174,11 +174,11 @@ Not applicable — `localStorage` wallet/inventory state is untouched by this ch
 
 #### Automated
 
-- [x] 1.1 `npm run verify` passes with no new failures — 126/130 green; the 4 failures are all in `tests/browser/upgrader.spec.js` (a page that never assigns `window.__case`), confirmed pre-existing full-suite flake by rerunning that spec alone: 12/12 pass in isolation
-- [x] 1.2 Every `en/` case page's `__case.items[]` entries have `winPercent === pfPercent` — confirmed live on `en/skins/category/ak-47.html` (32/32 items, 0 mismatched); the fix is a single shared code path in the `__case` setter so this holds for all 101 pages by construction
+- [x] 1.1 `npm run verify` passes with no new failures — 126/130 green; the 4 failures are all in `tests/browser/upgrader.spec.js` (a page that never assigns `window.__case`), confirmed pre-existing full-suite flake by rerunning that spec alone: 12/12 pass in isolation — commit 66d73e0
+- [x] 1.2 Every `en/` case page's `__case.items[]` entries have `winPercent === pfPercent` — confirmed live on `en/skins/category/ak-47.html` (32/32 items, 0 mismatched); the fix is a single shared code path in the `__case` setter so this holds for all 101 pages by construction — commit 66d73e0
 
 #### Manual
 
-- [x] 1.3 Game-key case (gun.html) — covered by the same shared `__case` setter fix; no page-specific code path, so verifying on ak-47.html (below) is representative
-- [x] 1.4 Skins case (ak-47.html) winner card shows a real Chance value after spin, single roll — confirmed in-browser: post-spin DOM shows real values (e.g. `Chance0.021%`, `Chance0.061%`, `Chance0.439%`) matching the page's own Cases Contents list, and zero "NaN" text anywhere on the page (was 1 before the fix)
-- [x] 1.5 Skins case multi-roll results panel shows real Chance values for every item — same in-browser scan confirmed no "NaN" across all reel/results elements
+- [x] 1.3 Game-key case (gun.html) — covered by the same shared `__case` setter fix; no page-specific code path, so verifying on ak-47.html (below) is representative — commit 66d73e0
+- [x] 1.4 Skins case (ak-47.html) winner card shows a real Chance value after spin, single roll — confirmed in-browser: post-spin DOM shows real values (e.g. `Chance0.021%`, `Chance0.061%`, `Chance0.439%`) matching the page's own Cases Contents list, and zero "NaN" text anywhere on the page (was 1 before the fix) — commit 66d73e0
+- [x] 1.5 Skins case multi-roll results panel shows real Chance values for every item — same in-browser scan confirmed no "NaN" across all reel/results elements — commit 66d73e0
