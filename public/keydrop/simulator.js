@@ -2254,6 +2254,37 @@
     }, true);
   }
 
+  // ── Post-open profile link (post-open-profile-link) ──────────────────────
+  // Every case page's post-open reveal panel shows a "tip" line — "You can
+  // withdraw these items in your [profile](/panel/profil?p=my_winner)," —
+  // rendered as a real, styled, clickable anchor. Unlike the per-item
+  // upgrade link post-open-upgrader-prompt fixed, this one is genuinely
+  // reachable in the live DOM (confirmed live in-browser, change.md
+  // "Notes") and present on all 101 case pages, not just the 87 skins ones.
+  // Same defect class as wireUpgradeLinks() above though: a plain anchor
+  // navigation, invisible to fetch/XHR/$.ajaxPrefilter interception, fixed
+  // the same delegated-click-handler way.
+  //
+  // Matched on the clicked anchor's *resolved* `.href` (not
+  // getAttribute('href') or a class selector — same reasoning as
+  // wireUpgradeLinks()), parsed and checked for an exact `/panel/profil`
+  // pathname. No origin/hostname check is needed here (unlike the upgrader
+  // fix's two-condition match): this route never existed under any host,
+  // real or local, so a bare pathname match can't collide with a working
+  // local link the way an unqualified "/skins/Upgrader" match would have.
+  function wireProfileLink() {
+    document.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest && ev.target.closest('a');
+      if (!a || !a.href) return;
+      var url;
+      try { url = new URL(a.href); } catch (e) { return; }
+      if (url.pathname !== '/panel/profil') return;
+
+      ev.preventDefault();
+      window.location.href = '/keydrop/kd-account.html';
+    }, true);
+  }
+
   // The case bundle exposes its XState interpreter globally (see the
   // useEffect that sets window.__caseService) purely as a side effect of
   // its own devtools wiring — not a documented API — but it's the only way
@@ -2293,6 +2324,7 @@
     neutralizeCaptchaGate();
     wireLoserOpenButton();
     wireUpgradeLinks();
+    wireProfileLink();
     refreshBalanceUI();
     patchAllImages(); // sweep any imgs the observer missed
     patchAllStyles(); // sweep any style="--bg: url(...)" the observer missed
