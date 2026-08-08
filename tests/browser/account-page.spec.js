@@ -87,7 +87,7 @@ test.describe('account page item grid (my-account-page Phase 2 / account-history
     await expect(page.locator('[data-inv-item]')).toHaveCount(1); // persists, not removed
     await expect(page.locator('[data-loser-id="1000"] [data-inv="sell-btn"]')).toHaveCount(0);
     await expect(page.locator('[data-loser-id="1000"]')).toContainText('SOLD');
-    await expect(page.locator('[data-loser-id="1000"]')).toContainText('$12.40');
+    await expect(page.locator('[data-loser-id="1000"]')).toContainText('12.40 PLN');
     expect(await getBalance(page)).toBe(expectedBalance(100 + 12.4));
     expect(await getInventory(page)).toHaveLength(0); // actually sold — no longer held
   });
@@ -180,7 +180,7 @@ test.describe('account page item grid (my-account-page Phase 2 / account-history
     await gotoAccount(page);
 
     await expect(page.locator('[data-loser-id="4000"]')).toContainText('SOLD');
-    await expect(page.locator('[data-loser-id="4000"]')).toContainText('$9.99');
+    await expect(page.locator('[data-loser-id="4000"]')).toContainText('9.99 PLN');
     await expect(page.locator('[data-loser-id="4000"] [data-inv="sell-btn"]')).toHaveCount(0);
   });
 
