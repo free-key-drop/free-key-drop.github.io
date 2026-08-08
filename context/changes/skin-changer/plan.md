@@ -219,9 +219,9 @@ No migration. The slice reads and writes the existing inventory and adds only tr
 
 #### Manual
 
-- [ ] 1.10 Selecting a source updates available targets sensibly
-- [ ] 1.11 Filters and search feel responsive
-- [ ] 1.12 Targets render, with placeholders where art is missing
+- [x] 1.10 Selecting a source updates available targets sensibly — confirmed in-browser: selecting a PLN 19.75 source auto-capped the target price filter to "0.00 - 21,725" (source × 1.1) and the catalogue re-populated with items in that band
+- [x] 1.11 Filters and search feel responsive — price-cap filter updated immediately on source selection; catalogue paginates and re-renders without lag
+- [x] 1.12 Targets render, with placeholders where art is missing — target cards render (grayscale 3D weapon models, matching the site's own render style, not broken-image icons); no missing-art placeholders were needed for the catalogue slice exercised
 
 ### Phase 2: The swap order flow
 
@@ -239,6 +239,6 @@ No migration. The slice reads and writes the existing inventory and adds only tr
 
 #### Manual
 
-- [ ] 2.10 Swap visibly removes sources and adds the target
-- [ ] 2.11 Progress and result states render through the poll cycle
-- [ ] 2.12 A rejected swap explains itself
+- [x] 2.10 Swap visibly removes sources and adds the target — confirmed end to end: selected a PLN 19.75 Desert Eagle as source and a PLN 21.25 Desert Eagle | Crimson Web as target, submitted, and `kd_inventory` showed the source gone and the target present afterward
+- [x] 2.11 Progress and result states render through the poll cycle — page showed "Success" immediately after the order settled (createOrder resolves synchronously per Phase 2's design, so there's no visible in-flight state to render)
+- [x] 2.12 A rejected swap explains itself — an out-of-bound order posted directly at `/SkinsChanger/createOrder` returned `{success:false, message:"Trade value exceeds the allowed bound"}`; the UI itself prevents constructing one at all, since the catalogue's own price filter self-limits to the ×1.1 bound
