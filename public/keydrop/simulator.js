@@ -2114,7 +2114,10 @@
       '<svg class="flex-shrink-0 w-5 h-5 mr-2 fill-current"><use xlink:href="/keydrop/web/KD/static/icons.svg#dollars"></use></svg>' +
       '<span data-sim-bal>' + getBalance().toFixed(2) + '</span>' +
       '<svg class="flex-shrink-0 w-5 h-5 mr-2 ml-4 fill-current"><use xlink:href="/keydrop/web/KD/static/icons.svg#star"></use></svg>' +
-      '<span data-sim-gold>' + getGold().toFixed(2) + '</span>';
+      '<span data-sim-gold>' + getGold().toFixed(2) + '</span>' +
+      '<a href="/keydrop/kd-account.html" title="My account" aria-label="My account" class="flex items-center justify-center flex-shrink-0 w-8 h-8 ml-4 transition rounded-full hover:bg-white hover:bg-opacity-10">' +
+      '<svg class="flex-shrink-0 w-5 h-5 fill-current"><use xlink:href="/keydrop/web/KD/static/icons.svg#user2"></use></svg>' +
+      '</a>';
     host.appendChild(div);
   }
 
