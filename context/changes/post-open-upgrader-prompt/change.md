@@ -1,7 +1,7 @@
 ---
 change_id: post-open-upgrader-prompt
 title: Fix the post-case-open upgrader prompt, which currently doesn't work
-status: implementing
+status: implemented
 created: 2026-08-08
 updated: 2026-08-08
 archived_at: null

@@ -113,13 +113,13 @@ None — no persistent state changes, purely navigation and one server-response 
 
 #### Automated
 
-- [x] 1.1 `npm run verify:audit` passes
-- [x] 1.2 Per-item link test: correct navigation + item genuinely pre-staked in the upgrader
-- [x] 1.3 "Upgrade all" test: correct navigation, no item param
-- [x] 1.4 Header "UPGRADER" nav link regression test passes unchanged
-- [x] 1.5 `npm run verify` (full suite) passes end to end
+- [x] 1.1 `npm run verify:audit` passes — ca78a58
+- [x] 1.2 Per-item link test: correct navigation + item genuinely pre-staked in the upgrader — ca78a58
+- [x] 1.3 "Upgrade all" test: correct navigation, no item param — ca78a58
+- [x] 1.4 Header "UPGRADER" nav link regression test passes unchanged — ca78a58
+- [x] 1.5 `npm run verify` (full suite) passes end to end — ca78a58
 
 #### Manual
 
-- [x] 1.6 "Upgrade all" click lands on the real local upgrader
-- [x] 1.7 Per-item upgrade click lands on the upgrader with that item visibly pre-staked
+- [x] 1.6 "Upgrade all" click lands on the real local upgrader — ca78a58
+- [x] 1.7 Per-item upgrade click lands on the upgrader with that item visibly pre-staked — ca78a58
