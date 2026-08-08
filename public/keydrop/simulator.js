@@ -1194,6 +1194,13 @@
     var caseData = window.__case || {};
     var items = caseData.items || [];
     var price = parseFloat(caseData.price) || 0;
+    // 15 real case pages declare priceFrom: 'gold' in their own __case data
+    // (ruby, wild, etc. — see gold-to-pln-rate/plan.md Phase 2); everything
+    // else is priced in points/PLN as before. This single flag drives the
+    // affordability check, the per-roll deduction, and the history tag
+    // below, so gold-priced opens spend gold and points-priced opens spend
+    // points, never the other currency.
+    var currency = caseData.priceFrom === 'gold' ? 'gold' : 'points';
 
     // FR-005 affordability gate: refuse the whole opening atomically,
     // before any draw or balance write, if the total cost exceeds the
@@ -1218,7 +1225,7 @@
     // 0.30000000000000004) can otherwise refuse a purchase whose true
     // cost exactly equals the balance.
     var totalCost = Math.round(price * count * 100) / 100;
-    if (totalCost > getBalance()) {
+    if (totalCost > (currency === 'gold' ? getGold() : getBalance())) {
       return { status: 200, body: { status: true, data: [], refused: true } };
     }
 
@@ -1244,13 +1251,16 @@
       }
       wonItems.push(awarded);
       appendInventoryRecord(buildInventoryRecord(awarded, caseData));
-      // Every case page this handler serves (game-key and skins) prices
-      // its opens in points/PLN, so 'points' is hardcoded here rather than
-      // threaded through as a parameter — 'gold' only enters via
-      // daily-free-case's own future handler (window.__simWallet.
-      // appendHistoryRecord above), which never routes through handleOpen.
-      appendHistoryRecord(buildHistoryRecord(awarded, caseData, actionId, 'points'));
-      setBalance(getBalance() - price);
+      // 15 case pages price their opens in gold, not points/PLN (see
+      // `currency` above, gold-to-pln-rate Phase 2) — the history tag and
+      // the deduction below both follow that same flag, so a gold-priced
+      // open is recorded and paid for as gold, never points.
+      appendHistoryRecord(buildHistoryRecord(awarded, caseData, actionId, currency));
+      if (currency === 'gold') {
+        setGold(getGold() - price);
+      } else {
+        setBalance(getBalance() - price);
+      }
     }
     return { status: 200, body: { status: true, data: wonItems } };
   }

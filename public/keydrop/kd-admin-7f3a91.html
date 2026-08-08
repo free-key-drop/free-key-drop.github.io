@@ -196,11 +196,14 @@
   }
 
   // Single pass over the flat log (plan.md Performance Considerations: one
-  // pass, not a repeated full scan per figure). `actionSpent` dedupes case
-  // price per multi-roll opening — a 5-roll open must contribute its case
-  // price to totalSpent exactly once, not five times (plan 2.1).
+  // pass, not a repeated full scan per figure). `actionSpent`/`actionSpentGold`
+  // dedupe case price per multi-roll opening — a 5-roll open must contribute
+  // its case price to totalSpent (or totalSpentGold) exactly once, not five
+  // times (plan 2.1), and must land in exactly one of the two buckets per
+  // the entry's own currency (gold-to-pln-rate plan.md Phase 2 #2).
   function computeStats(history) {
     var actionSpent = Object.create(null);
+    var actionSpentGold = Object.create(null);
     var totalWonPoints = 0;
     var totalWonGold = 0;
     var bestDrop = null;
@@ -212,7 +215,15 @@
 
     for (var i = 0; i < history.length; i++) {
       var e = history[i] || {};
-      if (!(e.actionId in actionSpent)) actionSpent[e.actionId] = parseFloat(e.casePrice) || 0;
+      // Same currency guard as the won-side total below: a gold-priced
+      // open's casePrice must never fold into totalSpent (a PLN stat) —
+      // it goes into actionSpentGold instead, deduped by actionId exactly
+      // like the points side.
+      if (e.currency === 'gold') {
+        if (!(e.actionId in actionSpentGold)) actionSpentGold[e.actionId] = parseFloat(e.casePrice) || 0;
+      } else {
+        if (!(e.actionId in actionSpent)) actionSpent[e.actionId] = parseFloat(e.casePrice) || 0;
+      }
 
       // Currency branch — real, not a promise in a comment (plan.md "the
       // mistake is invisible in a table of plain numbers"). Gold never
@@ -246,6 +257,14 @@
       if (Object.prototype.hasOwnProperty.call(actionSpent, aid)) totalSpent += actionSpent[aid];
     }
     totalSpent = round2(totalSpent);
+    var totalSpentGold = 0;
+    for (var gaid in actionSpentGold) {
+      if (Object.prototype.hasOwnProperty.call(actionSpentGold, gaid)) totalSpentGold += actionSpentGold[gaid];
+    }
+    // Tracked but not folded into totalSpent/netProfit (gold-to-pln-rate
+    // plan.md Phase 2 #2) — kept honest and available rather than silently
+    // dropped, mirroring totalGold's role on the won side.
+    totalSpentGold = round2(totalSpentGold);
     var totalWon = round2(totalWonPoints);
     // Rounded once, at the end, off the already-rounded totals above — not
     // accumulated with per-entry rounding (plan.md: "no rounding drift").
@@ -274,6 +293,7 @@
       totalWon: totalWon,
       netProfit: netProfit,
       totalGold: totalGold,
+      totalSpentGold: totalSpentGold,
       bestDrop: bestDrop,
       perCase: perCase,
       rarityRows: rarityRows,
