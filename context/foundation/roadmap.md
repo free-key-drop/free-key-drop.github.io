@@ -60,8 +60,8 @@ The archive already contains everything needed. The work is not to build a case 
 | S-08 | `upgrader`                 | stake owned skins on an upgrade and win or lose them              | S-07             | FR-017, FR-018, FR-019                         | implemented  |
 | S-09 | `livedrop-ticker`          | see a live-drop ticker with plausible local drops                 | F-01             | FR-021                                         | implemented  |
 | S-10 | `daily-free-case`          | open the daily free case and receive gold                         | S-03             | FR-020, FR-022                                 | implemented  |
-| S-11 | `gold-area`                | use the gold area page without dead calls                         | S-10             | FR-023                                         | planned  |
-| S-12 | `skin-changer`             | use the skin changer against a simulated API                      | S-07             | FR-024                                         | planned  |
+| S-11 | `gold-area`                | use the gold area page without dead calls                         | S-10             | FR-023                                         | implemented  |
+| S-12 | `skin-changer`             | use the skin changer against a simulated API                      | S-07             | FR-024                                         | implemented  |
 | S-13 | `image-recovery`           | see real skin and game artwork instead of placeholders            | S-05             | FR-004, §Guardrails                            | implemented  |
 
 ## Streams
