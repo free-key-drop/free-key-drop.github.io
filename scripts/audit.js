@@ -17,6 +17,7 @@ const ROOT = path.resolve(__dirname, '..');
 const EN_DIR = path.join(ROOT, 'public', 'keydrop', 'en');
 const SIMULATOR_PATH = path.join(ROOT, 'public', 'keydrop', 'simulator.js');
 const LOGIN_PAGE_PATH = path.join(EN_DIR, 'Login_page.html');
+const INDEX_PAGE_PATH = path.join(EN_DIR, 'index.htm');
 
 function listHtmlFiles(dir) {
   return fs
@@ -101,6 +102,24 @@ check('login-page-rocket-loader-mangling', 'D1, owned by my-account-page', () =>
       ? `Login_page.html retains Rocket Loader mangling (${count} occurrences)`
       : 'Login_page.html has no Rocket Loader mangling',
     details: count ? [rel(LOGIN_PAGE_PATH)] : [],
+  };
+});
+
+// homepage-timelimited-countdown: index.htm carried the same D1-class
+// Rocket Loader mangling as the 13 game-key case pages, deliberately
+// deferred by gamekey-cases-open. Fixed here so the countdown script
+// (and everything else inline on the homepage) can actually run.
+check('homepage-rocket-loader-mangling', 'D1, owned by homepage-timelimited-countdown', () => {
+  const MANGLE_RE = /type="[a-f0-9]+-text\/javascript"/g;
+  const content = fs.readFileSync(INDEX_PAGE_PATH, 'utf8');
+  const matches = content.match(MANGLE_RE);
+  const count = matches ? matches.length : 0;
+  return {
+    pass: count === 0,
+    summary: count
+      ? `index.htm retains Rocket Loader mangling (${count} occurrences)`
+      : 'index.htm has no Rocket Loader mangling',
+    details: count ? [rel(INDEX_PAGE_PATH)] : [],
   };
 });
 
