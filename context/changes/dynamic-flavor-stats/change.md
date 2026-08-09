@@ -1,7 +1,7 @@
 ---
 change_id: dynamic-flavor-stats
 title: Freshen the frozen "Last top drop" date on case pages
-status: implementing
+status: implemented
 created: 2026-08-09
 updated: 2026-08-09
 archived_at: null

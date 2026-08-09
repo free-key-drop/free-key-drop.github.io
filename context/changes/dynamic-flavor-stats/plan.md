@@ -81,11 +81,11 @@ Add a `topDrops` transform to the same `window.__case` setter that already trans
 
 #### Automated
 
-- [x] 1.1 `npm run verify` passes
+- [x] 1.1 `npm run verify` passes — 11aeb09
 
 #### Manual
 
-- [x] 1.2 `dream.html` shows a recent "Last top drop" date, not 2021
-- [x] 1.3 Reloading changes the date to a different recent value
-- [x] 1.4 A second skins case page also shows a recent date
-- [x] 1.5 A game-key case page (empty topDrops) is unaffected, no error
+- [x] 1.2 `dream.html` shows a recent "Last top drop" date, not 2021 — 11aeb09
+- [x] 1.3 Reloading changes the date to a different recent value — 11aeb09
+- [x] 1.4 A second skins case page also shows a recent date — 11aeb09
+- [x] 1.5 A game-key case page (empty topDrops) is unaffected, no error — 11aeb09
