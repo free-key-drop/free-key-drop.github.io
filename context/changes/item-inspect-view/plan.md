@@ -134,10 +134,10 @@ Add a click handler to inventory item cards that opens the same shared popup, wi
 
 #### Automated
 
-- [ ] 2.1 `npm run verify` passes
+- [x] 2.1 `npm run verify` passes
 
 #### Manual
 
-- [ ] 2.2 Inventory item click opens popup with correct data, no chance line
-- [ ] 2.3 Sell button still works and does not also open the popup
-- [ ] 2.4 Sold/staked card states unaffected, no error
+- [x] 2.2 Inventory item click opens popup with correct data, no chance line
+- [x] 2.3 Sell button still works and does not also open the popup
+- [x] 2.4 Sold/staked card states unaffected, no error

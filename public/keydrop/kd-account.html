@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <title>Keydrop Simulator — My Account</title>
+<!-- item-inspect-view P2: the shared inspect popup (simulator.js's
+     openItemInspect) reuses the site's real .modal/.modal__overlay/
+     .modal__container chrome, which lives in this stylesheet and is only
+     ever loaded on real key-drop case pages today — this hand-authored
+     page never needed it before. Linked before this page's own <style>
+     block below so cascade order still favours this page's own rules for
+     anything the two happen to name the same (verified: this page's only
+     bare-.active use is protected by its own higher-specificity
+     `.account-nav a.active` rule regardless of link order). -->
+<link rel="stylesheet" href="/keydrop/web/KD/scss/index-d8649c668b.css">
 <style>
   /* Palette lifted from the real key-drop.com account page (matched against
      user-supplied screenshots): dark navy chrome, gold/green/purple accents.
@@ -505,6 +515,10 @@
   </div>
 </main>
 
+<!-- item-inspect-view P2: MicroModal itself (the vendor lib openItemInspect
+     calls .show()/.close() on) — same reasoning as the stylesheet link
+     above, only ever loaded on real case pages before now. -->
+<script src="/keydrop/web/KD/static/vendor/micromodal.min.js"></script>
 <script src="/keydrop/simulator.js"></script>
 <script>
 (function () {
@@ -684,6 +698,20 @@
     }
 
     card.appendChild(footer);
+
+    // Opens the same shared inspect popup Phase 1 wired to the case-contents
+    // grid (item-inspect-view P2), populated with this card's own
+    // displayItem — the live inventory record while held, or the history
+    // snapshot once sold/staked, whichever this card is already showing.
+    // No `chance` option: inventory records carry no pfPercent, since drop
+    // chance only makes sense for a case's contents, not an item already
+    // owned. Guarded against the Sell button's own click so selling never
+    // also pops the inspect modal.
+    card.addEventListener('click', function (e) {
+      if (e.target.closest('[data-inv="sell-btn"]')) return;
+      art().openItemInspect(displayItem);
+    });
+
     return card;
   }
 

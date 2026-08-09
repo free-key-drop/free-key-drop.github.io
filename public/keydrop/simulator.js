@@ -503,7 +503,14 @@
       gold: RARITY_COLORS.gold,
       blue: RARITY_COLORS.blue,
       gray: RARITY_COLORS.gray
-    }
+    },
+    // Exposed for kd-account.html (item-inspect-view P2) to open the same
+    // shared inspect popup Phase 1 built for the case-contents grid, via
+    // this file's existing art()-style shared-global access pattern rather
+    // than a new one. Function declaration is hoisted within this IIFE, so
+    // this reference is valid even though openItemInspect itself is defined
+    // further down the file.
+    openItemInspect: openItemInspect
   };
 
   // Resolves a failing image's (post-rewrite) src back to the item that was
