@@ -80,10 +80,10 @@ Replace the person-silhouette SVG content with a card-outline-plus-sign glyph, k
 
 #### Automated
 
-- [x] 1.1 `npm run verify` passes
+- [x] 1.1 `npm run verify` passes — 6c003ad
 
 #### Manual
 
-- [x] 1.2 Fresh page load: both empty slots show the new glyph
-- [x] 1.3 One item staked: target slot still shows the new glyph correctly
-- [x] 1.4 Both slots filled: real item art displays normally, unaffected
+- [x] 1.2 Fresh page load: both empty slots show the new glyph — 6c003ad
+- [x] 1.3 One item staked: target slot still shows the new glyph correctly — 6c003ad
+- [x] 1.4 Both slots filled: real item art displays normally, unaffected — 6c003ad

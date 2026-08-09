@@ -1,7 +1,7 @@
 ---
 change_id: upgrader-background-visual
 title: Replace the upgrader's empty-slot person icon with an "add item" glyph
-status: implementing
+status: implemented
 created: 2026-08-09
 updated: 2026-08-09
 archived_at: null
