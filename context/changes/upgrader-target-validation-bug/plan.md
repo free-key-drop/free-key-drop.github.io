@@ -82,10 +82,10 @@ Replace the misleading message text in the local lang table.
 
 #### Automated
 
-- [x] 1.1 `npm run verify` passes
-- [x] 1.2 No remaining "cheaper" string in `Upgrader.html`
+- [x] 1.1 `npm run verify` passes — d74332e
+- [x] 1.2 No remaining "cheaper" string in `Upgrader.html` — d74332e
 
 #### Manual
 
-- [x] 1.3 Genuine "target cheaper than stake" case shows the new message
-- [x] 1.4 Chance-floor case (cheap stake, very expensive target) shows the new message, not the old wrong one
+- [x] 1.3 Genuine "target cheaper than stake" case shows the new message — d74332e
+- [x] 1.4 Chance-floor case (cheap stake, very expensive target) shows the new message, not the old wrong one — d74332e
