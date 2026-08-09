@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="150" viewBox="0 0 200 150">
-  <!-- Placeholder for item-placeholder.png — not in the plan's original
-       inventory; found via a bundle-wide scan during Phase 3
-       (web/KD/jsm/upgrader.*.bundle.js, upgrader "no skins" empty state
-       <img>). Not empirically verified in-browser this phase (Upgrader.html
-       is outside the brass.html/skins-page fixtures actually exercised) —
-       added defensively via the same mapping, same treatment. -->
+  <!-- Placeholder for item-placeholder.png — shown in the upgrader's two
+       empty "pick an item" slots (web/KD/jsm/upgrader.*.bundle.js) before a
+       stake or a target is chosen. Redesigned in upgrader-background-visual
+       from a generic person-silhouette avatar (a poor fit once real item
+       art gets placed here) to a card-outline-plus-sign "add an item"
+       glyph, verified in-browser against Upgrader.html. -->
   <rect width="200" height="150" fill="#19181E"/>
-  <circle cx="100" cy="65" r="26" fill="none" stroke="#4b4a5c" stroke-width="3"/>
-  <path d="M60 110 Q100 90 140 110" fill="none" stroke="#4b4a5c" stroke-width="3"/>
+  <rect x="60" y="25" width="80" height="100" rx="10" fill="none" stroke="#4b4a5c" stroke-width="4" stroke-dasharray="8 6"/>
+  <path d="M100 55 V95 M80 75 H120" fill="none" stroke="#4b4a5c" stroke-width="4" stroke-linecap="round"/>
 </svg>
