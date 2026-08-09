@@ -1,7 +1,7 @@
 ---
 change_id: livedrop-freshness-and-sourcing
 title: "Homepage never loads simulator.js — root cause of stale/dead livedrop ticker"
-status: implementing
+status: implemented
 created: 2026-08-09
 updated: 2026-08-09
 archived_at: null

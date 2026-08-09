@@ -82,12 +82,12 @@ Add the missing script tag in the same position and form every other page uses, 
 
 #### Automated
 
-- [x] 1.1 `npm run verify` passes
-- [x] 1.2 `simulator.js` reference count on `index.htm` is exactly 1
+- [x] 1.1 `npm run verify` passes — b713e23
+- [x] 1.2 `simulator.js` reference count on `index.htm` is exactly 1 — b713e23
 
 #### Manual
 
-- [x] 1.3 Ticker shows plausible recent timestamps on fresh load — confirmed via Playwright/browser: rows self-correct to fresh "X sec. ago" values within one live-update tick (~3-8s) of load. Note: the literal first-paint frame (before the first tick) still briefly shows the raw 2021-seed-derived "millions of minutes ago" text — this reproduces identically on `en/category/brass.html` (already-shipped, simulator.js already loaded there), so it is a pre-existing `livedrop-ticker` (S-09) rendering defect, not something this one-line change causes or is in scope to fix.
-- [x] 1.4 Ticker gains a new row within a normal wait, confirmed live not just non-zero — confirmed by snapshotting row hrefs before/after an 8s wait; row identities changed and new rows appeared.
-- [x] 1.5 Wallet balance widget now appears in the homepage header — confirmed present (1000.00 pts / 83.10 gold chip, top-right).
-- [x] 1.6 No new console errors; homepage navigation still works normally — confirmed via Playwright: console clean, case-card click navigated to `skins/category/strix.html`, header UPGRADER nav link navigated to `skins/Upgrader.html`, both with images rendering and no console errors.
+- [x] 1.3 Ticker shows plausible recent timestamps on fresh load — confirmed via Playwright/browser: rows self-correct to fresh "X sec. ago" values within one live-update tick (~3-8s) of load. Note: the literal first-paint frame (before the first tick) still briefly shows the raw 2021-seed-derived "millions of minutes ago" text — this reproduces identically on `en/category/brass.html` (already-shipped, simulator.js already loaded there), so it is a pre-existing `livedrop-ticker` (S-09) rendering defect, not something this one-line change causes or is in scope to fix. — b713e23
+- [x] 1.4 Ticker gains a new row within a normal wait, confirmed live not just non-zero — confirmed by snapshotting row hrefs before/after an 8s wait; row identities changed and new rows appeared. — b713e23
+- [x] 1.5 Wallet balance widget now appears in the homepage header — confirmed present (1000.00 pts / 83.10 gold chip, top-right). — b713e23
+- [x] 1.6 No new console errors; homepage navigation still works normally — confirmed via Playwright: console clean, case-card click navigated to `skins/category/strix.html`, header UPGRADER nav link navigated to `skins/Upgrader.html`, both with images rendering and no console errors. — b713e23
