@@ -18,6 +18,16 @@
   // empty identity". Absent means the default display name, not "".
   var NICKNAME_KEY = 'kd_nickname';
   var DEFAULT_NICKNAME = 'Simulator Player';
+  // ── Daily case cooldown (daily-case-flow-fixes, Phase 1) ─────────────────
+  // Epoch ms of the last successful daily-case open, not a Date string —
+  // `Date.now() - last` stays a plain subtraction, nothing to parse on the
+  // read side. Absent means "never opened, eligible now", the same
+  // "absent means the default" convention every other key here follows.
+  // handleLoserOpen() (the server-side gate) and the button-label/countdown
+  // UI both read eligibility through msUntilDailyEligible() below — one
+  // source of truth so the two can't disagree about what "24h" means.
+  var DAILY_LAST_OPEN_KEY = 'kd_daily_last_open';
+  var DAILY_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
   function getBalance() {
     var v = parseFloat(localStorage.getItem(BALANCE_KEY));
@@ -62,6 +72,26 @@
       return;
     }
     localStorage.setItem(NICKNAME_KEY, trimmed);
+  }
+
+  function getDailyLastOpen() {
+    var v = parseInt(localStorage.getItem(DAILY_LAST_OPEN_KEY), 10);
+    return isNaN(v) ? null : v;
+  }
+
+  function setDailyLastOpen(val) {
+    localStorage.setItem(DAILY_LAST_OPEN_KEY, String(val));
+  }
+
+  // 0 (or negative) means eligible now. The single calculation both
+  // handleLoserOpen's server-side gate and the button/countdown UI read,
+  // so a clock/format bug can't make one say "eligible" while the other
+  // still refuses (or vice versa).
+  function msUntilDailyEligible() {
+    var last = getDailyLastOpen();
+    if (last === null) return 0;
+    var remaining = DAILY_COOLDOWN_MS - (Date.now() - last);
+    return remaining > 0 ? remaining : 0;
   }
 
   function nextLoserId() {
@@ -216,12 +246,17 @@
     STARTING_GOLD: STARTING_GOLD,
     NICKNAME_KEY: NICKNAME_KEY,
     DEFAULT_NICKNAME: DEFAULT_NICKNAME,
+    DAILY_LAST_OPEN_KEY: DAILY_LAST_OPEN_KEY,
+    DAILY_COOLDOWN_MS: DAILY_COOLDOWN_MS,
     getBalance: getBalance,
     setBalance: setBalance,
     getGold: getGold,
     setGold: setGold,
     getNickname: getNickname,
     setNickname: setNickname,
+    getDailyLastOpen: getDailyLastOpen,
+    setDailyLastOpen: setDailyLastOpen,
+    msUntilDailyEligible: msUntilDailyEligible,
     refreshBalanceUI: refreshBalanceUI,
     getInventory: getInventory,
     resetInventory: function () { setInventory([]); },
@@ -1362,6 +1397,23 @@
   // bundle; see Phase 2 report for this correction too).
   function handleLoserOpen(rawBody) {
     try { JSON.parse(rawBody || '{}'); } catch (e) {}
+    // Cooldown gate (daily-case-flow-fixes P1): refuse atomically, before
+    // any weighted draw or gold credit, if under 24h has passed since the
+    // last successful open — the same "refuse before any state changes"
+    // shape handleOpen's own affordability gate above already uses.
+    //
+    // `status: true` (not `false`) is deliberate, for the exact reason
+    // handleOpen's affordability-gate comment documents: the loser bundle's
+    // requestWinners does `e.status ? e : Promise.reject(e)`, and a
+    // rejected promise fires the generic "Something went wrong" showError
+    // toast — indistinguishable from a real failure. `Data: []` means
+    // nothing is awarded; assignWinners reads `t.data.Data` straight
+    // through, so an empty array leaves loserService.context.winners empty
+    // and the win-modal's own $.each(...winners...) loop simply never
+    // runs, rather than crashing on a missing single winner.
+    if (msUntilDailyEligible() > 0) {
+      return { status: 200, body: { status: true, info: '', Data: [], refused: true } };
+    }
     var goldItems = loserGoldItems();
     if (!goldItems.length) {
       // Never actually reached — __loser.items is baked into the page —
@@ -1391,6 +1443,13 @@
     // it out of the points totals (buildHistoryRecord's `currency` param).
     setGold(getGold() + award);
     appendHistoryRecord(buildHistoryRecord(awarded, { title: 'Daily free case', price: 0 }, nextActionId(), 'gold'));
+    // Marks this open as the new cooldown anchor and immediately refreshes
+    // the button/countdown UI so the switch away from a clickable "Open"
+    // happens the instant the award lands, not on the next timer tick —
+    // updateLoserButtonUI is declared later in this file but hoisted, so
+    // this call is safe regardless of source order.
+    setDailyLastOpen(Date.now());
+    updateLoserButtonUI();
     // BUG FOUND IN MANUAL VERIFICATION (2026-08-07): all 16 GOLD-typed items
     // share the exact same itemImg ("/web/assets/daily-case/3a.jpg" — every
     // one of them, confirmed against the raw __loser.items array). The
@@ -2222,9 +2281,72 @@
       var btn = ev.target && ev.target.closest && ev.target.closest('.js-loser-open-btn');
       if (!btn || btn.tagName !== 'A' || !window.loserService) return;
       ev.preventDefault();
+      // Cooldown gate (daily-case-flow-fixes P1): the container this
+      // anchor lives in is shown/hidden by the loser bundle's own XState
+      // "ready.idle" visibility, not by anything cooldown-aware — it
+      // reappears clickable after every draw regardless of our persisted
+      // timestamp. updateLoserButtonUI() below keeps the label/countdown
+      // text honest, but the click itself still has to be blocked here too
+      // (belt-and-suspenders with the server-side gate in
+      // handleLoserOpen): without this, the unconditional DRAW dispatch
+      // below would still fire during cooldown even though the label no
+      // longer reads "Open".
+      if (msUntilDailyEligible() > 0) return;
       var next = (window.loserService.state && window.loserService.state.nextEvents) || [];
       window.loserService.send(next.indexOf('DRAW') !== -1 ? 'DRAW' : 'PRESS_ENTER');
     }, true);
+  }
+
+  // ── Daily free case button label + cooldown countdown (daily-case-flow-
+  // fixes P1) ───────────────────────────────────────────────────────────
+  // The archive's only captured markup for this button is the logged-out
+  // "Log in to open" scrape (see wireLoserOpenButton's comment above) —
+  // nothing before this rewrote its text. Selected as `a.js-loser-open-btn`
+  // specifically, not the bare `.js-loser-open-btn` class: the win-modal's
+  // own "Close" control (a <button data-micromodal-close> at
+  // Daily_free.html:1363) shares this exact class, and a tag-unqualified
+  // selector would be one DOM-order accident away from grabbing the wrong
+  // element.
+  function formatDailyCountdown(ms) {
+    var totalMinutes = Math.ceil(ms / 60000);
+    var hours = Math.floor(totalMinutes / 60);
+    var minutes = totalMinutes % 60;
+    return 'Available in ' + hours + 'h ' + minutes + 'm';
+  }
+
+  // Single source of truth for what the button currently shows, called on
+  // boot, on a recurring timer, and immediately after a successful open
+  // (handleLoserOpen above) — so the label is never more than a tick stale
+  // in any of those three cases. No-ops off this page (the anchor doesn't
+  // exist elsewhere), so it's safe to wire into the shared boot sequence.
+  function updateLoserButtonUI() {
+    var btn = document.querySelector('a.js-loser-open-btn');
+    if (!btn) return;
+    var remaining = msUntilDailyEligible();
+    if (remaining <= 0) {
+      btn.textContent = 'Open';
+      btn.classList.remove('pointer-events-none', 'opacity-50');
+      btn.removeAttribute('aria-disabled');
+    } else {
+      btn.textContent = formatDailyCountdown(remaining);
+      // Belt-and-suspenders with wireLoserOpenButton's own cooldown check:
+      // pointer-events-none keeps the click from ever reaching that
+      // handler in the first place, rather than relying solely on the
+      // handler no-opping.
+      btn.classList.add('pointer-events-none', 'opacity-50');
+      btn.setAttribute('aria-disabled', 'true');
+    }
+  }
+
+  // Updates at least once a minute per plan.md's "live countdown" contract
+  // (30s here, comfortably under that floor) — frequent enough that the
+  // displayed minute figure never visibly lags, without a per-second timer
+  // this page doesn't need. One interval for the page's lifetime; nothing
+  // ever tears it down, the same "fire and forget" shape the storage-event
+  // listener above uses.
+  function startDailyCountdown() {
+    updateLoserButtonUI();
+    setInterval(updateLoserButtonUI, 30000);
   }
 
   // ── Post-open upgrade links (post-open-upgrader-prompt) ──────────────────
@@ -2344,6 +2466,7 @@
     swapHeaderToLoggedIn();
     neutralizeCaptchaGate();
     wireLoserOpenButton();
+    startDailyCountdown();
     wireUpgradeLinks();
     wireProfileLink();
     refreshBalanceUI();
