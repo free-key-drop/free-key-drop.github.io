@@ -166,11 +166,11 @@ Register the placeholder map under the literal path the win-modal actually reque
 
 #### Automated
 
-- [ ] 2.1 `npm run verify` passes
-- [ ] 2.2 `data-simplebar=""` count +2 / `overflow-visible` count -2 in `Daily_free.html`
+- [x] 2.1 `npm run verify` passes
+- [x] 2.2 `data-simplebar=""` count +2 / `overflow-visible` count -2 in `Daily_free.html`
 
 #### Manual
 
-- [ ] 2.3 Gold win shows real art (checked across ≥2 gold amounts), not a blank placeholder
-- [ ] 2.4 Win-modal content scrolls when it overflows
-- [ ] 2.5 Paid-case win popups spot-checked, unaffected
+- [x] 2.3 Gold win shows real art (checked across ≥2 gold amounts), not a blank placeholder
+- [x] 2.4 Win-modal content scrolls when it overflows
+- [x] 2.5 Paid-case win popups spot-checked, unaffected

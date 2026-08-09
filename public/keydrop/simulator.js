@@ -1471,6 +1471,17 @@
     // (GOLD/PLN entries render as plain text there, not <img>, so they were
     // never affected).
     registerForPlaceholder(awarded.icon, awarded);
+    // daily-case-flow-fixes P2: the win-modal itself (renderSingleWinModal,
+    // Daily_free.html) hardcodes its <img> src to the literal string
+    // '/web/assets/daily-case/3a.jpg' for every Type:'gold' winner — it
+    // never reads Image/itemImg at all. That path 404s, and by this point
+    // awarded.icon is 'freegold.png' (rewritten by the __loser setter
+    // above for the canvas reel strip, a different consumer), so the
+    // registration above never matches what the modal actually requests.
+    // Register the same awarded item under the modal's literal key too,
+    // so patchImgElement's onerror fallback resolves to real gold-coin art
+    // instead of the title-less neutral placeholder.
+    registerForPlaceholder('/web/assets/daily-case/3a.jpg', awarded);
     var winner = {
       ID: won.id,
       ID_base: won.id,
