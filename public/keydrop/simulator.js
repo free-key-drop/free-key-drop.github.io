@@ -2459,6 +2459,162 @@
     }, true);
   }
 
+  // ── Item inspect popup (item-inspect-view P1) ───────────────────────────
+  // No item-detail modal exists anywhere in the archive to adapt — an
+  // exhaustive search of every en/ page and every web/KD/jsm/*.js bundle
+  // turned up nothing (plan.md "Current State Analysis"). This is genuinely
+  // new UI, but built entirely from the site's own already-loaded modal
+  // chrome rather than inventing new styling: MicroModal
+  // (web/KD/static/vendor/micromodal.min.js) is loaded on every page, and
+  // every real modal in every case page (confirmed against kyc-modal in
+  // en/skins/category/dream.html) shares one skeleton — .modal[aria-hidden]
+  // > .modal__overlay[data-micromodal-close] > .modal__container[role=
+  // dialog] > header(.modal__header, h2 + button.modal__close-btn) +
+  // content. Reusing modal/modal--narrow/modal__overlay/modal__container/
+  // modal__header/modal__close-btn verbatim means the popup inherits the
+  // site's real dark-theme box (background #1f1e27, white text, .75rem
+  // radius) from the site's own CSS — no new rules are added here for the
+  // box itself, only the content markup inside it.
+  //
+  // Injected into document.body lazily, on first use, idempotently — the
+  // same `if (document.getElementById(...)) return;` guard idiom
+  // swapHeaderToLoggedIn() above already uses for its own lazy DOM
+  // injection, so there's exactly one of these per page no matter how many
+  // times an item is inspected.
+  function ensureItemInspectModal() {
+    if (document.getElementById('item-inspect-modal')) return;
+    var wrap = document.createElement('div');
+    wrap.innerHTML =
+      '<div id="item-inspect-modal" aria-hidden="true" class="modal modal--narrow">' +
+        '<div tabindex="-1" data-micromodal-close="" class="modal__overlay">' +
+          '<div role="dialog" aria-modal="true" aria-labelledby="item-inspect-modal-title" class="modal__container">' +
+            '<header class="pb-5 modal__header">' +
+              '<h2 id="item-inspect-modal-title" class="flex items-center justify-center text-center t-h2">' +
+                '<span id="item-inspect-accent" style="display:inline-block;width:.75rem;height:.75rem;border-radius:9999px;margin-right:.625rem;flex-shrink:0;"></span>' +
+                '<span id="item-inspect-title"></span>' +
+              '</h2>' +
+              '<button aria-label="Close modal" data-micromodal-close="" class="modal__close-btn"></button>' +
+            '</header>' +
+            '<div class="px-5 pb-10">' +
+              '<p id="item-inspect-price" class="mb-2 font-semibold leading-tight text-center"></p>' +
+              '<p id="item-inspect-chance" class="text-sm leading-tight text-center text-navy-300"></p>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap.firstChild);
+  }
+
+  // Resolves a display price string for the inspect popup. Mirrors the
+  // exact pf[] vs flat `price` branch handleOpen() above already uses when
+  // pricing a drawn item (~line 1302: skins catalogue items carry no
+  // top-level price — the real price lives per wear-condition variant in
+  // pf[]; game-key items have no pf array and already carry a flat
+  // top-level price). Deliberately does NOT reuse handleOpen's
+  // weightedDrawBy random-variant pick, though: that's the right choice
+  // for pricing one just-drawn instance, but wrong here — this inspects
+  // the *catalogue item itself*, before any draw, so a random pick would
+  // make the popup show a different price on every click of the exact same
+  // unopened card. Instead, a multi-variant skin shows the same min-max
+  // range its own contents-grid card already displays (verified live: on
+  // dream.html, multi-variant cards render e.g. "PLN 118.66 - PLN 163.53",
+  // matching a plain min/max over that item's own pf[] prices exactly); a
+  // single-variant skin or a flat-priced game-key item shows one number.
+  function resolveInspectPrice(item) {
+    if (item && Array.isArray(item.pf) && item.pf.length) {
+      var prices = item.pf.map(function (v) { return parseFloat(v.price) || 0; });
+      var min = Math.min.apply(null, prices);
+      var max = Math.max.apply(null, prices);
+      if (min === max) return 'PLN ' + min.toFixed(2);
+      return 'PLN ' + min.toFixed(2) + ' - PLN ' + max.toFixed(2);
+    }
+    var flat = parseFloat(item && item.price) || 0;
+    return 'PLN ' + flat.toFixed(2);
+  }
+
+  // Populates and opens the shared inspect popup for `item`. `opts.chance`
+  // (item.pfPercent on case-contents items) is optional — Phase 2's
+  // inventory-item call site omits it entirely, since inventory records
+  // carry no drop-chance data, and the chance line is hidden rather than
+  // shown as blank/zero.
+  function openItemInspect(item, opts) {
+    opts = opts || {};
+    ensureItemInspectModal();
+    var accent = (item && RARITY_COLORS[item.color]) || NEUTRAL_RARITY;
+    document.getElementById('item-inspect-accent').style.background = accent;
+    document.getElementById('item-inspect-title').textContent = itemDisplayTitle(item);
+    var priceEl = document.getElementById('item-inspect-price');
+    priceEl.textContent = resolveInspectPrice(item);
+    priceEl.style.color = accent;
+    var chanceEl = document.getElementById('item-inspect-chance');
+    if (opts.chance !== undefined && opts.chance !== null) {
+      chanceEl.textContent = 'Chance: ' + opts.chance + '%';
+      chanceEl.style.display = '';
+    } else {
+      chanceEl.textContent = '';
+      chanceEl.style.display = 'none';
+    }
+    // MicroModal is loaded on every page (CLAUDE.md); guarded defensively
+    // rather than assumed, matching this file's existing window.MicroModal
+    // guard style elsewhere (see the daily-free-case win-modal call).
+    window.MicroModal && window.MicroModal.show('item-inspect-modal');
+  }
+
+  // Resolves the <section> containing a case's contents grid at runtime, by
+  // its heading text rather than any class — the one thing confirmed
+  // identical across every case page regardless of that page's own hashed
+  // CSS-module class names (verified live: dream.html and brass.html each
+  // render a *different* hashed section class — e.g. "css-koebl9" collides
+  // across both only by coincidence of this particular build, never relied
+  // on — but both share the exact heading text "Cases contents", sourced
+  // from the shared case bundle's own lang.content.title string every en
+  // case page declares identically).
+  function findCaseContentsSection() {
+    var heads = document.querySelectorAll('h1, h2, h3, h4');
+    for (var i = 0; i < heads.length; i++) {
+      if (heads[i].textContent.trim() === 'Cases contents') {
+        return heads[i].closest('section');
+      }
+    }
+    return null;
+  }
+
+  // ── Case-contents click interception (item-inspect-view P1) ─────────────
+  // Every contents-grid card is rendered by the shared case bundle as a
+  // real <a>: skins get href="/skins/product/{slug}" (a real key-drop.com
+  // URL pattern, never scraped, 404s offline); game-key items get href="#"
+  // (a no-op). Today that's an actually-broken interaction, not just a
+  // missing feature — same defect class wireUpgradeLinks/wireProfileLink
+  // above already fix elsewhere, fixed the same delegated-click-handler
+  // way.
+  //
+  // Resolving the clicked card back to its `window.__case.items` entry is
+  // done by matching its index among findCaseContentsSection()'s own
+  // anchors against the items array's index — verified live in-browser
+  // (not assumed, per plan.md's stated open risk) rather than taken on
+  // faith: on dream.html (20 skins items) and brass.html (24 game-key
+  // items), the anchors inside the "Cases contents" section, taken in DOM
+  // order, lined up 1:1 with window.__case.items in array order with zero
+  // title mismatches across every single item on both pages. This holds
+  // because the bundle renders the grid as one straight map() over
+  // __case.items with no reordering/filtering — so index-matching is
+  // reliable, not a coincidence of these two sample pages.
+  function wireCaseContentsInspect() {
+    document.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest && ev.target.closest('a');
+      if (!a) return;
+      var section = findCaseContentsSection();
+      if (!section || !section.contains(a)) return;
+      var anchors = section.querySelectorAll('a');
+      var idx = Array.prototype.indexOf.call(anchors, a);
+      var items = (window.__case && window.__case.items) || [];
+      var item = idx !== -1 ? items[idx] : null;
+      if (!item) return;
+      ev.preventDefault();
+      openItemInspect(item, { chance: item.pfPercent });
+    }, true);
+  }
+
   // The case bundle exposes its XState interpreter globally (see the
   // useEffect that sets window.__caseService) purely as a side effect of
   // its own devtools wiring — not a documented API — but it's the only way
@@ -2500,6 +2656,7 @@
     startDailyCountdown();
     wireUpgradeLinks();
     wireProfileLink();
+    wireCaseContentsInspect();
     refreshBalanceUI();
     patchAllImages(); // sweep any imgs the observer missed
     patchAllStyles(); // sweep any style="--bg: url(...)" the observer missed
