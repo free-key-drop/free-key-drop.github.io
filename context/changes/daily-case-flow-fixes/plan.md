@@ -151,16 +151,16 @@ Register the placeholder map under the literal path the win-modal actually reque
 
 #### Automated
 
-- [x] 1.1 `npm run verify` passes
-- [x] 1.2 New test: immediate re-open attempt is refused, no double-credit
-- [x] 1.3 New test: a ≥24h-old timestamp allows a normal open
+- [x] 1.1 `npm run verify` passes — 3a64a1e
+- [x] 1.2 New test: immediate re-open attempt is refused, no double-credit — 3a64a1e
+- [x] 1.3 New test: a ≥24h-old timestamp allows a normal open — 3a64a1e
 
 #### Manual
 
-- [x] 1.4 Fresh session shows "Open" (not "Log in to open"), clickable
-- [x] 1.5 After opening, live countdown replaces the clickable button and decreases over time
-- [x] 1.6 Countdown survives a page reload with the correct remaining time
-- [x] 1.7 Backdating the last-open timestamp 24h+ restores the clickable "Open" button
+- [x] 1.4 Fresh session shows "Open" (not "Log in to open"), clickable — 3a64a1e
+- [x] 1.5 After opening, live countdown replaces the clickable button and decreases over time — 3a64a1e
+- [x] 1.6 Countdown survives a page reload with the correct remaining time — 3a64a1e
+- [x] 1.7 Backdating the last-open timestamp 24h+ restores the clickable "Open" button — 3a64a1e
 
 ### Phase 2: Fix the gold-win image and make the result popup scroll
 
