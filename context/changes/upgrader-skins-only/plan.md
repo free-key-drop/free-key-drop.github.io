@@ -87,10 +87,10 @@ Trim `CASE_DIRS` to skins only, regenerate the committed output file.
 
 #### Automated
 
-- [x] 1.1 `npm run verify` passes
-- [x] 1.2 Regenerated catalogue has zero game-key entries
+- [x] 1.1 `npm run verify` passes — 3b02bf8
+- [x] 1.2 Regenerated catalogue has zero game-key entries — 3b02bf8
 
 #### Manual
 
-- [x] 1.3 Target catalogue shows only CS:GO skins, browsing and searching
-- [x] 1.4 Full stake → target → upgrade cycle still works normally
+- [x] 1.3 Target catalogue shows only CS:GO skins, browsing and searching — 3b02bf8
+- [x] 1.4 Full stake → target → upgrade cycle still works normally — 3b02bf8
