@@ -121,14 +121,14 @@ Add a click handler to inventory item cards that opens the same shared popup, wi
 
 #### Automated
 
-- [x] 1.1 `npm run verify` passes
+- [x] 1.1 `npm run verify` passes — 5ea9009
 
 #### Manual
 
-- [x] 1.2 Skins case item click opens popup with correct data, no navigation
-- [x] 1.3 Game-key case item click opens popup correctly too
-- [x] 1.4 Close button and outside-click both close the popup
-- [x] 1.5 Drop chance shown matches the grid's own displayed percentage
+- [x] 1.2 Skins case item click opens popup with correct data, no navigation — 5ea9009
+- [x] 1.3 Game-key case item click opens popup correctly too — 5ea9009
+- [x] 1.4 Close button and outside-click both close the popup — 5ea9009
+- [x] 1.5 Drop chance shown matches the grid's own displayed percentage — 5ea9009
 
 ### Phase 2: Wire the inventory page onto the same modal
 
