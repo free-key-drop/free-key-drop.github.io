@@ -98,11 +98,11 @@ Strip the Rocket Loader type mangling from all of `index.htm`'s script tags so t
 
 #### Automated
 
-- [x] 1.1 `npm run verify` passes
-- [x] 1.2 New `homepage-rocket-loader-mangling` audit check passes
+- [x] 1.1 `npm run verify` passes — 42dd1b7
+- [x] 1.2 New `homepage-rocket-loader-mangling` audit check passes — 42dd1b7
 
 #### Manual
 
-- [x] 1.3 Homepage countdown shows a plausible non-zero value on load
-- [x] 1.4 Countdown genuinely ticks down over a real wait
-- [x] 1.5 Reloading resets to a fresh ~6h window without breaking
+- [x] 1.3 Homepage countdown shows a plausible non-zero value on load — 42dd1b7
+- [x] 1.4 Countdown genuinely ticks down over a real wait — 42dd1b7
+- [x] 1.5 Reloading resets to a fresh ~6h window without breaking — 42dd1b7
