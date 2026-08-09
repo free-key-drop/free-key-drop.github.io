@@ -1,7 +1,7 @@
 ---
 change_id: item-inspect-view
 title: Add an item-inspect popup for case contents and inventory items
-status: implementing
+status: implemented
 created: 2026-08-09
 updated: 2026-08-09
 archived_at: null
