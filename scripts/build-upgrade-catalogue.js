@@ -34,7 +34,6 @@ const EN_DIR = path.join(MIRROR_ROOT, 'en');
 const OUT_PATH = path.join(MIRROR_ROOT, 'web', 'KD', 'static', 'upgrade-catalogue.js');
 
 const CASE_DIRS = [
-  path.join(EN_DIR, 'category'),
   path.join(EN_DIR, 'skins', 'category'),
 ];
 
