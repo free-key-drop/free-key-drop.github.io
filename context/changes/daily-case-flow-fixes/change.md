@@ -1,7 +1,7 @@
 ---
 change_id: daily-case-flow-fixes
 title: Fix daily-free-case validation, button label, gold-win image, and popup scrolling
-status: implementing
+status: implemented
 created: 2026-08-08
 updated: 2026-08-09
 archived_at: null
