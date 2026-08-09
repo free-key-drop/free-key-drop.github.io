@@ -687,6 +687,26 @@
       }
       __itemsByImageUrl = byUrl;
       __endpointsTable = (val && val.endpoints) || null;
+      // "Last top drop" widget date freshening (dynamic-flavor-stats
+      // plan.md Phase 1): topDrops' droppedAt timestamps are scraped and
+      // frozen between 2021-07-08 and 2021-07-11 — untouched by any other
+      // code. Re-roll each entry to a plausible recent moment (1h-14d ago)
+      // on every assignment (i.e. every page load, never persisted), in
+      // the exact "YYYY-MM-DD HH:mm:ss" scraped string shape since the
+      // bundle parses this string as-is. Guarded on non-empty array so the
+      // 14 game-key pages shipping an empty topDrops stay a no-op.
+      if (val && Array.isArray(val.topDrops) && val.topDrops.length > 0) {
+        var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+        var minMsAgo = 60 * 60 * 1000; // 1 hour
+        var maxMsAgo = 14 * 24 * 60 * 60 * 1000; // 14 days
+        val.topDrops = val.topDrops.map(function (drop) {
+          var msAgo = minMsAgo + Math.random() * (maxMsAgo - minMsAgo);
+          var d = new Date(Date.now() - msAgo);
+          var droppedAt = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+            ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+          return Object.assign({}, drop, { droppedAt: droppedAt });
+        });
+      }
       __caseValue = val;
     }
   });
