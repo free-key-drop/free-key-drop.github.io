@@ -195,33 +195,33 @@ Existing players' point balances are untouched. Gold starts at zero. The new key
 
 #### Automated
 
-- [ ] 1.1 Gold persists across reloads independently of points
-- [ ] 1.2 Setting gold does not alter points, and vice versa
-- [ ] 1.3 Gold appears in the balance payload's `coin` field
-- [ ] 1.4 Admin add and set produce exact values, negatives clamped
-- [ ] 1.5 Admin reset zeroes both balances
-- [ ] 1.6 No code path converts gold to points or spends gold
+- [x] 1.1 Gold persists across reloads independently of points — 5c57217
+- [x] 1.2 Setting gold does not alter points, and vice versa — 5c57217
+- [x] 1.3 Gold appears in the balance payload's `coin` field — 5c57217
+- [x] 1.4 Admin add and set produce exact values, negatives clamped — 5c57217
+- [x] 1.5 Admin reset zeroes both balances — 5c57217
+- [x] 1.6 No code path converts gold to points or spends gold — 5c57217
 
 #### Manual
 
-- [ ] 1.7 Gold visible in the header alongside points
-- [ ] 1.8 Admin gold controls behave like the points controls
+- [x] 1.7 Gold visible in the header alongside points — 5c57217
+- [x] 1.8 Admin gold controls behave like the points controls — 5c57217
 
 ### Phase 2: Opening the daily case
 
 #### Automated
 
-- [ ] 2.1 Opening completes a spin and returns one award
-- [ ] 2.2 Awarded amount matches one of the 22 defined values
-- [ ] 2.3 Gold increases by exactly the awarded amount
-- [ ] 2.4 Points unchanged by a daily-case opening
-- [ ] 2.5 Small awards occur more often than large ones
-- [ ] 2.6 No captcha modal blocks the flow
-- [ ] 2.7 No request reaches `key-drop.com`
-- [ ] 2.8 Items render via the rarity-card fallback with the gold amount
+- [x] 2.1 Opening completes a spin and returns one award — 16f94ba
+- [x] 2.2 Awarded amount matches one of the 22 defined values — 16f94ba
+- [x] 2.3 Gold increases by exactly the awarded amount — 16f94ba
+- [x] 2.4 Points unchanged by a daily-case opening — 16f94ba
+- [x] 2.5 Small awards occur more often than large ones — 16f94ba
+- [x] 2.6 No captcha modal blocks the flow — 16f94ba
+- [x] 2.7 No request reaches `key-drop.com` — 16f94ba
+- [x] 2.8 Items render via the rarity-card fallback with the gold amount — 16f94ba
 
 #### Manual
 
-- [ ] 2.9 Spin looks and sounds like a paid case opening
-- [ ] 2.10 Win modal shows the gold amount sensibly
-- [ ] 2.11 Header gold updates immediately
+- [x] 2.9 Spin looks and sounds like a paid case opening — 16f94ba
+- [x] 2.10 Win modal shows the gold amount sensibly — 16f94ba
+- [x] 2.11 Header gold updates immediately — 16f94ba

@@ -182,36 +182,36 @@ Players with an existing balance keep it; the inventory simply starts empty. No 
 
 #### Automated
 
-- [ ] 1.1 One record appended per roll; five-roll appends five
-- [ ] 1.2 Each record carries a distinct `loser_id`
-- [ ] 1.3 Records survive reload and are readable from another page
-- [ ] 1.4 Selling credits the stored price exactly and removes the instance
-- [ ] 1.5 Selling the same `loser_id` twice credits only once
-- [ ] 1.6 Sell-all credits the exact sum and leaves nothing behind
-- [ ] 1.7 Sell against a game-key award is refused
-- [ ] 1.8 Game-key awards are still recorded
-- [ ] 1.9 Admin reset clears the inventory
-- [ ] 1.10 No rounding drift across open → sell round-trips
+- [x] 1.1 One record appended per roll; five-roll appends five — 27c1a77
+- [x] 1.2 Each record carries a distinct `loser_id` — 27c1a77
+- [x] 1.3 Records survive reload and are readable from another page — 27c1a77
+- [x] 1.4 Selling credits the stored price exactly and removes the instance — 27c1a77
+- [x] 1.5 Selling the same `loser_id` twice credits only once — 27c1a77
+- [x] 1.6 Sell-all credits the exact sum and leaves nothing behind — 27c1a77
+- [x] 1.7 Sell against a game-key award is refused — 27c1a77
+- [x] 1.8 Game-key awards are still recorded — 27c1a77
+- [x] 1.9 Admin reset clears the inventory — 27c1a77
+- [x] 1.10 No rounding drift across open → sell round-trips — 27c1a77
 
 #### Manual
 
-- [ ] 1.11 Awards survive reload across both page types
-- [ ] 1.12 Selling from the post-opening modal removes the holding
+- [x] 1.11 Awards survive reload across both page types — 27c1a77
+- [x] 1.12 Selling from the post-opening modal removes the holding — 27c1a77
 
 ### Phase 2: Inventory page
 
 #### Automated
 
-- [ ] 2.1 Page lists exactly the stored instances, duplicates as separate rows
-- [ ] 2.2 Total held value equals the sum of stored prices
-- [ ] 2.3 Selling from the page credits and removes the row
-- [ ] 2.4 Sell-all empties the inventory and credits the total
-- [ ] 2.5 Empty inventory renders an empty state
-- [ ] 2.6 Missing artwork uses the rarity-card fallback
-- [ ] 2.7 Page issues no external network requests
+- [x] 2.1 Page lists exactly the stored instances, duplicates as separate rows — 3da93f1
+- [x] 2.2 Total held value equals the sum of stored prices — 3da93f1
+- [x] 2.3 Selling from the page credits and removes the row — 3da93f1
+- [x] 2.4 Sell-all empties the inventory and credits the total — 3da93f1
+- [x] 2.5 Empty inventory renders an empty state — 3da93f1
+- [x] 2.6 Missing artwork uses the rarity-card fallback — 3da93f1
+- [x] 2.7 Page issues no external network requests — 3da93f1
 
 #### Manual
 
-- [ ] 2.8 Holdings legible; duplicates distinguishable
-- [ ] 2.9 Total updates immediately on sell
-- [ ] 2.10 Usable with hundreds of items
+- [x] 2.8 Holdings legible; duplicates distinguishable — 3da93f1
+- [x] 2.9 Total updates immediately on sell — 3da93f1
+- [x] 2.10 Usable with hundreds of items — 3da93f1

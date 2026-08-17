@@ -2,15 +2,24 @@ import { test, expect } from '@playwright/test';
 import { pendingUnless } from './ownership.js';
 import { computeUpgradeChance } from './upgrade-chance.js';
 import { getBalance, expectedBalance, seedWallet } from './wallet.js';
+import { seedInventory, getInventory } from './inventory.js';
 
-// All PENDING until upgrader (S-08) lands — written against its plan and
-// the parameters recovered from the bundle, not against running code.
-// The request/response shape assumed below (POST to the `upgrade`
-// endpoint with stakedSkinIds/stakedBalance/targetId, returning
-// chance/won/removedSkinIds/awardedSkin) is provisional and expected to
-// be corrected to match the real contract. The formula, the parameter
-// values, and the win-rate tolerance are not — a change to those must be
-// called out explicitly (verification-harness plan.md, Phase 3 note).
+// All PENDING until upgrader (S-08)'s owning change reaches a shipped
+// status — written against its plan and the parameters recovered from the
+// bundle. The request/response shape below was originally provisional
+// ("stakedSkinIds/stakedBalance/targetId/targetValue" in, "chance/won/
+// removedSkinIds/awardedSkin" out) and has been corrected here to the real
+// contract, measured by driving the actual upgrader page in a browser
+// (upgrader/plan.md Phase 1-2): POST to the `upgrade` endpoint with
+// { userSkins: [loser_id...], upgradeSkins: [catalogueId], userBalance },
+// returning { status, data: { status, upgrade, winner_id, user: { balance } } }
+// on success and { status: false, data: { status: false, refused: true,
+// reason } } on refusal, with no `chance` field in the response — the
+// chance is read via window.__simUpgrade.computeUpgradeChance, the same
+// function handleUpgrade rolls against. Per verification-harness plan.md
+// Phase 3's note, correcting this shape is expected; the formula, the
+// parameter values, and the win-rate tolerance below are not, and are
+// unchanged from the original spec.
 
 const UPGRADER_PATH = '/keydrop/en/skins/Upgrader.html';
 
@@ -22,15 +31,53 @@ const MIN_MULTIPLIER = 1.1;
 const MIN_CHANCE = 0.01;
 const MAX_SELECTION_COUNT = 15;
 
-async function requestUpgrade(page, body) {
-  return page.evaluate(async (b) => {
-    const res = await fetch(window.__upgraderEndpoints.upgrade, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(b),
-    });
-    return res.json();
-  }, body);
+async function requestUpgrade(page, { userSkins = [], upgradeSkins, userBalance = 0 }) {
+  return page.evaluate(
+    async (b) => {
+      const res = await fetch(window.__upgraderEndpoints.upgrade, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(b),
+      });
+      return res.json();
+    },
+    { userSkins, upgradeSkins, userBalance }
+  );
+}
+
+// Every real target must come from the server's own catalogue (built by
+// scripts/build-upgrade-catalogue.js from the archive's case tables) —
+// handleUpgrade refuses any id it doesn't recognise. Picking the cheapest
+// and most expensive entries gives stable, reusable reference points
+// without hardcoding a price that could shift if the catalogue is rebuilt.
+async function cheapestTarget(page) {
+  return page.evaluate(() => {
+    const cat = window.__upgradeCatalogue;
+    return cat.reduce((min, it) => (it.price < min.price ? it : min), cat[0]);
+  });
+}
+async function priciestTarget(page) {
+  return page.evaluate(() => {
+    const cat = window.__upgradeCatalogue;
+    return cat.reduce((max, it) => (it.price > max.price ? it : max), cat[0]);
+  });
+}
+async function targetNearPrice(page, price) {
+  return page.evaluate(
+    (p) => window.__upgradeCatalogue.reduce((best, it) => (Math.abs(it.price - p) < Math.abs(best.price - p) ? it : best)),
+    price
+  );
+}
+
+// Forces the next roll's outcome without any test-only hook in
+// simulator.js: handleUpgrade rolls `Math.random() < chance`, and maxChance
+// caps every legitimate chance at 0.8, so no real stake ratio can guarantee
+// a win — only patching Math.random can. A standard Playwright technique,
+// not a production code path.
+async function forceRandom(page, value) {
+  await page.evaluate((v) => {
+    Math.random = () => v;
+  }, value);
 }
 
 test.describe('upgrader: chance formula', () => {
@@ -63,8 +110,8 @@ test.describe('upgrader: chance formula', () => {
 
     await seedWallet(page, { balance: 100 });
     await page.goto(UPGRADER_PATH, { waitUntil: 'networkidle' });
+    const target = await cheapestTarget(page);
 
-    const targetValue = 40;
     const combos = [
       { stakedSkinsValue: 20, stakedBalance: 0 }, // skins alone
       { stakedSkinsValue: 0, stakedBalance: 20 }, // balance alone
@@ -73,18 +120,19 @@ test.describe('upgrader: chance formula', () => {
     for (const { stakedSkinsValue, stakedBalance } of combos) {
       const expected = computeUpgradeChance({
         stakeValue: stakedSkinsValue + stakedBalance,
-        targetValue,
+        targetValue: target.price,
         kdp: KDP,
         maxChance: MAX_CHANCE,
       });
-      const result = await requestUpgrade(page, {
-        stakedSkinIds: [], // provisional: real IDs come from the S-07 inventory fixture
-        stakedSkinsValue,
-        stakedBalance,
-        targetId: 'fixture-target',
-        targetValue,
-      });
-      expect(result.chance).toBeCloseTo(expected, 6);
+      // window.__simUpgrade.computeUpgradeChance is the exact function
+      // handleUpgrade rolls against (simulator.js) — reading it directly
+      // is how "the number shown is the number played" is checked without
+      // the endpoint itself echoing a chance field back.
+      const actual = await page.evaluate(
+        ({ stake, targetValue }) => window.__simUpgrade.computeUpgradeChance(stake, targetValue),
+        { stake: stakedSkinsValue + stakedBalance, targetValue: target.price }
+      );
+      expect(actual).toBeCloseTo(expected, 6);
     }
   });
 
@@ -105,51 +153,69 @@ test.describe('upgrader: settlement', () => {
   test('a win removes every staked skin and adds exactly one target instance', async ({ page }) => {
     pendingUnless(test, 'upgrader');
 
-    // Deterministic win: chance forced to 1 by staking far more than needed.
-    const result = await requestUpgrade(page, {
-      stakedSkinIds: ['fixture-skin-1'],
-      stakedSkinsValue: 1000,
-      stakedBalance: 0,
-      targetId: 'fixture-target',
-      targetValue: 1,
-    });
-    expect(result.won).toBe(true);
-    expect(result.removedSkinIds).toEqual(['fixture-skin-1']);
-    expect(result.awardedSkinIds).toHaveLength(1);
+    await seedWallet(page, { balance: 100 });
+    await page.goto(UPGRADER_PATH, { waitUntil: 'networkidle' });
+    const target = await cheapestTarget(page);
+    // Stake at half the target's price: comfortably clears minMultiplier
+    // (target is always ≥ 2× the stake) and lands chance at a constant
+    // 45%, clear of both minChance and the maxChance cap — regardless of
+    // what the cheapest catalogue price happens to be.
+    const stakePrice = target.price / 2;
+    await seedInventory(page, [
+      { loser_id: 5001, id: 5001, title: 'Stake Skin', image: '', color: 'red', price: stakePrice, sellable: true },
+    ]);
+    await page.reload({ waitUntil: 'networkidle' });
+    await forceRandom(page, 0); // 0 < any positive chance → guaranteed win
+
+    const result = await requestUpgrade(page, { userSkins: [5001], upgradeSkins: [target.id], userBalance: 0 });
+
+    expect(result.data.upgrade).toBe(true);
+    expect(result.data.winner_id).toHaveLength(1);
+    const inv = await getInventory(page);
+    expect(inv.find((r) => r.loser_id === 5001)).toBeUndefined(); // stake gone
+    expect(inv.find((r) => r.loser_id === result.data.winner_id[0])).toBeTruthy(); // target awarded
+    expect(inv).toHaveLength(1);
   });
 
   test('a loss removes every staked skin and adds nothing', async ({ page }) => {
     pendingUnless(test, 'upgrader');
 
-    // Forced loss requires stubbing the roll — left to the real spec once
-    // the interceptor's roll entrypoint is known; asserts the shape here.
-    const result = await requestUpgrade(page, {
-      stakedSkinIds: ['fixture-skin-1'],
-      stakedSkinsValue: 1,
-      stakedBalance: 0,
-      targetId: 'fixture-target',
-      targetValue: 1000,
-      forceOutcome: 'loss', // provisional test-only hook
-    });
-    expect(result.won).toBe(false);
-    expect(result.removedSkinIds).toEqual(['fixture-skin-1']);
-    expect(result.awardedSkinIds ?? []).toHaveLength(0);
+    await seedWallet(page, { balance: 100 });
+    await page.goto(UPGRADER_PATH, { waitUntil: 'networkidle' });
+    const target = await cheapestTarget(page);
+    // Same stake-at-half-price construction as the win test above: clears
+    // minMultiplier and lands chance at a constant 45%, so forcing the
+    // roll is what decides the outcome, not the fixture's price choice.
+    const stakePrice = target.price / 2;
+    await seedInventory(page, [
+      { loser_id: 5002, id: 5002, title: 'Stake Skin', image: '', color: 'red', price: stakePrice, sellable: true },
+    ]);
+    await page.reload({ waitUntil: 'networkidle' });
+    await forceRandom(page, 0.999999); // ≥ any legitimate chance (capped at maxChance 0.8) → guaranteed loss
+
+    const result = await requestUpgrade(page, { userSkins: [5002], upgradeSkins: [target.id], userBalance: 0 });
+
+    expect(result.data.upgrade).toBe(false);
+    const inv = await getInventory(page);
+    expect(inv).toHaveLength(0); // stake gone, nothing awarded
   });
 
   test('staked balance is deducted in both outcomes, using the shared rounding rule', async ({ page }) => {
     pendingUnless(test, 'upgrader');
 
-    for (const forceOutcome of ['win', 'loss']) {
+    for (const [outcome, roll] of [
+      ['win', 0],
+      ['loss', 0.999999],
+    ]) {
       await seedWallet(page, { balance: 50 });
+      await seedInventory(page, []);
       await page.goto(UPGRADER_PATH, { waitUntil: 'networkidle' });
-      await requestUpgrade(page, {
-        stakedSkinIds: [],
-        stakedSkinsValue: 0,
-        stakedBalance: 12.345,
-        targetId: 'fixture-target',
-        targetValue: 1,
-        forceOutcome,
-      });
+      const target = await cheapestTarget(page);
+      await forceRandom(page, roll);
+
+      const result = await requestUpgrade(page, { userSkins: [], upgradeSkins: [target.id], userBalance: 12.345 });
+
+      expect(result.data.upgrade, `outcome under test: ${outcome}`).toBe(roll === 0);
       expect(await getBalance(page)).toBe(expectedBalance(50 - 12.345));
     }
   });
@@ -158,51 +224,66 @@ test.describe('upgrader: settlement', () => {
     pendingUnless(test, 'upgrader');
 
     await seedWallet(page, { balance: 50 });
+    const STAKE_ID = 5003;
     await page.goto(UPGRADER_PATH, { waitUntil: 'networkidle' });
+    const catalogueTarget = await cheapestTarget(page);
+    // Stake priced equal to the target: ratio 1.0 is below MIN_MULTIPLIER
+    // (1.1), so the target isn't a real "upgrade" and must be refused.
+    await seedInventory(page, [
+      { loser_id: STAKE_ID, id: STAKE_ID, title: 'Stake Skin', image: '', color: 'red', price: catalogueTarget.price, sellable: true },
+    ]);
+    await page.reload({ waitUntil: 'networkidle' }); // pick up the freshly-seeded inventory
+
     const balanceBefore = await getBalance(page);
+    const invBefore = await getInventory(page);
     const result = await requestUpgrade(page, {
-      stakedSkinIds: [],
-      stakedSkinsValue: 10,
-      stakedBalance: 0,
-      targetId: 'fixture-target',
-      targetValue: 10 * MIN_MULTIPLIER - 0.01, // just under the required multiplier
+      userSkins: [STAKE_ID],
+      upgradeSkins: [catalogueTarget.id],
+      userBalance: 0,
     });
+
     expect(result.status).toBe(false);
+    expect(result.data.reason).toBe('minMultiplier');
     expect(await getBalance(page)).toBe(balanceBefore);
+    expect(await getInventory(page)).toEqual(invBefore);
   });
 
   test('below minChance is refused with no state change', async ({ page }) => {
     pendingUnless(test, 'upgrader');
 
     await seedWallet(page, { balance: 50 });
+    await seedInventory(page, [
+      { loser_id: 5004, id: 5004, title: 'Cheap Stake', image: '', color: 'red', price: 1, sellable: true },
+    ]);
     await page.goto(UPGRADER_PATH, { waitUntil: 'networkidle' });
+    // A tiny stake against the priciest catalogue target drives the
+    // computed chance below MIN_CHANCE (0.01), independent of what that
+    // target's exact price is.
+    const target = await priciestTarget(page);
+    const chance = computeUpgradeChance({ stakeValue: 1, targetValue: target.price, kdp: KDP, maxChance: MAX_CHANCE });
+    expect(chance, 'fixture assumption: this stake/target pair must fall below minChance').toBeLessThan(MIN_CHANCE);
+
     const balanceBefore = await getBalance(page);
-    // stake tiny relative to target so the computed chance falls below minChance
-    const targetValue = (1 * (1 - KDP)) / (MIN_CHANCE / 2);
-    const result = await requestUpgrade(page, {
-      stakedSkinIds: [],
-      stakedSkinsValue: 1,
-      stakedBalance: 0,
-      targetId: 'fixture-target',
-      targetValue,
-    });
+    const result = await requestUpgrade(page, { userSkins: [5004], upgradeSkins: [target.id], userBalance: 0 });
+
     expect(result.status).toBe(false);
+    expect(result.data.reason).toBe('minChance');
     expect(await getBalance(page)).toBe(balanceBefore);
+    expect(await getInventory(page)).toHaveLength(1); // stake untouched
   });
 
   test('staking more than maxSelectionCount skins is refused', async ({ page }) => {
     pendingUnless(test, 'upgrader');
 
+    await seedWallet(page, { balance: 50 });
     await page.goto(UPGRADER_PATH, { waitUntil: 'networkidle' });
-    const tooMany = Array.from({ length: MAX_SELECTION_COUNT + 1 }, (_, i) => `fixture-skin-${i}`);
-    const result = await requestUpgrade(page, {
-      stakedSkinIds: tooMany,
-      stakedSkinsValue: tooMany.length * 5,
-      stakedBalance: 0,
-      targetId: 'fixture-target',
-      targetValue: 10,
-    });
+    const target = await cheapestTarget(page);
+    const tooMany = Array.from({ length: MAX_SELECTION_COUNT + 1 }, (_, i) => 9000 + i);
+
+    const result = await requestUpgrade(page, { userSkins: tooMany, upgradeSkins: [target.id], userBalance: 0 });
+
     expect(result.status).toBe(false);
+    expect(result.data.reason).toBe('maxSelectionCount');
   });
 
   test('observed win rate is within tolerance of the computed chance over many trials', async ({ page }) => {
@@ -215,16 +296,16 @@ test.describe('upgrader: settlement', () => {
     const TARGET_CHANCE = 0.5;
     const TOLERANCE = 0.07;
 
+    await page.goto(UPGRADER_PATH, { waitUntil: 'networkidle' });
+    const target = await cheapestTarget(page);
+    // Solve stake so that (stake * (1-KDP)) / target.price === TARGET_CHANCE.
+    const stakedBalance = (TARGET_CHANCE * target.price) / (1 - KDP);
+
     let wins = 0;
     for (let i = 0; i < TRIALS; i++) {
-      const result = await requestUpgrade(page, {
-        stakedSkinIds: [],
-        stakedSkinsValue: 0,
-        stakedBalance: TARGET_CHANCE * (1 / (1 - KDP)) * 10,
-        targetId: 'fixture-target',
-        targetValue: 10,
-      });
-      if (result.won) wins++;
+      await page.evaluate(() => localStorage.setItem('kd_balance', '1000000')); // never run dry
+      const result = await requestUpgrade(page, { userSkins: [], upgradeSkins: [target.id], userBalance: stakedBalance });
+      if (result.data.upgrade) wins++;
     }
     const observedRate = wins / TRIALS;
     expect(Math.abs(observedRate - TARGET_CHANCE)).toBeLessThan(TOLERANCE);
@@ -235,16 +316,11 @@ test.describe('upgrader: settlement', () => {
 
     await seedWallet(page, { balance: 100 });
     await page.goto(UPGRADER_PATH, { waitUntil: 'networkidle' });
+    const target = await targetNearPrice(page, 100); // stake(5) vs ~100: a low, realistic chance, matching the original fixture's intent
     const before = await getBalance(page);
 
     for (let i = 0; i < 20; i++) {
-      await requestUpgrade(page, {
-        stakedSkinIds: [],
-        stakedSkinsValue: 0,
-        stakedBalance: 5,
-        targetId: 'fixture-target',
-        targetValue: 100,
-      });
+      await requestUpgrade(page, { userSkins: [], upgradeSkins: [target.id], userBalance: 5 });
     }
 
     expect(await getBalance(page)).toBeLessThanOrEqual(before);
@@ -262,13 +338,8 @@ test.describe('upgrader: settlement', () => {
       }
     );
     await page.goto(UPGRADER_PATH, { waitUntil: 'networkidle' });
-    await requestUpgrade(page, {
-      stakedSkinIds: [],
-      stakedSkinsValue: 0,
-      stakedBalance: 5,
-      targetId: 'fixture-target',
-      targetValue: 100,
-    });
+    const target = await cheapestTarget(page);
+    await requestUpgrade(page, { userSkins: [], upgradeSkins: [target.id], userBalance: 5 });
 
     expect(escaped).toEqual([]);
   });

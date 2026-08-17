@@ -1,9 +1,9 @@
 ---
 change_id: graceful-missing-art
 title: Replace missing artwork with styled rarity-coloured cards
-status: planned
+status: implemented
 created: 2026-08-04
-updated: 2026-08-04
+updated: 2026-08-05
 archived_at: null
 ---
 

@@ -193,31 +193,31 @@ No migration. Existing wallet values are read as-is; the panel introduces no new
 
 #### Automated
 
-- [ ] 1.1 Panel path serves 200 with no external resource references
-- [ ] 1.2 Set writes exactly the supplied value
-- [ ] 1.3 Add produces `previous + amount` rounded to 2 decimals
-- [ ] 1.4 Repeated fractional additions stay exact
-- [ ] 1.5 Negative set clamps to `0`
-- [ ] 1.6 Non-numeric input leaves the balance unchanged
-- [ ] 1.7 No mirrored page links to the panel path
+- [x] 1.1 Panel path serves 200 with no external resource references — c70657d
+- [x] 1.2 Set writes exactly the supplied value — c70657d
+- [x] 1.3 Add produces `previous + amount` rounded to 2 decimals — c70657d
+- [x] 1.4 Repeated fractional additions stay exact — c70657d
+- [x] 1.5 Negative set clamps to `0` — c70657d
+- [x] 1.6 Non-numeric input leaves the balance unchanged — c70657d
+- [x] 1.7 No mirrored page links to the panel path — c70657d
 
 #### Manual
 
-- [ ] 1.8 Panel shows the balance the game last left
-- [ ] 1.9 Top-up is reflected on a reloaded case page
+- [x] 1.8 Panel shows the balance the game last left — c70657d
+- [x] 1.9 Top-up is reflected on a reloaded case page — c70657d
 
 ### Phase 2: Reset and cross-tab propagation
 
 #### Automated
 
-- [ ] 2.1 Reset leaves `kd_balance` equal to `0`
-- [ ] 2.2 Reset restores `kd_next_loser_id`
-- [ ] 2.3 Reset requires explicit confirmation
-- [ ] 2.4 A `storage` event updates the displayed balance
-- [ ] 2.5 A `storage` event triggers no write
+- [x] 2.1 Reset leaves `kd_balance` equal to `0` — be68e6e
+- [x] 2.2 Reset restores `kd_next_loser_id` — be68e6e
+- [x] 2.3 Reset requires explicit confirmation — be68e6e
+- [x] 2.4 A `storage` event updates the displayed balance — be68e6e
+- [x] 2.5 A `storage` event triggers no write — be68e6e
 
 #### Manual
 
-- [ ] 2.6 Panel top-up updates an open game tab live
-- [ ] 2.7 Reset returns the balance to `0`
-- [ ] 2.8 Two open game tabs do not fight over the value
+- [x] 2.6 Panel top-up updates an open game tab live — be68e6e
+- [x] 2.7 Reset returns the balance to `0` — be68e6e
+- [x] 2.8 Two open game tabs do not fight over the value — be68e6e

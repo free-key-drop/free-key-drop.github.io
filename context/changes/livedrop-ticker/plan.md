@@ -141,17 +141,17 @@ No migration; no persisted state is added or changed. Reverting restores the fro
 
 #### Automated
 
-- [ ] 1.1 No connection attempts to `key-drop.io` on load
-- [ ] 1.2 Ticker has rows on render and gains rows over time
-- [ ] 1.3 Relative timestamps are recent and plausible
-- [ ] 1.4 Generated drops never enter inventory, wallet, or history
-- [ ] 1.5 Rarity distribution skews toward common items
-- [ ] 1.6 Stats-bound elements show non-empty values
-- [ ] 1.7 Product images resolve locally or fall back to rarity cards
+- [x] 1.1 No connection attempts to `key-drop.io` on load — ab7088b
+- [x] 1.2 Ticker has rows on render and gains rows over time — ab7088b
+- [x] 1.3 Relative timestamps are recent and plausible — ab7088b
+- [x] 1.4 Generated drops never enter inventory, wallet, or history — ab7088b
+- [x] 1.5 Rarity distribution skews toward common items — ab7088b
+- [x] 1.6 Stats-bound elements show non-empty values — ab7088b
+- [x] 1.7 Product images resolve locally or fall back to rarity cards — ab7088b
 
 #### Manual
 
-- [ ] 1.8 Ticker looks and moves like the real site
-- [ ] 1.9 Drop cadence feels plausible
-- [ ] 1.10 Consistent across case, hub, and upgrader pages
-- [ ] 1.11 No console noise from failed sockets
+- [x] 1.8 Ticker looks and moves like the real site — ab7088b
+- [x] 1.9 Drop cadence feels plausible — ab7088b
+- [x] 1.10 Consistent across case, hub, and upgrader pages — ab7088b
+- [x] 1.11 No console noise from failed sockets — ab7088b

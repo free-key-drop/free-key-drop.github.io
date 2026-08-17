@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Keydrop Simulator — Wallet Admin</title>
+<style>
+  body {
+    font-family: -apple-system, system-ui, sans-serif;
+    background: #0f1626;
+    color: #e8ecf5;
+    /* Widened from the original 420px (opening-history-stats, S-06 Phase 2):
+       the wallet controls fit fine at 420px, but the history rows and
+       stats tables this phase adds are cramped there. 720px keeps the
+       single-column, mobile-friendly feel while giving a price column and
+       a thumbnail room to breathe. */
+    max-width: 720px;
+    margin: 48px auto;
+    padding: 0 16px;
+  }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  p.hint { color: #8a93a8; font-size: 13px; margin-top: 0; }
+  .balance { font-size: 40px; font-weight: 700; color: #f0c040; margin: 24px 0; }
+  .balance .unit { font-size: 16px; color: #8a93a8; margin-left: 8px; }
+  fieldset { border: 1px solid #2a3450; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  legend { padding: 0 6px; color: #8a93a8; font-size: 13px; }
+  input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #2a3450;
+    background: #131b30;
+    color: #e8ecf5;
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+  button {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: none;
+    background: #f0c040;
+    color: #0f1626;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .msg { min-height: 18px; font-size: 13px; color: #e05252; margin-top: 4px; }
+  button.danger { background: #e05252; color: #fff; }
+  button + button { margin-top: 8px; }
+  .confirm { display: none; margin-top: 12px; }
+  .confirm.open { display: block; }
+
+  /* ── History and stats (opening-history-stats, S-06 Phase 2) ──────────── */
+  h3.sub-heading { font-size: 14px; color: #8a93a8; margin: 16px 0 6px; }
+  table.stat-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 4px; }
+  table.stat-table th, table.stat-table td { text-align: left; padding: 5px 4px; border-bottom: 1px solid #1c2438; }
+  table.stat-table th { color: #8a93a8; font-weight: 500; }
+  table.stat-table td { color: #e8ecf5; text-align: right; }
+  table.stat-table.rarity-table th:first-child,
+  table.stat-table.rarity-table td:first-child { text-align: left; }
+  .rarity-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+  #history-list { max-height: 480px; overflow-y: auto; border: 1px solid #1c2438; border-radius: 6px; }
+  .hist-group { border-bottom: 1px solid #1c2438; }
+  .hist-group:last-child { border-bottom: none; }
+  .hist-group-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 8px; padding: 6px 10px; background: #131b30; font-size: 12px; color: #8a93a8;
+  }
+  .hist-case { flex: 1; color: #c7cede; font-weight: 600; }
+  .hist-roll-count { color: #f0c040; }
+  .hist-rows { display: flex; flex-direction: column; }
+  .hist-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; }
+  .hist-row + .hist-row { border-top: 1px dashed #1c2438; }
+  .hist-thumb { width: 40px; height: 24px; object-fit: contain; border-radius: 4px; background: #161b22; flex-shrink: 0; }
+  .hist-meta { flex: 1; min-width: 0; }
+  .hist-title { font-size: 13px; color: #e8ecf5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hist-sub { font-size: 11px; color: #8a93a8; margin-top: 2px; }
+  .hist-price { font-size: 13px; font-weight: 700; color: #f0c040; white-space: nowrap; }
+
+  button.secondary { background: #1c2438; color: #c7cede; }
+</style>
+</head>
+<body>
+<header style="display:none"></header>
+
+<h1>Keydrop Simulator — Wallet Admin</h1>
+<p class="hint">No login. This page is only as hidden as its URL.</p>
+
+<div class="balance"><span data-admin="balance" data-sim-bal>0.00</span><span class="unit">PLN</span></div>
+
+<fieldset>
+  <legend>Add to balance</legend>
+  <input type="text" inputmode="decimal" placeholder="Amount to add, e.g. 50" data-admin="add-input">
+  <button type="button" data-admin="add-btn">Add</button>
+  <div class="msg" data-admin="add-msg"></div>
+</fieldset>
+
+<fieldset>
+  <legend>Set balance</legend>
+  <input type="text" inputmode="decimal" placeholder="New balance, e.g. 100" data-admin="set-input">
+  <button type="button" data-admin="set-btn">Set</button>
+  <div class="msg" data-admin="set-msg"></div>
+</fieldset>
+
+<!-- ── Gold (daily-free-case, S-10 Phase 1) ─────────────────────────────
+     Sibling controls to the points balance above, same UI pattern (add /
+     set / display), but writing through wallet().setGold — a completely
+     separate localStorage key, never the points one. -->
+<div class="balance"><span data-admin="gold-balance" data-sim-gold>0.00</span><span class="unit">GOLD</span></div>
+
+<fieldset>
+  <legend>Add to gold</legend>
+  <input type="text" inputmode="decimal" placeholder="Amount to add, e.g. 50" data-admin="gold-add-input">
+  <button type="button" data-admin="gold-add-btn">Add</button>
+  <div class="msg" data-admin="gold-add-msg"></div>
+</fieldset>
+
+<fieldset>
+  <legend>Set gold</legend>
+  <input type="text" inputmode="decimal" placeholder="New gold balance, e.g. 100" data-admin="gold-set-input">
+  <button type="button" data-admin="gold-set-btn">Set</button>
+  <div class="msg" data-admin="gold-set-msg"></div>
+</fieldset>
+
+<fieldset>
+  <legend>Reset</legend>
+  <p class="hint">Wipes the points and gold balances to 0. Cannot be undone.</p>
+  <button type="button" class="danger" data-admin="reset-btn">Reset everything</button>
+  <div class="confirm" data-admin="reset-confirm">
+    <p class="hint">Are you sure? This cannot be undone.</p>
+    <button type="button" class="danger" data-admin="reset-confirm-btn">Yes, reset to 0</button>
+    <button type="button" data-admin="reset-cancel-btn">Cancel</button>
+  </div>
+</fieldset>
+
+<fieldset>
+  <legend>Opening stats</legend>
+  <p class="hint">Computed fresh from the history log every time this page loads — never a stored counter.</p>
+  <div data-admin="stats"></div>
+</fieldset>
+
+<fieldset>
+  <legend>Opening history</legend>
+  <p class="hint">Newest first. Multi-roll openings are grouped under one header.</p>
+  <div id="history-list" data-admin="history-list"></div>
+  <button type="button" class="secondary" data-admin="history-more" style="display:none; margin-top: 10px;">Show more</button>
+</fieldset>
+
+<script src="/keydrop/simulator.js"></script>
+<script src="/keydrop/web/KD/static/rarity-manifest.js"></script>
+<script>
+(function () {
+  function wallet() { return window.__simWallet; }
+
+  function render() {
+    document.querySelector('[data-admin="balance"]').textContent = wallet().getBalance().toFixed(2);
+    document.querySelector('[data-admin="gold-balance"]').textContent = wallet().getGold().toFixed(2);
+  }
+
+  // ── History and stats (opening-history-stats, S-06 Phase 2) ────────────
+  // Everything below reads kd_history fresh every call — nothing here is a
+  // stored/incrementally-maintained counter, so a corrupted counter can't
+  // exist (plan.md "Critical Implementation Details"). renderHistoryAndStats
+  // is the one entry point both DOMContentLoaded and doReset() call.
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function round2(v) {
+    return Math.round((v || 0) * 100) / 100;
+  }
+
+  function formatMoney(v) {
+    return round2(v).toFixed(2);
+  }
+
+  // Mirrors simulator.js's own RARITY_COLORS (the closed six-value `color`
+  // set — CLAUDE.md "Fidelity is a requirement"). Kept as a small local
+  // copy rather than threaded through window.__simArt: the set itself is a
+  // fixed property of the archive's data, not something this page and
+  // simulator.js could ever legitimately disagree on.
+  var RARITY_DOT_COLORS = {
+    red: '#eb4b4b', pink: '#d32ce6', violet: '#8847ff',
+    gold: '#e4ae39', blue: '#4b69ff', gray: '#b0c3d9'
+  };
+
+  function rarityBadge(color) {
+    var hex = RARITY_DOT_COLORS[color] || '#5a6472';
+    return '<span class="rarity-dot" style="background:' + hex + '"></span>' + escapeHtml(color || 'unknown');
+  }
+
+  // Single pass over the flat log (plan.md Performance Considerations: one
+  // pass, not a repeated full scan per figure). `actionSpent`/`actionSpentGold`
+  // dedupe case price per multi-roll opening — a 5-roll open must contribute
+  // its case price to totalSpent (or totalSpentGold) exactly once, not five
+  // times (plan 2.1), and must land in exactly one of the two buckets per
+  // the entry's own currency (gold-to-pln-rate plan.md Phase 2 #2).
+  function computeStats(history) {
+    var actionSpent = Object.create(null);
+    var actionSpentGold = Object.create(null);
+    var totalWonPoints = 0;
+    var totalWonGold = 0;
+    var bestDrop = null;
+    var perCase = Object.create(null);
+    var observedColor = Object.create(null);
+    var expectedColorSum = Object.create(null);
+    var knownCaseEntries = 0;
+    var manifest = window.__rarityManifest || {};
+
+    for (var i = 0; i < history.length; i++) {
+      var e = history[i] || {};
+      // Same currency guard as the won-side total below: a gold-priced
+      // open's casePrice must never fold into totalSpent (a PLN stat) —
+      // it goes into actionSpentGold instead, deduped by actionId exactly
+      // like the points side.
+      if (e.currency === 'gold') {
+        if (!(e.actionId in actionSpentGold)) actionSpentGold[e.actionId] = parseFloat(e.casePrice) || 0;
+      } else {
+        if (!(e.actionId in actionSpent)) actionSpent[e.actionId] = parseFloat(e.casePrice) || 0;
+      }
+
+      // Currency branch — real, not a promise in a comment (plan.md "the
+      // mistake is invisible in a table of plain numbers"). Gold never
+      // touches totalWonPoints/bestDrop.
+      if (e.currency === 'gold') {
+        totalWonGold += parseFloat(e.price) || 0;
+      } else {
+        var price = parseFloat(e.price) || 0;
+        totalWonPoints += price;
+        if (!bestDrop || price > (parseFloat(bestDrop.price) || 0)) bestDrop = e;
+      }
+
+      var caseTitle = e.caseTitle || '(unknown case)';
+      perCase[caseTitle] = (perCase[caseTitle] || 0) + 1;
+
+      var color = e.color || 'unknown';
+      observedColor[color] = (observedColor[color] || 0) + 1;
+
+      var manifestEntry = manifest[e.caseTitle];
+      if (manifestEntry) {
+        knownCaseEntries++;
+        for (var c in manifestEntry.colors) {
+          if (!Object.prototype.hasOwnProperty.call(manifestEntry.colors, c)) continue;
+          expectedColorSum[c] = (expectedColorSum[c] || 0) + manifestEntry.colors[c] / 100;
+        }
+      }
+    }
+
+    var totalSpent = 0;
+    for (var aid in actionSpent) {
+      if (Object.prototype.hasOwnProperty.call(actionSpent, aid)) totalSpent += actionSpent[aid];
+    }
+    totalSpent = round2(totalSpent);
+    var totalSpentGold = 0;
+    for (var gaid in actionSpentGold) {
+      if (Object.prototype.hasOwnProperty.call(actionSpentGold, gaid)) totalSpentGold += actionSpentGold[gaid];
+    }
+    // Tracked but not folded into totalSpent/netProfit (gold-to-pln-rate
+    // plan.md Phase 2 #2) — kept honest and available rather than silently
+    // dropped, mirroring totalGold's role on the won side.
+    totalSpentGold = round2(totalSpentGold);
+    var totalWon = round2(totalWonPoints);
+    // Rounded once, at the end, off the already-rounded totals above — not
+    // accumulated with per-entry rounding (plan.md: "no rounding drift").
+    var netProfit = round2(totalWon - totalSpent);
+    var totalGold = round2(totalWonGold);
+
+    var colorKeys = {};
+    Object.keys(observedColor).forEach(function (c) { colorKeys[c] = true; });
+    Object.keys(expectedColorSum).forEach(function (c) { colorKeys[c] = true; });
+
+    var rarityRows = Object.keys(colorKeys).sort().map(function (color) {
+      var observedCount = observedColor[color] || 0;
+      return {
+        color: color,
+        observedCount: observedCount,
+        observedPct: history.length ? round2((observedCount / history.length) * 100) : 0,
+        // null (not 0) means "no basis for a figure" — distinct from a
+        // real advertised probability of zero.
+        advertisedPct: knownCaseEntries ? round2((expectedColorSum[color] || 0) / knownCaseEntries * 100) : null
+      };
+    });
+
+    return {
+      totalOpenings: history.length,
+      totalSpent: totalSpent,
+      totalWon: totalWon,
+      netProfit: netProfit,
+      totalGold: totalGold,
+      totalSpentGold: totalSpentGold,
+      bestDrop: bestDrop,
+      perCase: perCase,
+      rarityRows: rarityRows,
+      knownCaseEntries: knownCaseEntries
+    };
+  }
+
+  function renderStats(stats) {
+    var el = document.querySelector('[data-admin="stats"]');
+    if (!stats.totalOpenings) {
+      // 2.7: empty log renders as an explicit zero/empty state, never a
+      // throw or a NaN/undefined leaking into the DOM.
+      el.innerHTML =
+        '<table class="stat-table">' +
+        '<tr><th>Total openings</th><td>0</td></tr>' +
+        '<tr><th>Total spent</th><td>0.00 PLN</td></tr>' +
+        '<tr><th>Total won (points only)</th><td>0.00 PLN</td></tr>' +
+        '<tr><th>Net profit/loss</th><td>0.00 PLN</td></tr>' +
+        '<tr><th>Gold won (separate)</th><td>0.00 gold</td></tr>' +
+        '<tr><th>Best drop</th><td>—</td></tr>' +
+        '</table><p class="hint">No openings recorded yet.</p>';
+      return;
+    }
+
+    var rows = [
+      ['Total openings', String(stats.totalOpenings)],
+      ['Total spent', formatMoney(stats.totalSpent) + ' PLN'],
+      ['Total won (points only)', formatMoney(stats.totalWon) + ' PLN'],
+      ['Net profit/loss', (stats.netProfit >= 0 ? '+' : '') + formatMoney(stats.netProfit) + ' PLN'],
+      ['Gold won (separate)', formatMoney(stats.totalGold) + ' gold'],
+      ['Best drop', stats.bestDrop
+        ? escapeHtml(stats.bestDrop.title || '(unknown item)') + ' — ' + formatMoney(stats.bestDrop.price) + ' PLN'
+        : '—']
+    ];
+    var html = '<table class="stat-table">' + rows.map(function (r) {
+      return '<tr><th>' + escapeHtml(r[0]) + '</th><td>' + r[1] + '</td></tr>';
+    }).join('') + '</table>';
+
+    html += '<h3 class="sub-heading">Openings per case</h3>';
+    var caseNames = Object.keys(stats.perCase).sort(function (a, b) { return stats.perCase[b] - stats.perCase[a]; });
+    html += '<table class="stat-table">' + caseNames.map(function (name) {
+      return '<tr><th>' + escapeHtml(name) + '</th><td>' + stats.perCase[name] + '</td></tr>';
+    }).join('') + '</table>';
+
+    html += '<h3 class="sub-heading">Observed vs. advertised rarity</h3>';
+    if (!stats.knownCaseEntries) {
+      html += '<p class="hint">No recorded opening matches a known case drop table.</p>';
+    } else {
+      html += '<table class="stat-table rarity-table"><tr><th>Rarity</th><th>Observed</th><th>Advertised</th></tr>' +
+        stats.rarityRows.map(function (r) {
+          return '<tr><td>' + rarityBadge(r.color) + '</td>' +
+            '<td>' + r.observedCount + ' (' + r.observedPct.toFixed(2) + '%)</td>' +
+            '<td>' + (r.advertisedPct === null ? '—' : r.advertisedPct.toFixed(2) + '%') + '</td></tr>';
+        }).join('') + '</table>';
+    }
+
+    el.innerHTML = html;
+  }
+
+  // actionId groups are contiguous in the log (handleOpen's per-roll loop
+  // is synchronous, so nothing can interleave two opens' rolls) but this
+  // groups by a Map keyed on actionId rather than relying on that, so a
+  // pathological non-contiguous log still groups correctly.
+  function groupHistory(history) {
+    var order = [];
+    var byId = Object.create(null);
+    for (var i = 0; i < history.length; i++) {
+      var e = history[i];
+      var g = byId[e.actionId];
+      if (!g) {
+        g = { actionId: e.actionId, entries: [], wonAt: e.wonAt, caseTitle: e.caseTitle };
+        byId[e.actionId] = g;
+        order.push(g);
+      }
+      g.entries.push(e);
+      if (e.wonAt > g.wonAt) g.wonAt = e.wonAt;
+    }
+    // Newest first (plan 2.9).
+    order.sort(function (a, b) { return b.wonAt - a.wonAt; });
+    return order;
+  }
+
+  function renderHistoryRow(entry) {
+    var row = document.createElement('div');
+    row.className = 'hist-row';
+
+    var placeholder = window.__simArt.placeholderSvg({ fullTitle: entry.title, color: entry.color });
+    var img = document.createElement('img');
+    img.className = 'hist-thumb';
+    img.alt = entry.title || '';
+    if (entry.image) {
+      img.src = entry.image;
+      // Pre-empt simulator.js's own generic <img> error patch: it falls
+      // back to a neutral, title-only placeholder because it has no way to
+      // know this entry's rarity `color`. We do, so we attach our own
+      // handler (reusing the exact same placeholderSvg — graceful-
+      // missing-art, S-05) and mark __simErr so the shared MutationObserver
+      // skips wiring its own, weaker handler on top of ours.
+      img.__simErr = true;
+      img.addEventListener('error', function () {
+        if (img.dataset.simFallback) return;
+        img.dataset.simFallback = '1';
+        img.src = placeholder;
+      });
+    } else {
+      img.src = placeholder;
+    }
+    row.appendChild(img);
+
+    var meta = document.createElement('div');
+    meta.className = 'hist-meta';
+    meta.innerHTML =
+      '<div class="hist-title">' + escapeHtml(entry.title || '(unknown item)') + '</div>' +
+      '<div class="hist-sub">' + rarityBadge(entry.color) + '</div>';
+    row.appendChild(meta);
+
+    var price = document.createElement('div');
+    price.className = 'hist-price';
+    price.textContent = formatMoney(entry.price) + (entry.currency === 'gold' ? ' gold' : ' PLN');
+    row.appendChild(price);
+
+    return row;
+  }
+
+  function renderHistoryGroup(group) {
+    var wrap = document.createElement('div');
+    wrap.className = 'hist-group';
+
+    var header = document.createElement('div');
+    header.className = 'hist-group-header';
+    var time = new Date(group.wonAt).toLocaleString();
+    header.innerHTML =
+      '<span class="hist-time">' + escapeHtml(time) + '</span>' +
+      '<span class="hist-case">' + escapeHtml(group.caseTitle || '(unknown case)') + '</span>' +
+      (group.entries.length > 1 ? '<span class="hist-roll-count">' + group.entries.length + ' rolls</span>' : '');
+    wrap.appendChild(header);
+
+    var rows = document.createElement('div');
+    rows.className = 'hist-rows';
+    group.entries.forEach(function (e) { rows.appendChild(renderHistoryRow(e)); });
+    wrap.appendChild(rows);
+
+    return wrap;
+  }
+
+  // Batched/incremental rendering so a large log stays responsive (plan
+  // 2.12): only HISTORY_PAGE_SIZE groups are built as real DOM nodes at a
+  // time, appended via one DocumentFragment (a single reflow per batch),
+  // with a "Show more" button revealing the rest on demand instead of
+  // building hundreds of rows no one is looking at yet.
+  var HISTORY_PAGE_SIZE = 40;
+  var historyGroups = [];
+  var historyRendered = 0;
+
+  function appendHistoryBatch() {
+    var container = document.querySelector('[data-admin="history-list"]');
+    var moreBtn = document.querySelector('[data-admin="history-more"]');
+    var frag = document.createDocumentFragment();
+    var end = Math.min(historyRendered + HISTORY_PAGE_SIZE, historyGroups.length);
+    for (var i = historyRendered; i < end; i++) {
+      frag.appendChild(renderHistoryGroup(historyGroups[i]));
+    }
+    container.appendChild(frag);
+    historyRendered = end;
+    if (historyRendered >= historyGroups.length) {
+      moreBtn.style.display = 'none';
+    } else {
+      moreBtn.style.display = 'block';
+      moreBtn.textContent = 'Show more (' + (historyGroups.length - historyRendered) + ' remaining)';
+    }
+  }
+
+  function renderHistory(history) {
+    var container = document.querySelector('[data-admin="history-list"]');
+    var moreBtn = document.querySelector('[data-admin="history-more"]');
+    container.innerHTML = '';
+    historyGroups = groupHistory(history);
+    historyRendered = 0;
+    if (!historyGroups.length) {
+      container.innerHTML = '<p class="hint" style="padding:10px;">No openings recorded yet.</p>';
+      moreBtn.style.display = 'none';
+      return;
+    }
+    appendHistoryBatch();
+  }
+
+  document.querySelector('[data-admin="history-more"]').addEventListener('click', appendHistoryBatch);
+
+  function renderHistoryAndStats() {
+    var history = wallet().getHistory();
+    renderStats(computeStats(history));
+    renderHistory(history);
+  }
+
+  // Rejects empty/whitespace and anything Number() can't parse as a finite
+  // amount, without writing to the wallet.
+  function parseAmount(raw) {
+    if (typeof raw !== 'string') return NaN;
+    var trimmed = raw.trim();
+    if (trimmed === '') return NaN;
+    var n = Number(trimmed);
+    return isFinite(n) ? n : NaN;
+  }
+
+  document.querySelector('[data-admin="add-btn"]').addEventListener('click', function () {
+    var input = document.querySelector('[data-admin="add-input"]');
+    var msg = document.querySelector('[data-admin="add-msg"]');
+    var amount = parseAmount(input.value);
+    if (isNaN(amount)) {
+      msg.textContent = 'Enter a number.';
+      return;
+    }
+    msg.textContent = '';
+    wallet().setBalance(wallet().getBalance() + amount);
+    render();
+    input.value = '';
+  });
+
+  document.querySelector('[data-admin="set-btn"]').addEventListener('click', function () {
+    var input = document.querySelector('[data-admin="set-input"]');
+    var msg = document.querySelector('[data-admin="set-msg"]');
+    var amount = parseAmount(input.value);
+    if (isNaN(amount)) {
+      msg.textContent = 'Enter a number.';
+      return;
+    }
+    msg.textContent = '';
+    wallet().setBalance(amount);
+    render();
+    input.value = '';
+  });
+
+  // ── Gold controls (daily-free-case, S-10 Phase 1) ──────────────────────
+  // Same add/set pattern as points above, writing through wallet().setGold
+  // — a completely separate key, never touching kd_balance.
+  document.querySelector('[data-admin="gold-add-btn"]').addEventListener('click', function () {
+    var input = document.querySelector('[data-admin="gold-add-input"]');
+    var msg = document.querySelector('[data-admin="gold-add-msg"]');
+    var amount = parseAmount(input.value);
+    if (isNaN(amount)) {
+      msg.textContent = 'Enter a number.';
+      return;
+    }
+    msg.textContent = '';
+    wallet().setGold(wallet().getGold() + amount);
+    render();
+    input.value = '';
+  });
+
+  document.querySelector('[data-admin="gold-set-btn"]').addEventListener('click', function () {
+    var input = document.querySelector('[data-admin="gold-set-input"]');
+    var msg = document.querySelector('[data-admin="gold-set-msg"]');
+    var amount = parseAmount(input.value);
+    if (isNaN(amount)) {
+      msg.textContent = 'Enter a number.';
+      return;
+    }
+    msg.textContent = '';
+    wallet().setGold(amount);
+    render();
+    input.value = '';
+  });
+
+  // Reset scope — one place to extend. Each entry writes an explicit value
+  // rather than deleting its key: a missing kd_balance reads back as the
+  // 100 default (simulator.js getBalance), not 0, and a missing
+  // kd_next_loser_id would read back as 1000 anyway but a future key might
+  // not have so forgiving a fallback. opening-history-stats (S-06) adds to
+  // this array, not a new special case elsewhere.
+  var RESET_TARGETS = [
+    { key: wallet().BALANCE_KEY, reset: function () { wallet().setBalance(0); } },
+    { key: wallet().LOSER_ID_KEY, reset: function () { localStorage.setItem(wallet().LOSER_ID_KEY, '1000'); } },
+    { key: wallet().INVENTORY_KEY, reset: function () { wallet().resetInventory(); } },
+    // opening-history-stats (S-06): history is append-only everywhere else
+    // in the simulator (see simulator.js's "Opening history" section) — this
+    // reset button is the one deliberate exception.
+    { key: wallet().HISTORY_KEY, reset: function () { wallet().resetHistory(); } },
+    // daily-free-case (S-10 Phase 1): gold joins the single reset action,
+    // written explicitly to 0 (not deleted) for the same reason kd_balance
+    // is — a missing key must never be mistaken for "reset already ran".
+    { key: wallet().GOLD_KEY, reset: function () { wallet().setGold(0); } },
+    // my-account-page (S-14 Phase 1): nickname joins the single reset
+    // action too, or a stale nickname would silently survive "Reset
+    // everything" — the same failure mode flagged for gold above.
+    { key: wallet().NICKNAME_KEY, reset: function () { wallet().setNickname(wallet().DEFAULT_NICKNAME); } }
+  ];
+
+  function doReset() {
+    RESET_TARGETS.forEach(function (t) { t.reset(); });
+    render();
+    renderHistoryAndStats();
+  }
+
+  document.querySelector('[data-admin="reset-btn"]').addEventListener('click', function () {
+    document.querySelector('[data-admin="reset-confirm"]').classList.add('open');
+  });
+
+  document.querySelector('[data-admin="reset-cancel-btn"]').addEventListener('click', function () {
+    document.querySelector('[data-admin="reset-confirm"]').classList.remove('open');
+  });
+
+  document.querySelector('[data-admin="reset-confirm-btn"]').addEventListener('click', function () {
+    doReset();
+    document.querySelector('[data-admin="reset-confirm"]').classList.remove('open');
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    render();
+    renderHistoryAndStats();
+  });
+})();
+</script>
+</body>
+</html>

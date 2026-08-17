@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { pendingUnless } from './ownership.js';
-import { seedWallet, getBalance, getLoserId, expectedBalance } from './wallet.js';
+import { seedWallet, getBalance, getLoserId, expectedBalance, seedNickname, getNicknameDirect, DEFAULT_NICKNAME } from './wallet.js';
 
 // All PENDING until hidden-admin-panel (S-04) lands — written against its
 // plan (panel path, reset-writes-zero semantics, storage propagation), not
@@ -102,6 +102,17 @@ test.describe('hidden admin panel', () => {
     expect(await getBalance(page)).toBe(0);
   });
 
+  test('reset restores the nickname to its default', async ({ page }) => {
+    pendingUnless(test, 'hidden-admin-panel');
+
+    await seedWallet(page, { balance: 77 });
+    await seedNickname(page, 'Custom Name');
+    await gotoPanel(page);
+    await resetViaPanel(page);
+
+    expect(await getNicknameDirect(page)).toBe(DEFAULT_NICKNAME);
+  });
+
   test('reset restores kd_next_loser_id to its initial value', async ({ page }) => {
     pendingUnless(test, 'hidden-admin-panel');
 
@@ -135,7 +146,11 @@ test.describe('hidden admin panel', () => {
   test('a value written by the panel, then spent by a case opening, is exact end to end', async ({ page }) => {
     pendingUnless(test, 'hidden-admin-panel');
 
-    await seedWallet(page, { balance: 0 });
+    // No seedWallet here: it registers via page.addInitScript, which
+    // re-fires on every navigation after registration — including the
+    // second goto() below — and would silently zero the panel's write
+    // before brass.html ever loads. A fresh Playwright context already
+    // starts with no kd_balance key, which is all this test needs.
     await gotoPanel(page);
     await setBalanceViaPanel(page, 100);
 

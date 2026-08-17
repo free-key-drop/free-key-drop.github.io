@@ -1,0 +1,138 @@
+#!/usr/bin/env node
+// Upgrader (S-08) Phase 1 — the target catalogue.
+//
+// The archive never captured a response for `__upgraderEndpoints.upgradeSkins`
+// (upgrader/research.md), so the catalogue of things a player can upgrade
+// *toward* has to be built from the one price- and rarity-annotated item
+// pool the archive does have: the 101 case pages' own `var __case = {...}`
+// drop tables (2635 base items, 2323 of them skins with per-wear-condition
+// pricing in `pf[]`).
+//
+// Emits one catalogue entry per (item, priced wear-condition variant) for
+// skins — not one per base item — because keydrop's real upgrader targets
+// are concrete, individually-priced tradeable skins, and collapsing every
+// wear condition into a single item-level price would both lose price
+// resolution and misrepresent what a "target" is. Game-key items have no
+// `pf` array and already carry a single top-level price, so they pass
+// through as one entry each.
+//
+// Read-only against public/keydrop/en/ (never written to). Output is a
+// plain <script> file, not JSON, so the Upgrader page can load it with a
+// synchronous <script src> tag ahead of the upgrader bundle — the
+// interceptor in simulator.js needs the catalogue available the instant a
+// request arrives, and a page with no server has no cheaper way to
+// guarantee that than "already parsed before the bundle's first fetch."
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const MIRROR_ROOT = path.join(ROOT, 'public', 'keydrop');
+const EN_DIR = path.join(MIRROR_ROOT, 'en');
+const OUT_PATH = path.join(MIRROR_ROOT, 'web', 'KD', 'static', 'upgrade-catalogue.js');
+
+const CASE_DIRS = [
+  path.join(EN_DIR, 'skins', 'category'),
+];
+
+// Same quote-aware brace matcher as build-image-manifest.js — __case is a
+// JS object literal (unquoted keys, single-quoted strings, trailing
+// commas), not JSON, so it's extracted by balancing braces and evaluated,
+// not parsed as text. Safe here because the input is this repo's own
+// already-downloaded mirror content, not third-party input fetched at run
+// time.
+function extractCaseObject(html) {
+  const marker = 'var __case = ';
+  const markerIndex = html.indexOf(marker);
+  if (markerIndex === -1) return null;
+  const braceStart = markerIndex + marker.length;
+  let depth = 0;
+  let inString = null;
+  let escaped = false;
+  let i = braceStart;
+  for (; i < html.length; i++) {
+    const ch = html[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === inString) inString = null;
+      continue;
+    }
+    if (ch === "'" || ch === '"') { inString = ch; continue; }
+    if (ch === '{') depth++;
+    else if (ch === '}') { depth--; if (depth === 0) { i++; break; } }
+  }
+  const snippet = html.slice(braceStart, i);
+  // eslint-disable-next-line no-eval -- trusted, local, already-downloaded archive content
+  return eval('(' + snippet + ')');
+}
+
+function listCasePages() {
+  const pages = [];
+  for (const dir of CASE_DIRS) {
+    for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.html')).sort()) {
+      pages.push(path.join(dir, f));
+    }
+  }
+  return pages;
+}
+
+const catalogue = new Map(); // id -> entry, first-seen wins (dedup across pages)
+
+for (const file of listCasePages()) {
+  const html = fs.readFileSync(file, 'utf8');
+  const caseData = extractCaseObject(html);
+  if (!caseData || !Array.isArray(caseData.items)) continue;
+
+  for (const item of caseData.items) {
+    if (Array.isArray(item.pf) && item.pf.length) {
+      // Skin — one catalogue entry per priced wear-condition variant.
+      item.pf.forEach((variant, idx) => {
+        if (typeof variant.price !== 'number') return;
+        const id = `${item.id}:${idx}`;
+        if (catalogue.has(id)) return;
+        catalogue.set(id, {
+          id,
+          title: item.title || '',
+          subtitle: item.subtitle || '',
+          itemImg: item.icon || item.cover || item.photo || '',
+          price: variant.price,
+          color: item.color || null,
+        });
+      });
+    } else if (typeof item.price !== 'undefined') {
+      // Game-key item — single top-level price, no wear variants.
+      const id = String(item.id);
+      if (catalogue.has(id)) continue;
+      const price = parseFloat(item.price);
+      if (isNaN(price)) continue;
+      catalogue.set(id, {
+        id,
+        title: item.title || '',
+        subtitle: item.subtitle || '',
+        itemImg: item.cover || item.icon || item.photo || '',
+        price,
+        color: item.color || null,
+      });
+    }
+  }
+}
+
+const entries = [...catalogue.values()];
+entries.sort((a, b) => a.price - b.price); // deterministic output order
+
+const header =
+  '// GENERATED by scripts/build-upgrade-catalogue.js — do not hand-edit.\n' +
+  '// One entry per priced skin wear-condition variant (or per game-key item),\n' +
+  '// deduplicated across all 101 en/ case pages. Loaded as a plain script\n' +
+  '// (not fetched JSON) so it is available synchronously before the upgrader\n' +
+  '// bundle makes its first request. See upgrader/plan.md Phase 1.\n';
+
+fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
+fs.writeFileSync(OUT_PATH, header + 'window.__upgradeCatalogue = ' + JSON.stringify(entries) + ';\n');
+
+console.log(`upgrade-catalogue: ${entries.length} entries from ${catalogue.size} distinct ids`);
+console.log(`price range: ${entries[0].price} .. ${entries[entries.length - 1].price}`);
+console.log(`written to ${path.relative(ROOT, OUT_PATH)}`);

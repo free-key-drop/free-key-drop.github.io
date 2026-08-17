@@ -165,35 +165,35 @@ The log starts empty; openings before this slice are not retroactively recorded.
 
 #### Automated
 
-- [ ] 1.1 One entry per roll; five-roll shares one action id
-- [ ] 1.2 Entries persist after the item is sold
-- [ ] 1.3 Entries persist across reloads and pages
-- [ ] 1.4 Daily-case awards recorded with gold as currency
-- [ ] 1.5 Ticker drops never appear in the log
-- [ ] 1.6 Admin reset clears the history
-- [ ] 1.7 Nothing but reset removes an entry
+- [x] 1.1 One entry per roll; five-roll shares one action id — d800a43
+- [x] 1.2 Entries persist after the item is sold — d800a43
+- [x] 1.3 Entries persist across reloads and pages — d800a43
+- [x] 1.4 Daily-case awards recorded with gold as currency — d800a43
+- [x] 1.5 Ticker drops never appear in the log — d800a43
+- [x] 1.6 Admin reset clears the history — d800a43
+- [x] 1.7 Nothing but reset removes an entry — d800a43
 
 #### Manual
 
-- [ ] 1.8 Open, sell, reload — opening still recorded
-- [ ] 1.9 Multi-roll openings group sensibly
+- [x] 1.8 Open, sell, reload — opening still recorded — d800a43
+- [x] 1.9 Multi-roll openings group sensibly — d800a43
 
 ### Phase 2: History and stats in the admin panel
 
 #### Automated
 
-- [ ] 2.1 Total spent equals summed case prices
-- [ ] 2.2 Total won equals summed award prices, points only
-- [ ] 2.3 Net profit equals won minus spent, no drift
-- [ ] 2.4 Gold totals kept separate from points
-- [ ] 2.5 Best drop matches the highest-priced entry
-- [ ] 2.6 Openings per case sums to total openings
-- [ ] 2.7 Empty log renders zeros without erroring
-- [ ] 2.8 Rarity comparison reports observed and advertised per band
+- [x] 2.1 Total spent equals summed case prices — 9aecdea
+- [x] 2.2 Total won equals summed award prices, points only — 9aecdea
+- [x] 2.3 Net profit equals won minus spent, no drift — 9aecdea
+- [x] 2.4 Gold totals kept separate from points — 9aecdea
+- [x] 2.5 Best drop matches the highest-priced entry — 9aecdea
+- [x] 2.6 Openings per case sums to total openings — 9aecdea
+- [x] 2.7 Empty log renders zeros without erroring — 9aecdea
+- [x] 2.8 Rarity comparison reports observed and advertised per band — 9aecdea
 
 #### Manual
 
-- [ ] 2.9 History table legible and correctly ordered
-- [ ] 2.10 Statistics match a hand-checked session
-- [ ] 2.11 Observed rarity converges toward advertised over many openings
-- [ ] 2.12 Panel responsive with a large history
+- [x] 2.9 History table legible and correctly ordered — 9aecdea
+- [x] 2.10 Statistics match a hand-checked session — 9aecdea
+- [x] 2.11 Observed rarity converges toward advertised over many openings — 9aecdea
+- [x] 2.12 Panel responsive with a large history — 9aecdea

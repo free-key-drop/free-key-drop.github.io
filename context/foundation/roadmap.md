@@ -52,17 +52,17 @@ The archive already contains everything needed. The work is not to build a case 
 | F-03 | `offline-asset-integrity`  | (foundation) pages render offline — fonts, asset bases, sounds    | F-01             | §Non-Functional Reqs, §Guardrails              | implemented |
 | S-01 | `skins-cases-open`         | open any of the 87 CS:GO cases — spin, sound, reveal, deduction   | F-01, F-02       | US-01, FR-002, FR-003, FR-004, FR-007          | implemented  |
 | S-02 | `gamekey-cases-open`       | open any of the 14 game-key cases — same full flow                | F-01, F-02       | US-01, FR-002, FR-003, FR-004, FR-007          | implemented  |
-| S-03 | `wallet-session-integrity` | always see the balance, and be blocked from unaffordable cases    | S-01, S-02       | US-01, FR-001, FR-005, FR-006, FR-007, FR-008  | planned  |
-| S-04 | `hidden-admin-panel`       | set, top up, and reset the virtual balance from a secret URL      | F-01             | FR-009, FR-010, FR-011, FR-013                 | planned  |
-| S-05 | `graceful-missing-art`     | see a styled, named card instead of a broken image                | F-01             | FR-004, §Guardrails                            | planned  |
-| S-07 | `inventory`                | keep, view, and sell the skins won from cases                     | S-01, S-02       | FR-014, FR-015, FR-016                         | planned  |
-| S-06 | `opening-history-stats`    | review past openings and stats in the admin panel                 | S-03, S-04, S-07 | FR-012                                         | planned  |
-| S-08 | `upgrader`                 | stake owned skins on an upgrade and win or lose them              | S-07             | FR-017, FR-018, FR-019                         | planned  |
-| S-09 | `livedrop-ticker`          | see a live-drop ticker with plausible local drops                 | F-01             | FR-021                                         | planned  |
-| S-10 | `daily-free-case`          | open the daily free case and receive gold                         | S-03             | FR-020, FR-022                                 | planned  |
-| S-11 | `gold-area`                | use the gold area page without dead calls                         | S-10             | FR-023                                         | planned  |
-| S-12 | `skin-changer`             | use the skin changer against a simulated API                      | S-07             | FR-024                                         | planned  |
-| S-13 | `image-recovery`           | see real skin and game artwork instead of placeholders            | S-05             | FR-004, §Guardrails                            | planned  |
+| S-03 | `wallet-session-integrity` | always see the balance, and be blocked from unaffordable cases    | S-01, S-02       | US-01, FR-001, FR-005, FR-006, FR-007, FR-008  | implemented  |
+| S-04 | `hidden-admin-panel`       | set, top up, and reset the virtual balance from a secret URL      | F-01             | FR-009, FR-010, FR-011, FR-013                 | implemented  |
+| S-05 | `graceful-missing-art`     | see a styled, named card instead of a broken image                | F-01             | FR-004, §Guardrails                            | implemented  |
+| S-07 | `inventory`                | keep, view, and sell the skins won from cases                     | S-01, S-02       | FR-014, FR-015, FR-016                         | implemented  |
+| S-06 | `opening-history-stats`    | review past openings and stats in the admin panel                 | S-03, S-04, S-07 | FR-012                                         | implemented  |
+| S-08 | `upgrader`                 | stake owned skins on an upgrade and win or lose them              | S-07             | FR-017, FR-018, FR-019                         | implemented  |
+| S-09 | `livedrop-ticker`          | see a live-drop ticker with plausible local drops                 | F-01             | FR-021                                         | implemented  |
+| S-10 | `daily-free-case`          | open the daily free case and receive gold                         | S-03             | FR-020, FR-022                                 | implemented  |
+| S-11 | `gold-area`                | use the gold area page without dead calls                         | S-10             | FR-023                                         | implemented  |
+| S-12 | `skin-changer`             | use the skin changer against a simulated API                      | S-07             | FR-024                                         | implemented  |
+| S-13 | `image-recovery`           | see real skin and game artwork instead of placeholders            | S-05             | FR-004, §Guardrails                            | implemented  |
 
 ## Streams
 
@@ -167,7 +167,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** FR-005 is unimplemented and the zero-clamp masks overdraft. The balance element must be **constructed** — the archive was scraped logged out, so no logged-in header markup exists.
-- **Status:** planned
+- **Status:** implemented
 
 ### S-04: Hidden admin panel
 
@@ -179,7 +179,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Fully parallel — one new file, no existing file modified except additively. Reset must write `0`, not delete the key, or the default restores 100.
-- **Status:** planned
+- **Status:** implemented
 
 ### S-05: Missing artwork degrades gracefully
 
@@ -191,7 +191,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** The gap is permanent — 196/785 skin icons and 152/158 game covers absent, CDN dead. Game-key pages are 96% placeholder, so this is the visual experience for a whole category.
-- **Status:** planned
+- **Status:** implemented
 
 ### S-07: Inventory
 
@@ -204,7 +204,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Unknowns:**
   - Should inventory be capped, and what happens at the cap? — Owner: builder. Block: no.
 - **Risk:** The substrate three later slices depend on, so its shape matters more than its size — S-06, S-08, and S-12 all read from it. Sequenced right after the opening fixes because the recording point is the open handler those slices rewrite. Deliberately a vertical slice (persist + view + sell) rather than a bare persistence foundation, so it delivers something usable on its own.
-- **Status:** planned
+- **Status:** implemented
 
 ### S-06: Opening history and stats
 
@@ -217,7 +217,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Unknowns:**
   - Record every roll individually, or aggregate per opening for multi-roll? — Owner: builder. Block: no.
 - **Risk:** Explicitly nice-to-have; the simulator is fully usable without it, so it is the safest thing to drop if the window tightens.
-- **Status:** planned
+- **Status:** implemented
 
 ### S-08: Upgrader
 
@@ -230,7 +230,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Unknowns:** —
   > The chance formula was recovered verbatim from the bundle on 2026-08-04: `chance = min((stake × (1 − kdp)) / targetValue, maxChance)`, where `stake` is the summed price of staked skins plus any staked balance. Nothing about the mechanic is left to guess.
 - **Risk:** The largest new feature, and the one whose scope was previously misjudged — it was parked as needing bots and a server, and needs neither. The client bundle, all parameters, and the exact chance formula ship in the archive; the work is interception plus sourcing an `upgradeSkins` catalogue from the 2635 known items.
-- **Status:** planned
+- **Status:** implemented
 
 ### S-09: Live-drop ticker
 
@@ -242,7 +242,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Purely cosmetic but visible on every page — the ticker currently shows frozen seed rows and attempts a socket connection to a dead host (222 references across `en/`). Highly parallel: needs only F-01.
-- **Status:** planned
+- **Status:** implemented
 
 ### S-10: Daily free case
 
@@ -253,9 +253,9 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Parallel with:** S-06, S-07, S-08
 - **Blockers:** —
 - **Unknowns:**
-  - The 22 items carry **no `pfPercent`** — weights were server-side. What distribution should the gold awards use? Owner: builder. Block: no.
+  - ~~The 22 items carry **no `pfPercent`** — weights were server-side. What distribution should the gold awards use? Owner: builder. Block: no.~~ **RESOLVED 2026-08-07:** `__loser` actually carries 36 items, only 16 GOLD-typed (5-5000, not 5-500 as first measured). Builder chose a small-common/large-rare weighting, defined and commented in `simulator.js` as a local approximation, verified directionally over an 800-draw sample.
 - **Risk:** Introduces a **second currency** the wallet does not model; gold must be tracked and displayed alongside points, which is why it depends on the balance work in S-03. Its item images (`/web/assets/daily-case/`) are missing entirely, so it relies on S-05's placeholder treatment to look right.
-- **Status:** planned
+- **Status:** implemented
 
 ### S-11: Gold area
 
@@ -294,7 +294,7 @@ What's already in place as of 2026-08-04 (measured — see `archive-recon.md`).
 - **Unknowns:**
   - What hit rate do the public routes actually achieve? — Owner: builder. Block: no; Phase 1's manifest makes it measurable before any fetching starts.
 - **Risk:** Reverses a parked decision, so the burden is on this slice to prove the premise. The real danger is not failure but **silent wrongness** — a lookup that returns a plausible-looking wrong skin is invisible forever and corrupts exactly the fidelity this project exists to reproduce. Hence content verification before writing, provenance per file, and a human sample check. Also the only slice besides F-03 that touches the network, so it must not weaken the offline guarantee.
-- **Status:** planned
+- **Status:** implemented
 
 ## Backlog Handoff
 

@@ -134,16 +134,16 @@ No migration; no persisted state is added.
 
 #### Automated
 
-- [ ] 1.1 `Gold.html` issues no request to `key-drop.com`
-- [ ] 1.2 Promo-code submission returns a local response
-- [ ] 1.3 Form renders a rejection state, not an error state
-- [ ] 1.4 Promo-code history renders an empty state
-- [ ] 1.5 No promo code changes points or gold
-- [ ] 1.6 Displayed gold matches the stored value
-- [ ] 1.7 Same behaviour holds on `Daily_free.html` and `skin-changer.html`
+- [x] 1.1 `Gold.html` issues no request to `key-drop.com` — 7b6d46b
+- [x] 1.2 Promo-code submission returns a local response — 7b6d46b
+- [x] 1.3 Form renders a rejection state, not an error state — 7b6d46b
+- [x] 1.4 Promo-code history renders an empty state — 7b6d46b
+- [x] 1.5 No promo code changes points or gold — 7b6d46b
+- [x] 1.6 Displayed gold matches the stored value — 7b6d46b
+- [x] 1.7 Same behaviour holds on `Daily_free.html` and `skin-changer.html` — 7b6d46b
 
 #### Manual
 
-- [ ] 1.8 Page renders correctly with no broken regions
-- [ ] 1.9 Code submission gives immediate sensible feedback
-- [ ] 1.10 Gold figure matches the header
+- [x] 1.8 Page renders correctly with no broken regions — 7b6d46b
+- [x] 1.9 Code submission gives immediate sensible feedback — 7b6d46b
+- [x] 1.10 Gold figure matches the header — 7b6d46b

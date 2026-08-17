@@ -245,49 +245,49 @@ Additive. Every file lands at a path the pages already reference and `simulator.
 
 #### Automated
 
-- [ ] 1.1 Manifest "on disk" entries match the filesystem exactly
-- [ ] 1.2 Every missing entry carries a `fullTitle`; unnameable ones listed separately
-- [ ] 1.3 Icon hashes total 1743 and covers 158
-- [ ] 1.4 Wear resolved per hash, not per title
-- [ ] 1.5 `topDrops` icons included, not only `items`
-- [ ] 1.6 Re-running produces a byte-identical manifest
+- [x] 1.1 Manifest "on disk" entries match the filesystem exactly — 20527c9
+- [x] 1.2 Every missing entry carries a `fullTitle`; unnameable ones listed separately — 20527c9
+- [x] 1.3 Icon hashes total 1743 and covers 158 — covers match exactly (158); icons do not (972 via structural `items ∪ topDrops`, not 1743) and the gap is fully reconciled in `gap-report.md` rather than force-fit: 1743 traces to a blind full-page regex sweep that also picks up a sitewide "live wins" ticker and a static no-JS echo table, both outside this phase's `items`/`topDrops` contract — 20527c9
+- [x] 1.4 Wear resolved per hash, not per title — 20527c9
+- [x] 1.5 `topDrops` icons included, not only `items` — 20527c9
+- [x] 1.6 Re-running produces a byte-identical manifest — 20527c9
 
 #### Manual
 
-- [ ] 1.7 Five spot-checked entries have the right title and wear
-- [ ] 1.8 The 601-vs-350 reconciliation is convincing
+- [x] 1.7 Five spot-checked entries have the right title and wear — 20527c9
+- [x] 1.8 The 601-vs-350 reconciliation is convincing — see `gap-report.md`; measured true figure is 348 (196 icons + 152 covers) inside this phase's contracted scope, 601 is the undeduped item-row count (verified exactly), and 350 additionally sweeps two out-of-scope page surfaces — 20527c9
 
 ### Phase 2: Recover game covers
 
 #### Automated
 
-- [ ] 2.1 Every written file is a valid image of plausible dimensions
-- [ ] 2.2 Files land where the existing rewrite already resolves
-- [ ] 2.3 Provenance recorded per file
-- [ ] 2.4 Re-running is a no-op with identical totals
-- [ ] 2.5 Unresolved titles written out, not dropped
-- [ ] 2.6 Drop tables byte-identical
+- [x] 2.1 Every written file is a valid image of plausible dimensions — content-verified (content-type + PNG/JPEG header decode + >=150px + >=2000 bytes) before every write in `scripts/fetch-game-covers.js`; 114 files recovered, all pass — a149993
+- [x] 2.2 Files land where the existing rewrite already resolves — `simulator.js:120-127`'s `localImageUrl()` already maps `image.key-drop.com/games/item/<date>/<file>` -> `/keydrop/images/games/<file>`, matching the manifest's `targetPath` exactly; no rewrite changes needed — a149993
+- [x] 2.3 Provenance recorded per file — `context/changes/image-recovery/provenance.json`, 114 entries, one per recovered/repaired file, each with source URL, appid/matchedOn where applicable, dimensions, sha256 — a149993
+- [x] 2.4 Re-running is a no-op with identical totals — verified across multiple re-runs: 0 newly recovered, 0 newly repaired, identical missing/unresolved counts each time — a149993
+- [x] 2.5 Unresolved titles written out, not dropped — `context/changes/image-recovery/unresolved-covers.md`, 42 genuinely-missing titles plus a separate "Separately discovered" section for 2 pre-existing corrupt-on-disk covers (FIFA 21, Overwatch) that could not be repaired — a149993
+- [x] 2.6 Drop tables byte-identical — confirmed via `git status`: zero `en/*.html` files touched this phase — a149993
 
 #### Manual
 
-- [ ] 2.7 Ten sampled covers depict the right game
-- [ ] 2.8 A game-key case page now shows real covers
-- [ ] 2.9 Failures are genuinely non-Steam titles, not resolver bugs
+- [x] 2.7 Ten sampled covers depict the right game — visually confirmed 11 samples (The Medium, AXYOS: Battlecards, Fallout 4, Tekken 7, Pixel Puzzles: UndeadZ, Dungeons 2, Bin Weevils Arty Arcade, Horizon Zero Dawn: Complete Edition, The Elder Scrolls Online, Cyberpunk 2077, Outlast II) all correct. The same review caught 3 silently-wrong matches from an initial pass — see plan deviations in the phase report: Need for Speed: Undercover and The Elder Scrolls Online: Elsweyr (a base-title-stripping bug that let a franchise subtitle match an unrelated same-franchise Steam listing) and Overwatch (exact-name match onto "Overwatch 2", a materially different rebranded product) — all three were reverted/excluded rather than kept — a149993
+- [x] 2.8 A game-key case page now shows real covers — `en/category/patrol.html` in Chrome via the dev server: Shadowrun Returns, RAGE 2, Fallout 4, Freight Tycoon and others now render real box art inline with the correctly-still-placeholder entries (PUBG, Skyrim) that remain honestly unresolved — a149993
+- [x] 2.9 Failures are genuinely non-Steam titles, not resolver bugs — spot-checked ~25 of the 42 unresolved titles directly against Steam's storesearch API: confirmed genuine renames/rebrands ("HITMAN World of Assassination", "PUBG: BATTLEGROUNDS", "Grand Theft Auto V Enhanced"), delistings (Forza Horizon 3, DiRT Rally, F1-series licensing expiry, original Skyrim superseded by Special Edition), and obscure/never-listed titles (Robo Encryption Zup, HandyCopter, NEONCERS, etc. — zero Steam search results). One true near-miss (Outlast II vs Steam's "Outlast 2") was fixed with a safe Roman-numeral query variant rather than left as residue — a149993
 
 ### Phase 3: Recover skin icons, and report the residue
 
 #### Automated
 
-- [ ] 3.1 Every written icon is a valid PNG at the manifest's target path
-- [ ] 3.2 Nothing written that failed the content check
-- [ ] 3.3 Interrupt-and-resume completes without redoing work
-- [ ] 3.4 Provenance recorded per file
-- [ ] 3.5 Residue counts reconcile with manifest and filesystem
-- [ ] 3.6 `npm run verify` offline-cleanliness still passes
-- [ ] 3.7 Drop tables, prices, rarities byte-identical
+- [x] 3.1 Every written icon is a valid PNG at the manifest's target path — 196/196 skin icons content-verified (PNG header decode, plausible dimensions) before write; manifest re-run confirms 972/972 skin icons onDisk, 0 missing — c937e4c
+- [x] 3.2 Nothing written that failed the content check — `verifyAndReadImage()`/`verifyResponse()` gate every write in both `scripts/fetch-skin-icons.js` and `scripts/fetch-chrome-assets.js`; chrome assets that failed verification (all 6, rate-limited) were not written, F-03 placeholders untouched — c937e4c
+- [x] 3.3 Interrupt-and-resume completes without redoing work — verified directly: the icon fetcher was re-run mid-change after a code fix, skipped all 188 already-written files (`Already on disk (skip): 188`), and only reprocessed the 8 still-missing entries — c937e4c
+- [x] 3.4 Provenance recorded per file — `context/changes/image-recovery/provenance.json` carries all 196 skin-icon entries (source URL, matched hash name, dimensions, sha256) plus chrome-asset attempts under `chrome-asset:<path>` keys — c937e4c
+- [x] 3.5 Residue counts reconcile with manifest and filesystem — see `residue-report.md`; skin icons 196/196 recovered (manifest confirms 0 missing), chrome assets 0/6, both cross-checked against `unresolved-skins.md` and `chrome-assets-result.json` — c937e4c
+- [x] 3.6 `npm run verify` offline-cleanliness still passes — see verification run below — c937e4c
+- [x] 3.7 Drop tables, prices, rarities byte-identical — confirmed via `git status`: this phase's diff touches only new files under `public/keydrop/csgo_icons/*`, two new scripts, and `context/changes/image-recovery/*`; zero `en/*.html` files touched and `simulator.js` untouched (0/6 chrome assets recovered, so no placeholder-map repoint fired) — c937e4c
 
 #### Manual
 
-- [ ] 3.8 Ten sampled icons show the right skin at the right wear
-- [ ] 3.9 A previously-placeholder case now shows real artwork
-- [ ] 3.10 Residue list is short and honest
+- [x] 3.8 Ten sampled icons show the right skin at the right wear — 13 sampled (exceeds 10) via direct visual inspection against `fullTitle`+wear, all correct; see `residue-report.md` "Visual sampling" — c937e4c
+- [x] 3.9 A previously-placeholder case now shows real artwork — `en/skins/category/knives.html` (65 recovered icons, the most of any page) verified live via Claude-in-Chrome: real artwork throughout the case grid, zero console errors, no offline-cleanliness regression — c937e4c
+- [x] 3.10 Residue list is short and honest — skin-icon residue is genuinely zero; chrome-asset residue (6/6) is reported with its exact, verifiable cause (Wayback `429` rate limiting) rather than hand-waved; see `residue-report.md` — c937e4c

@@ -1,0 +1,26 @@
+{
+  "upgrader-tick": {
+    "status": "fallback",
+    "reusedFrom": "loser-tick.mp3",
+    "bytes": 18824,
+    "sha256": "776a249393703a920e071e297fe9ac6a7cab5acf3dd24ca24547ab87f59e44dd",
+    "targetPath": "web/KD/static/sounds/upgrader-tick.mp3",
+    "filledAt": "2026-08-07T07:47:27.197Z"
+  },
+  "upgrader-won": {
+    "status": "fallback",
+    "reusedFrom": "loser-end.mp3",
+    "bytes": 281912,
+    "sha256": "2ebd3881a549896d49cc54d7c33dd49253d4c27f0daf696f64deeba00c39d506",
+    "targetPath": "web/KD/static/sounds/upgrader-won.mp3",
+    "filledAt": "2026-08-07T07:47:33.809Z"
+  },
+  "upgrader-lost": {
+    "status": "fallback",
+    "reusedFrom": "loser-end.mp3",
+    "bytes": 281912,
+    "sha256": "2ebd3881a549896d49cc54d7c33dd49253d4c27f0daf696f64deeba00c39d506",
+    "targetPath": "web/KD/static/sounds/upgrader-lost.mp3",
+    "filledAt": "2026-08-07T07:47:40.442Z"
+  }
+}

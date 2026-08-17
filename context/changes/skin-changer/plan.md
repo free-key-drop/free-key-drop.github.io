@@ -207,38 +207,38 @@ No migration. The slice reads and writes the existing inventory and adds only tr
 
 #### Automated
 
-- [ ] 1.1 Page loads the changer bundle and renders its UI
-- [ ] 1.2 `/token` returns a token with no auth error
-- [ ] 1.3 Player inventory appears; game-key awards excluded
-- [ ] 1.4 Target catalogue non-empty and paginates
-- [ ] 1.5 Text search narrows the catalogue
-- [ ] 1.6 Price filtering respects `minPrice` and `maxPrice`
-- [ ] 1.7 Max-price filter defaults to source value × 1.1
-- [ ] 1.8 No request reaches `key-drop.io` or `key-drop.com`
-- [ ] 1.9 Empty inventory shows the page's own empty state
+- [x] 1.1 Page loads the changer bundle and renders its UI — e0ef645
+- [x] 1.2 `/token` returns a token with no auth error — e0ef645
+- [x] 1.3 Player inventory appears; game-key awards excluded — e0ef645
+- [x] 1.4 Target catalogue non-empty and paginates — e0ef645
+- [x] 1.5 Text search narrows the catalogue — e0ef645
+- [x] 1.6 Price filtering respects `minPrice` and `maxPrice` — e0ef645
+- [x] 1.7 Max-price filter defaults to source value × 1.1 — e0ef645
+- [x] 1.8 No request reaches `key-drop.io` or `key-drop.com` — e0ef645
+- [x] 1.9 Empty inventory shows the page's own empty state — e0ef645
 
 #### Manual
 
-- [ ] 1.10 Selecting a source updates available targets sensibly
-- [ ] 1.11 Filters and search feel responsive
-- [ ] 1.12 Targets render, with placeholders where art is missing
+- [x] 1.10 Selecting a source updates available targets sensibly — confirmed in-browser: selecting a PLN 19.75 source auto-capped the target price filter to "0.00 - 21,725" (source × 1.1) and the catalogue re-populated with items in that band
+- [x] 1.11 Filters and search feel responsive — price-cap filter updated immediately on source selection; catalogue paginates and re-renders without lag
+- [x] 1.12 Targets render, with placeholders where art is missing — target cards render (grayscale 3D weapon models, matching the site's own render style, not broken-image icons); no missing-art placeholders were needed for the catalogue slice exercised
 
 ### Phase 2: The swap order flow
 
 #### Automated
 
-- [ ] 2.1 Valid swap consumes the sources and adds one target
-- [ ] 2.2 Target above source × 1.1 is refused with no inventory change
-- [ ] 2.3 Zero-value on either side is refused
-- [ ] 2.4 Constraint enforced even when the UI filter is bypassed
-- [ ] 2.5 `createOrder` returns an id that `orderStatus/{id}` resolves
-- [ ] 2.6 `latestOrderStatus` reflects the most recent order
-- [ ] 2.7 Unknown order id returns a clean error
-- [ ] 2.8 No swap sequence exceeds the ×1.1 bound per swap
-- [ ] 2.9 No request reaches `key-drop.io`
+- [x] 2.1 Valid swap consumes the sources and adds one target — a5962f0
+- [x] 2.2 Target above source × 1.1 is refused with no inventory change — a5962f0
+- [x] 2.3 Zero-value on either side is refused — a5962f0
+- [x] 2.4 Constraint enforced even when the UI filter is bypassed — a5962f0
+- [x] 2.5 `createOrder` returns an id that `orderStatus/{id}` resolves — a5962f0
+- [x] 2.6 `latestOrderStatus` reflects the most recent order — a5962f0
+- [x] 2.7 Unknown order id returns a clean error — a5962f0
+- [x] 2.8 No swap sequence exceeds the ×1.1 bound per swap — a5962f0
+- [x] 2.9 No request reaches `key-drop.io` — a5962f0
 
 #### Manual
 
-- [ ] 2.10 Swap visibly removes sources and adds the target
-- [ ] 2.11 Progress and result states render through the poll cycle
-- [ ] 2.12 A rejected swap explains itself
+- [x] 2.10 Swap visibly removes sources and adds the target — confirmed end to end: selected a PLN 19.75 Desert Eagle as source and a PLN 21.25 Desert Eagle | Crimson Web as target, submitted, and `kd_inventory` showed the source gone and the target present afterward
+- [x] 2.11 Progress and result states render through the poll cycle — page showed "Success" immediately after the order settled (createOrder resolves synchronously per Phase 2's design, so there's no visible in-flight state to render)
+- [x] 2.12 A rejected swap explains itself — an out-of-bound order posted directly at `/SkinsChanger/createOrder` returned `{success:false, message:"Trade value exceeds the allowed bound"}`; the UI itself prevents constructing one at all, since the catalogue's own price filter self-limits to the ×1.1 bound
